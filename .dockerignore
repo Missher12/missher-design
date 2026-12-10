@@ -1,0 +1,14 @@
+.git
+.gitignore
+.DS_Store
+**/.DS_Store
+**/._*
+node_modules
+showcase-mirror
+libraries
+_backup
+demos-covers
+*.log
+.artifacts
+Dockerfile
+.dockerignore
