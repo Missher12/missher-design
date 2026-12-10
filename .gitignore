@@ -1,0 +1,17 @@
+# 系统文件
+.DS_Store
+._*
+**/.DS_Store
+
+# 121MB 第三方整站镜像（仅部署机需要，不入库）
+showcase-mirror/
+
+# 离线库与备份
+libraries/
+_backup/
+demos-covers/
+
+# 依赖与日志
+node_modules/
+*.log
+.artifacts/

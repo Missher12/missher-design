@@ -1,0 +1,180 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>极地冰川晶体折射 · Glacier Ice Prism</title>
+<style>
+:root {
+  --bg: #E5F1FA;
+  --ice: rgba(255, 255, 255, 0.72);
+  --ink: #0C223A;
+  --muted: #4C6B8A;
+  --cyan: #0094C6;
+  --deep: #0B4A7D;
+  --edge: rgba(255, 255, 255, 0.96);
+  --line: rgba(11, 74, 125, 0.14);
+  --sans: -apple-system, BlinkMacSystemFont, "SF Pro Display", "PingFang SC", sans-serif;
+  --mono: ui-monospace, "SF Mono", Menlo, monospace;
+}
+body[data-ice="arctic"] { --bg: #DCF0F9; --cyan: #0284C7; }
+body[data-ice="aurora"] { --bg: #E2F4F4; --cyan: #0D9488; }
+
+* { box-sizing: border-box; margin: 0; }
+body {
+  font-family: var(--sans);
+  background:
+    linear-gradient(125deg, rgba(255,255,255,0.82) 0%, transparent 42%),
+    radial-gradient(62% 55% at 15% 12%, rgba(125, 211, 252, 0.56), transparent 60%),
+    radial-gradient(54% 48% at 88% 82%, rgba(56, 189, 248, 0.34), transparent 58%),
+    var(--bg);
+  color: var(--ink);
+  min-height: 100vh;
+  overflow-x: clip;
+  -webkit-font-smoothing: antialiased;
+  font-variant-numeric: tabular-nums;
+}
+button { font: inherit; color: inherit; border: 0; background: none; cursor: pointer; }
+
+.wrap { max-width: 1200px; margin: 0 auto; padding: 24px clamp(16px, 3vw, 34px) 56px; display: grid; gap: 20px; }
+
+.ice-nav {
+  background: var(--ice);
+  backdrop-filter: blur(22px) saturate(165%);
+  border: 1px solid var(--edge);
+  box-shadow: inset 0 1px 0 #FFFFFF, 0 14px 36px -20px rgba(11, 74, 125, 0.24);
+  border-radius: 20px;
+  padding: 10px 16px;
+  display: flex; align-items: center; justify-content: space-between; gap: 14px; flex-wrap: wrap;
+}
+.brand { display: flex; align-items: center; gap: 10px; }
+.facet {
+  width: 34px; height: 34px;
+  clip-path: polygon(50% 0%, 100% 28%, 82% 100%, 18% 100%, 0% 28%);
+  background: linear-gradient(145deg, #38BDF8, var(--deep));
+}
+.brand h1 { font-size: 16px; font-weight: 750; }
+.brand small { display: block; font-size: 11.5px; color: var(--muted); }
+
+.ice-seg { display: inline-flex; padding: 3px; border-radius: 12px; background: rgba(11, 74, 125, 0.08); gap: 3px; }
+.ice-seg button { height: 30px; padding: 0 13px; border-radius: 9px; font-size: 12px; font-weight: 600; color: var(--muted); }
+.ice-seg button.active { background: #FFFFFF; color: var(--deep); box-shadow: 0 3px 10px -4px rgba(11,74,125,0.22); }
+
+.prism-grid { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 0.95fr); gap: 18px; }
+.crystal-card {
+  position: relative;
+  background: linear-gradient(150deg, rgba(255,255,255,0.84), rgba(232,245,255,0.52));
+  backdrop-filter: blur(24px) saturate(175%);
+  border: 1.5px solid var(--edge);
+  border-radius: 24px;
+  padding: 24px;
+  box-shadow:
+    inset 0 1.5px 0 #FFFFFF,
+    inset 0 0 0 1px rgba(11, 74, 125, 0.08),
+    0 22px 48px -24px rgba(11, 74, 125, 0.25);
+  display: flex; flex-direction: column; justify-content: space-between; gap: 18px;
+  overflow: hidden;
+}
+/* Crisp crystalline facet reflection */
+.crystal-card::before {
+  content: "";
+  position: absolute; top: -40%; right: -20%; width: 65%; height: 180%;
+  background: linear-gradient(115deg, transparent 35%, rgba(255,255,255,0.48) 50%, transparent 65%);
+  pointer-events: none;
+}
+.c-title { font-size: clamp(26px, 3.2vw, 38px); line-height: 1.18; font-weight: 800; letter-spacing: -0.025em; }
+.c-sub { font-size: 14px; line-height: 1.68; color: var(--muted); }
+
+.ice-kpis { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+.ik {
+  background: rgba(255,255,255,0.78); border: 1px solid var(--edge); border-radius: 14px; padding: 13px;
+}
+.ik small { display: block; font-size: 11.5px; color: var(--muted); }
+.ik strong { display: block; margin-top: 4px; font-family: var(--mono); font-size: 21px; color: var(--deep); }
+
+.glacier-stage {
+  border-radius: 18px;
+  background: linear-gradient(160deg, #093257, #0D5B8F 58%, #38BDF8);
+  color: #F0F9FF;
+  padding: 20px;
+  display: flex; flex-direction: column; justify-content: space-between; gap: 14px; flex: 1;
+}
+.frost-bars { display: flex; align-items: flex-end; gap: 7px; height: 96px; }
+.frost-bars i { flex: 1; border-radius: 6px 6px 2px 2px; background: rgba(255,255,255,0.28); border-top: 2px solid rgba(255,255,255,0.85); display: block; }
+.frost-bars i.hi { background: rgba(255,255,255,0.72); }
+
+.cards-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px; }
+.mini-ice { padding: 18px; border-radius: 22px; }
+.mini-ice h3 { font-size: 16px; margin-bottom: 6px; }
+.mini-ice p { font-size: 13px; color: var(--muted); line-height: 1.55; }
+
+@media (max-width: 920px) { .prism-grid, .cards-3 { grid-template-columns: 1fr; } }
+@media (max-width: 560px) { .ice-kpis { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body data-ice="glacier">
+<main class="wrap">
+  <header class="ice-nav">
+    <div class="brand">
+      <span class="facet"></span>
+      <div><h1>极地冰川晶体折射系统</h1><small>晶体棱面高光 × 冷冽冰蓝通透玻璃 × 清冽低噪蓝白</small></div>
+    </div>
+    <div class="ice-seg" id="iceSeg">
+      <button type="button" class="active" data-i="glacier">冰川晴蓝</button>
+      <button type="button" data-i="arctic">北极冰雾</button>
+      <button type="button" data-i="aurora">极光青冰</button>
+    </div>
+  </header>
+
+  <section class="prism-grid">
+    <article class="crystal-card">
+      <div>
+        <h2 class="c-title">清冽如冰川切面，<br>晶莹通透的冷调光学界面。</h2>
+        <p class="c-sub" style="margin-top:10px;">区别于暖纸与暖色磨砂，极地冰川体系以锐利棱镜反光斜带、双层纯白冰边与深海冰蓝数字构建极致清爽的高科技蓝白观感。</p>
+      </div>
+      <div class="ice-kpis">
+        <div class="ik"><small>冷热存储命中</small><strong id="kHit">99.4%</strong></div>
+        <div class="ik"><small>边缘冷却延迟</small><strong id="kLat">8.2 ms</strong></div>
+        <div class="ik"><small>活跃冰川节点</small><strong>48 区</strong></div>
+      </div>
+    </article>
+
+    <aside class="crystal-card">
+      <div class="glacier-stage">
+        <div style="display:flex;justify-content:space-between;font-family:var(--mono);font-size:11.5px;">
+          <span>CRYSTAL REFRACTION CURVE</span><span>−14.2°C</span>
+        </div>
+        <div class="frost-bars" id="frostBars">
+          <i style="height:44%"></i><i style="height:68%"></i><i style="height:52%"></i>
+          <i class="hi" style="height:94%"></i><i style="height:76%"></i><i class="hi" style="height:88%"></i><i style="height:62%"></i>
+        </div>
+        <div style="font-size:12.5px;opacity:0.9;">深海冰蓝高对比暗槽与浅冰玻璃外卡交替，保证数据图瞬间聚焦。</div>
+      </div>
+    </aside>
+  </section>
+
+  <section class="cards-3">
+    <article class="crystal-card mini-ice"><h3>晶体斜光折射带</h3><p>每张冰面卡片自带柔和 115° 棱镜扫光层，呈现天然冰块般的透明立体感。</p></article>
+    <article class="crystal-card mini-ice"><h3>双层白霜细描边</h3><p>外层纯白高光 + 内层 8% 冰蓝细线，浅色背景下边界依然清脆分明。</p></article>
+    <article class="crystal-card mini-ice"><h3>冷感高对比墨色</h3><p>全站文字采用 #0C223A 深海蓝黑，比纯黑更贴合冰川色调且对比度超过 AAA。</p></article>
+  </section>
+</main>
+
+<script>
+const iceData = {
+  glacier: { hit: '99.4%', lat: '8.2 ms', h: [44,68,52,94,76,88,62] },
+  arctic: { hit: '99.8%', lat: '6.4 ms', h: [58,72,84,70,96,82,78] },
+  aurora: { hit: '99.1%', lat: '9.1 ms', h: [36,64,78,90,68,94,74] }
+};
+document.getElementById('iceSeg').addEventListener('click', e => {
+  const b = e.target.closest('button[data-i]'); if (!b) return;
+  document.body.dataset.ice = b.dataset.i;
+  document.querySelectorAll('#iceSeg button').forEach(x => x.classList.toggle('active', x === b));
+  const d = iceData[b.dataset.i];
+  document.getElementById('kHit').textContent = d.hit;
+  document.getElementById('kLat').textContent = d.lat;
+  document.querySelectorAll('#frostBars i').forEach((el, idx) => { el.style.height = d.h[idx] + '%'; });
+});
+</script>
+</body>
+</html>

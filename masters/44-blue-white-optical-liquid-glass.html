@@ -1,0 +1,432 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>蓝白光学折射液态玻璃 · Blue-White Optical Liquid Glass</title>
+<style>
+:root {
+  --ink: #0B1B3A;
+  --muted: #4A6088;
+  --azure: #0A6CFF;
+  --cyan: #06B6D4;
+  --ok: #10B981;
+  --feather: 0.72;
+  --blur: 22px;
+  --sans: -apple-system, BlinkMacSystemFont, "SF Pro Display", "PingFang SC", sans-serif;
+  --mono: ui-monospace, "SF Mono", "JetBrains Mono", Menlo, monospace;
+}
+body.reduce-trans { --feather: 0.96; --blur: 0px; }
+
+* { box-sizing: border-box; margin: 0; }
+body {
+  font-family: var(--sans);
+  min-height: 100vh;
+  background: #EAF2FF;
+  color: var(--ink);
+  overflow-x: clip;
+  -webkit-font-smoothing: antialiased;
+  font-variant-numeric: tabular-nums;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 20px clamp(14px, 3vw, 32px) 48px;
+  gap: 20px;
+  position: relative;
+}
+
+/* Luminous Sunlit Blue-White Diagonal Wallpaper Ribbons for Real Edge Optical Refraction */
+.wallpaper {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  overflow: hidden;
+  background:
+    radial-gradient(62% 52% at 14% 12%, #FFFFFF 0%, transparent 62%),
+    radial-gradient(58% 54% at 88% 18%, rgba(56, 152, 255, 0.36) 0%, transparent 60%),
+    linear-gradient(155deg, #F5F9FF 0%, #DFECFF 52%, #C9E0FF 100%);
+  transition: background 400ms ease;
+}
+body[data-wp="ocean"] .wallpaper {
+  background:
+    radial-gradient(60% 50% at 20% 80%, rgba(14, 165, 233, 0.42), transparent 60%),
+    radial-gradient(55% 48% at 82% 16%, rgba(37, 99, 235, 0.34), transparent 60%),
+    linear-gradient(150deg, #F0F8FF 0%, #D4EBFF 55%, #BCE0FF 100%);
+}
+body[data-wp="mist"] .wallpaper {
+  background:
+    radial-gradient(64% 56% at 50% 82%, rgba(99, 148, 255, 0.35), transparent 62%),
+    linear-gradient(160deg, #FAFCFF 0%, #E6F0FF 54%, #D2E4FF 100%);
+}
+
+/* Crisp Luminous Blue-White Optical Beams Passing Directly Behind Glass Shell */
+.beam {
+  position: absolute;
+  left: -18%;
+  width: 140%;
+  border-radius: 999px;
+  transform: rotate(-23deg);
+  pointer-events: none;
+}
+.beam-1 {
+  top: 56%;
+  height: 118px;
+  background: linear-gradient(90deg, rgba(10,108,255,0.08), rgba(10,108,255,0.52) 38%, rgba(56,189,248,0.68) 62%, rgba(255,255,255,0.85) 82%, transparent);
+  box-shadow: 0 -2px 24px rgba(255,255,255,0.95), 0 18px 46px rgba(10,108,255,0.28);
+}
+.beam-2 {
+  top: 72%;
+  height: 46px;
+  background: linear-gradient(90deg, transparent, rgba(255,255,255,0.95) 35%, rgba(59,130,246,0.58) 65%, transparent);
+  box-shadow: 0 0 28px rgba(56,189,248,0.45);
+}
+.orb-glow {
+  position: absolute;
+  top: 16%;
+  left: 9%;
+  width: 260px;
+  height: 260px;
+  border-radius: 50%;
+  border: 14px solid rgba(255,255,255,0.55);
+  box-shadow: 0 0 40px rgba(59,130,246,0.18), inset 0 0 32px rgba(255,255,255,0.7);
+}
+
+button { font: inherit; color: inherit; border: 0; background: none; cursor: pointer; }
+
+/* Floating Stage Controls Bar */
+.stage-bar {
+  position: relative; z-index: 2;
+  background: rgba(255, 255, 255, 0.78);
+  backdrop-filter: blur(22px) saturate(180%);
+  -webkit-backdrop-filter: blur(22px) saturate(180%);
+  border: 1.5px solid rgba(255, 255, 255, 0.96);
+  box-shadow: 0 14px 36px -18px rgba(11, 45, 118, 0.24), inset 0 1px 0 #FFFFFF;
+  border-radius: 999px;
+  padding: 7px 12px;
+  display: flex; align-items: center; gap: 10px; flex-wrap: wrap; justify-content: center;
+  max-width: 100%;
+}
+.seg {
+  display: inline-flex; padding: 3px; border-radius: 999px;
+  background: rgba(10, 108, 255, 0.08); gap: 2px;
+}
+.seg button {
+  height: 30px; padding: 0 12px; border-radius: 999px; font-size: 12px; font-weight: 600; color: var(--muted);
+}
+.seg button.active {
+  background: #FFFFFF; color: var(--azure);
+  box-shadow: 0 3px 10px -4px rgba(10, 108, 255, 0.28);
+}
+.ctrl-pill {
+  height: 32px; padding: 0 12px; border-radius: 999px;
+  background: rgba(255,255,255,0.72); border: 1px solid rgba(10,108,255,0.16);
+  font-size: 12px; font-weight: 600; color: var(--ink);
+  display: inline-flex; align-items: center; gap: 6px;
+}
+.ctrl-pill.primary { background: var(--azure); color: #FFFFFF; border-color: transparent; }
+
+/* TRUE Blue-White Optical Refractive Liquid Glass Floating Window */
+.glass-shell {
+  position: relative;
+  z-index: 2;
+  width: min(468px, 100%);
+  border-radius: 30px;
+  padding: 18px;
+  /* 24-step smoothstep milk-white feathering: opaque enough at top for crisp ink, optically clear near bottom for bent blue beam refraction */
+  background: linear-gradient(
+    180deg,
+    rgba(255, 255, 255, calc(var(--feather) + 0.16)) 0%,
+    rgba(252, 254, 255, calc(var(--feather) + 0.08)) 38%,
+    rgba(244, 249, 255, calc(var(--feather) - 0.14)) 72%,
+    rgba(232, 244, 255, calc(var(--feather) - 0.34)) 100%
+  );
+  backdrop-filter: blur(var(--blur)) saturate(195%) brightness(1.04);
+  -webkit-backdrop-filter: blur(var(--blur)) saturate(195%) brightness(1.04);
+  border: 1.5px solid rgba(255, 255, 255, 0.94);
+  box-shadow:
+    inset 0 2px 0 rgba(255, 255, 255, 1),
+    inset 0 -2px 0 rgba(10, 108, 255, 0.22),
+    inset 0 -10px 24px -10px rgba(56, 189, 248, 0.32),
+    0 28px 64px -22px rgba(11, 45, 118, 0.28),
+    0 4px 14px -4px rgba(10, 108, 255, 0.14);
+  display: grid;
+  gap: 14px;
+  overflow: hidden;
+}
+/* Curved bottom optical caustic lens edge */
+.glass-shell::after {
+  content: "";
+  position: absolute;
+  left: 12%;
+  right: 12%;
+  bottom: 0;
+  height: 4px;
+  border-radius: 999px;
+  background: linear-gradient(90deg, transparent, rgba(255,255,255,0.96) 28%, rgba(56,189,248,0.85) 54%, rgba(255,255,255,0.96) 76%, transparent);
+  filter: blur(1px);
+  pointer-events: none;
+}
+
+.win-head {
+  display: flex; align-items: center; justify-content: space-between; gap: 8px;
+}
+.capsule-btn {
+  height: 30px; padding: 0 12px; border-radius: 999px;
+  background: rgba(255, 255, 255, 0.72);
+  border: 1px solid rgba(255, 255, 255, 0.95);
+  box-shadow: inset 0 1px 0 #FFFFFF, 0 4px 12px -6px rgba(11, 45, 118, 0.22);
+  font-size: 12px; font-weight: 600; color: var(--ink);
+  display: inline-flex; align-items: center; gap: 6px;
+}
+.icon-circle {
+  width: 30px; height: 30px; border-radius: 50%;
+  background: rgba(255, 255, 255, 0.72);
+  border: 1px solid rgba(255, 255, 255, 0.95);
+  box-shadow: inset 0 1px 0 #FFFFFF, 0 4px 10px -4px rgba(11, 45, 118, 0.18);
+  display: grid; place-items: center; font-size: 12px;
+}
+
+.engine-tabs { display: flex; gap: 6px; flex-wrap: wrap; }
+.eng-pill {
+  height: 30px; padding: 0 11px; border-radius: 999px;
+  background: rgba(255, 255, 255, 0.54);
+  border: 1px solid rgba(255, 255, 255, 0.85);
+  font-size: 12px; font-weight: 600; color: var(--muted);
+  display: inline-flex; align-items: center; gap: 6px;
+}
+.eng-pill.active {
+  background: rgba(255, 255, 255, 0.94);
+  color: var(--azure);
+  box-shadow: 0 4px 12px -4px rgba(10, 108, 255, 0.28);
+}
+.eng-dot { width: 8px; height: 8px; border-radius: 50%; display: block; }
+
+/* Restrained Inner Translucent Milk-Glass Cards (Zero Muddy Gray!) */
+.inner-row { display: grid; grid-template-columns: 1.25fr 0.85fr; gap: 10px; }
+.g-card {
+  border-radius: 18px;
+  padding: 14px;
+  background: rgba(255, 255, 255, 0.64);
+  border: 1px solid rgba(255, 255, 255, 0.92);
+  box-shadow: inset 0 1px 0 #FFFFFF, 0 8px 20px -14px rgba(11, 45, 118, 0.20);
+  display: flex; flex-direction: column; justify-content: space-between; gap: 10px;
+}
+.g-sub { font-size: 11.5px; color: var(--muted); font-weight: 600; }
+.big-num { font-family: var(--mono); font-size: 28px; font-weight: 800; letter-spacing: -0.03em; color: var(--ink); }
+.big-num small { font-family: var(--sans); font-size: 12px; font-weight: 600; color: var(--muted); margin-left: 3px; }
+
+.prog-track { height: 7px; border-radius: 99px; background: rgba(10, 108, 255, 0.12); overflow: hidden; }
+.prog-fill { height: 100%; width: 86%; border-radius: 99px; background: linear-gradient(90deg, var(--azure), var(--cyan)); }
+
+.badge-metal {
+  display: inline-flex; align-items: center; justify-content: center;
+  padding: 5px 12px; border-radius: 9px;
+  background: linear-gradient(135deg, #0A6CFF, #2563EB);
+  color: #FFFFFF; font-family: var(--mono); font-size: 11px; font-weight: 800;
+  box-shadow: inset 0 1px 0 rgba(255,255,255,0.45), 0 6px 14px -6px rgba(10, 108, 255, 0.55);
+  width: fit-content;
+}
+
+/* Pure Vector Chart & Heatmap (Zero Glass on Data Bars for Razor Sharpness) */
+.spark-card {
+  display: grid; grid-template-columns: auto 1fr auto; align-items: end; gap: 12px;
+}
+.bars { display: flex; align-items: flex-end; gap: 4px; height: 48px; }
+.bars i { flex: 1; display: block; border-radius: 3px 3px 1px 1px; background: rgba(10, 108, 255, 0.24); }
+.bars i.hi { background: var(--azure); }
+
+.heat-grid { display: grid; grid-template-columns: repeat(16, minmax(0, 1fr)); gap: 3px; }
+.heat-grid i { aspect-ratio: 1; border-radius: 3px; display: block; background: rgba(10, 108, 255, 0.08); }
+.heat-grid i.l1 { background: rgba(10, 108, 255, 0.26); }
+.heat-grid i.l2 { background: rgba(10, 108, 255, 0.58); }
+.heat-grid i.l3 { background: #0A6CFF; }
+
+.win-foot {
+  display: flex; justify-content: space-between; align-items: center;
+  padding-top: 2px; font-family: var(--mono); font-size: 11px; color: var(--muted);
+}
+
+.spec-note {
+  position: relative; z-index: 2;
+  width: min(468px, 100%);
+  border-radius: 18px;
+  padding: 13px 16px;
+  background: rgba(255, 255, 255, 0.72);
+  backdrop-filter: blur(18px);
+  border: 1px solid rgba(255, 255, 255, 0.95);
+  font-size: 12px; line-height: 1.6; color: var(--muted);
+}
+.spec-note code { font-family: var(--mono); color: var(--azure); font-weight: 600; }
+
+@media (max-width: 520px) {
+  .stage-bar { border-radius: 22px; }
+  .inner-row { grid-template-columns: 1fr; }
+}
+</style>
+</head>
+<body data-wp="sky">
+<div class="wallpaper" aria-hidden="true">
+  <div class="orb-glow"></div>
+  <div class="beam beam-1"></div>
+  <div class="beam beam-2"></div>
+</div>
+
+<div class="stage-bar">
+  <div class="seg" id="sceneSeg">
+    <button type="button" class="active" data-sc="ai">AI 用量监控</button>
+    <button type="button" data-sc="mac">桌面系统监控</button>
+  </div>
+  <div class="seg" id="wpSeg">
+    <button type="button" class="active" data-wp="sky">晴空钴蓝光带</button>
+    <button type="button" data-wp="ocean">冰海波纹</button>
+    <button type="button" data-wp="mist">晨雾极光蓝</button>
+  </div>
+  <label class="ctrl-pill">
+    <span>通透</span>
+    <input type="range" id="featherRange" min="45" max="90" value="72" style="width:66px;accent-color:#0A6CFF;">
+  </label>
+  <button type="button" class="ctrl-pill" id="reduceBtn">减少透明度: 关</button>
+  <button type="button" class="ctrl-pill primary" id="copySwiftBtn">复制提示词</button>
+</div>
+
+<main class="glass-shell">
+  <div class="win-head">
+    <button type="button" class="capsule-btn" id="backLbl">‹ 返回总览</button>
+    <div style="display:flex;gap:6px;">
+      <button type="button" class="icon-circle" title="置顶窗口">📌</button>
+      <button type="button" class="icon-circle" title="折叠面板">⌃</button>
+    </div>
+  </div>
+
+  <div class="engine-tabs" id="engTabs">
+    <button type="button" class="eng-pill active" data-e="0"><i class="eng-dot" style="background:#0A6CFF;"></i><span>主力推理集群</span></button>
+    <button type="button" class="eng-pill" data-e="1"><i class="eng-dot" style="background:#06B6D4;"></i><span>边缘加速节点</span></button>
+    <button type="button" class="eng-pill" data-e="2"><i class="eng-dot" style="background:#10B981;"></i><span>本地引擎</span></button>
+  </div>
+
+  <div class="inner-row">
+    <div class="g-card">
+      <div style="display:flex;justify-content:space-between;align-items:center;">
+        <span class="g-sub" id="kLabel">本周可用配额</span>
+        <span style="font-size:11px;color:var(--azure);font-weight:600;" id="kReset">5天18时重置</span>
+      </div>
+      <div class="big-num"><span id="kMain">86%</span><small id="kUnit">剩余</small></div>
+      <div class="prog-track"><div class="prog-fill" id="kProg"></div></div>
+      <div style="display:flex;justify-content:space-between;font-family:var(--mono);font-size:11px;color:var(--muted);">
+        <span id="kSub1">今日 48.2M</span><span id="kSub2">30天 1.9B</span>
+      </div>
+    </div>
+
+    <div class="g-card">
+      <div>
+        <span class="g-sub" id="rLabel">节点等级</span>
+        <strong style="display:block;font-size:18px;margin-top:4px;" id="rTitle">Pro 旗舰</strong>
+      </div>
+      <span class="badge-metal" id="rBadge">PRO · 100</span>
+      <div style="display:flex;justify-content:space-between;font-size:11.5px;color:var(--muted);">
+        <span id="rFootLbl">自动轮转</span><strong style="font-family:var(--mono);color:var(--ink);" id="rFootVal">正常</strong>
+      </div>
+    </div>
+  </div>
+
+  <div class="g-card spark-card">
+    <div>
+      <span class="g-sub" id="cLabel">30 天估算</span>
+      <strong style="display:block;font-family:var(--mono);font-size:19px;margin-top:3px;" id="cVal">¥1,284</strong>
+    </div>
+    <div class="bars" id="costBars"></div>
+    <div style="text-align:right;">
+      <span class="g-sub">近 1 天</span>
+      <strong style="display:block;font-family:var(--mono);font-size:15px;color:var(--azure);margin-top:3px;" id="cDay">¥46.2</strong>
+    </div>
+  </div>
+
+  <div class="g-card">
+    <div style="display:flex;justify-content:space-between;align-items:center;">
+      <span class="g-sub" id="hTitle">活跃度热力矩阵</span>
+      <span style="font-family:var(--mono);font-size:11px;color:var(--azure);font-weight:700;">LIVE · 64 DAYS</span>
+    </div>
+    <div class="heat-grid" id="heatGrid"></div>
+  </div>
+
+  <div class="win-foot">
+    <span>蓝白光学折射液态玻璃 · 更新于 00:24</span>
+    <div style="display:flex;gap:6px;">
+      <button type="button" class="icon-circle" title="刷新">↻</button>
+      <button type="button" class="icon-circle" title="设置">⚙</button>
+    </div>
+  </div>
+</main>
+
+<div class="spec-note">
+  核心蓝白液态玻璃配方：外窗采用连续超圆角 <code>RoundedRectangle(28, .continuous)</code> 搭配 <code>.glassEffect(.clear)</code>，上方叠加 <code>24 阶 smoothstep 乳白羽化层</code>（顶部稳住深海蓝字锐度，底部透出并弯折晴空蓝光带），图表柱条与热力格保持纯矢量零玻璃。
+</div>
+
+<script>
+const barHeights = [28,44,36,68,52,84,62,48,76,94,88,58,72,46];
+document.getElementById('costBars').innerHTML = barHeights.map((h,i) => `<i class="${i===9||i===10?'hi':''}" style="height:${h}%"></i>`).join('');
+
+const heatCls = ['','l1','l2','l3','l2','l1','','l2','l3','l1','l2','l3','l2','l1','','l2','l1','l2','l3','l2','l1','l3','l2','l1','l1','l3','l2','l1','l2','l3','l1','l2','l2','l1','l3','l2','l1','l2','l3','l2','l1','','l2','l3','l1','l2','l3','l2','l1','l2','l1','l3','l2','l1','l2','l3','l2','l1','l3','l2','l1','l2','l3','l2'];
+document.getElementById('heatGrid').innerHTML = heatCls.map(c => `<i class="${c}"></i>`).join('');
+
+const scenes = {
+  ai: { back: '‹ 返回总览', kl: '本周可用配额', kr: '5天18时重置', km: '86%', ku: '剩余', kp: '86%', s1: '今日 48.2M', s2: '30天 1.9B', rl: '节点等级', rt: 'Pro 旗舰', rb: 'PRO · 100', rfl: '自动轮转', rfv: '正常', cl: '30 天估算', cv: '¥1,284', cd: '¥46.2', ht: '活跃度热力矩阵' },
+  mac: { back: '‹ 系统概览', kl: '电池健康与电量', kr: '充电上限 80%', km: '80%', ku: '已锁定', kp: '80%', s1: '功耗 12.6W', s2: '温度 31.8°C', rl: '供电策略', rt: '96W PD', rb: 'SILENT', rfl: '风扇转速', rfv: '1,240 RPM', cl: '网速峰值', cv: '184 MB/s', cd: '26.4 MB/s', ht: 'CPU / 热负载热力记录' }
+};
+
+document.getElementById('sceneSeg').addEventListener('click', e => {
+  const b = e.target.closest('button[data-sc]'); if (!b) return;
+  document.querySelectorAll('#sceneSeg button').forEach(x => x.classList.toggle('active', x === b));
+  const d = scenes[b.dataset.sc];
+  document.getElementById('backLbl').textContent = d.back;
+  document.getElementById('kLabel').textContent = d.kl;
+  document.getElementById('kReset').textContent = d.kr;
+  document.getElementById('kMain').textContent = d.km;
+  document.getElementById('kUnit').textContent = d.ku;
+  document.getElementById('kProg').style.width = d.kp;
+  document.getElementById('kSub1').textContent = d.s1;
+  document.getElementById('kSub2').textContent = d.s2;
+  document.getElementById('rLabel').textContent = d.rl;
+  document.getElementById('rTitle').textContent = d.rt;
+  document.getElementById('rBadge').textContent = d.rb;
+  document.getElementById('rFootLbl').textContent = d.rfl;
+  document.getElementById('rFootVal').textContent = d.rfv;
+  document.getElementById('cLabel').textContent = d.cl;
+  document.getElementById('cVal').textContent = d.cv;
+  document.getElementById('cDay').textContent = d.cd;
+  document.getElementById('hTitle').textContent = d.ht;
+});
+
+document.getElementById('wpSeg').addEventListener('click', e => {
+  const b = e.target.closest('button[data-wp]'); if (!b) return;
+  document.body.dataset.wp = b.dataset.wp;
+  document.querySelectorAll('#wpSeg button').forEach(x => x.classList.toggle('active', x === b));
+});
+
+document.getElementById('engTabs').addEventListener('click', e => {
+  const b = e.target.closest('.eng-pill'); if (!b) return;
+  document.querySelectorAll('.eng-pill').forEach(x => x.classList.toggle('active', x === b));
+  const vals = ['86%', '94%', '72%'];
+  const idx = Number(b.dataset.e);
+  document.getElementById('kMain').textContent = vals[idx];
+  document.getElementById('kProg').style.width = vals[idx];
+});
+
+document.getElementById('featherRange').addEventListener('input', e => {
+  document.documentElement.style.setProperty('--feather', (Number(e.target.value) / 100).toFixed(2));
+});
+
+document.getElementById('reduceBtn').addEventListener('click', function () {
+  const on = document.body.classList.toggle('reduce-trans');
+  this.textContent = on ? '减少透明度: 开' : '减少透明度: 关';
+});
+
+document.getElementById('copySwiftBtn').addEventListener('click', function () {
+  const txt = `采用「蓝白光学折射液态玻璃」风格：外窗使用标准连续超圆角 RoundedRectangle(cornerRadius: 28, style: .continuous) + .glassEffect(.clear)，叠加 24 阶 smoothstep 乳白羽化层（顶部 0.88 稳住 #0B1B3A 深海蓝文字，底部 0.38 透出并弯折晴空钴蓝光带），内卡用 rgba(255,255,255,0.64) + 1px 纯白顶高光，数据柱条与热力格纯矢量无玻璃，完整支持减少透明度无障碍降级。`;
+  navigator.clipboard?.writeText(txt).catch(() => {});
+  this.textContent = '已复制提示词 ✓';
+  setTimeout(() => { this.textContent = '复制提示词'; }, 1500);
+});
+</script>
+</body>
+</html>

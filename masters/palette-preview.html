@@ -1,0 +1,364 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>配色方案实景 UI 预览</title>
+<style>
+:root {
+  --bg: #F4F9FF;
+  --surface: #FFFFFF;
+  --ink: #0B1B3A;
+  --ink-muted: #556684;
+  --accent: #0A6CFF;
+  --accent-ink: #FFFFFF;
+  --secondary: #38BDF8;
+  --border: rgba(128, 128, 128, 0.16);
+  --mono: ui-monospace, "SF Mono", Menlo, monospace;
+  --sans: -apple-system, BlinkMacSystemFont, "SF Pro Text", "PingFang SC", sans-serif;
+}
+* { box-sizing: border-box; margin: 0; }
+html, body {
+  min-height: 100vh;
+  background: var(--bg);
+  color: var(--ink);
+  font-family: var(--sans);
+  font-variant-numeric: tabular-nums;
+  -webkit-font-smoothing: antialiased;
+  overflow-x: clip;
+  scrollbar-width: none;
+  transition: background 240ms ease, color 240ms ease;
+}
+html::-webkit-scrollbar, body::-webkit-scrollbar { display: none; }
+button { font: inherit; color: inherit; border: 0; background: none; cursor: pointer; touch-action: manipulation; }
+
+.page {
+  max-width: 1180px;
+  margin: 0 auto;
+  padding: clamp(18px, 3vw, 40px);
+  display: grid;
+  gap: 20px;
+}
+
+.topbar {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 18px;
+  padding: 12px 18px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.brand { display: flex; align-items: center; gap: 10px; font-weight: 750; font-size: 15px; }
+.brand-dot { width: 12px; height: 12px; border-radius: 50%; background: var(--accent); display: block; }
+.nav-tabs { display: flex; gap: 6px; flex-wrap: wrap; }
+.nav-tab {
+  height: 32px; padding: 0 13px; border-radius: 999px;
+  font-size: 12.5px; font-weight: 600; color: var(--ink-muted);
+}
+.nav-tab.active { background: var(--accent); color: var(--accent-ink); }
+.top-tools { display: flex; gap: 8px; flex-wrap: wrap; }
+.btn-ghost {
+  height: 34px; padding: 0 13px; border-radius: 10px;
+  border: 1px solid var(--border); font-size: 12.5px; font-weight: 600;
+}
+.btn-solid {
+  height: 34px; padding: 0 14px; border-radius: 10px;
+  background: var(--accent); color: var(--accent-ink);
+  font-size: 12.5px; font-weight: 650;
+}
+
+/* Interactive Color Ribbon Showcase */
+.ribbon-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 22px;
+  padding: 12px;
+  display: grid;
+  gap: 12px;
+}
+.ribbon {
+  display: flex;
+  height: 112px;
+  border-radius: 14px;
+  overflow: hidden;
+  border: 1px solid rgba(128,128,128,0.14);
+}
+.stripe {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  padding: 10px 10px;
+  transition: flex 220ms cubic-bezier(0.22, 1, 0.36, 1);
+  text-align: left;
+  min-width: 0;
+}
+.stripe:hover { flex: 1.45; }
+.stripe code {
+  font-family: var(--mono);
+  font-size: 11.5px;
+  font-weight: 700;
+  padding: 3px 7px;
+  border-radius: 6px;
+  background: rgba(0, 0, 0, 0.24);
+  color: #FFFFFF;
+  width: fit-content;
+  backdrop-filter: blur(8px);
+}
+
+/* Live Skinned Product Preview */
+.ui-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.3fr) minmax(0, 0.95fr);
+  gap: 18px;
+}
+.card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 22px;
+  padding: 24px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 18px;
+}
+.badge {
+  display: inline-flex; align-items: center; gap: 6px; width: fit-content;
+  font-size: 12px; font-weight: 650; padding: 4px 11px; border-radius: 999px;
+  background: color-mix(in srgb, var(--accent) 14%, transparent);
+  color: var(--accent);
+}
+.hero-h1 {
+  font-size: clamp(26px, 3.6vw, 40px);
+  line-height: 1.15;
+  letter-spacing: -0.025em;
+  font-weight: 800;
+}
+.hero-p { font-size: 14px; line-height: 1.65; color: var(--ink-muted); max-width: 48ch; }
+.cta-row { display: flex; gap: 10px; flex-wrap: wrap; }
+.cta-main {
+  height: 40px; padding: 0 20px; border-radius: 11px;
+  background: var(--accent); color: var(--accent-ink);
+  font-size: 13.5px; font-weight: 700;
+}
+.cta-sec {
+  height: 40px; padding: 0 18px; border-radius: 11px;
+  border: 1px solid var(--border); color: var(--ink);
+  font-size: 13px; font-weight: 600;
+}
+
+.kpis { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+.kpi {
+  padding: 14px; border-radius: 14px;
+  background: color-mix(in srgb, var(--bg) 70%, var(--surface));
+  border: 1px solid var(--border);
+  display: grid; gap: 4px;
+}
+.kpi small { font-size: 11.5px; color: var(--ink-muted); }
+.kpi strong { font-size: 20px; font-weight: 800; }
+
+.bars {
+  display: flex; align-items: flex-end; gap: 8px; height: 116px;
+  padding: 14px; border-radius: 14px;
+  background: color-mix(in srgb, var(--bg) 70%, var(--surface));
+  border: 1px solid var(--border);
+}
+.bars i {
+  flex: 1; display: block; border-radius: 7px 7px 3px 3px;
+  background: var(--secondary); opacity: 0.72;
+  transition: height 260ms ease;
+}
+.bars i.hi { background: var(--accent); opacity: 1; }
+
+.token-box {
+  background: color-mix(in srgb, var(--bg) 75%, var(--surface));
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  padding: 14px;
+  font-family: var(--mono);
+  font-size: 12px;
+  line-height: 1.65;
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+
+.toast {
+  position: fixed; left: 50%; bottom: 20px;
+  transform: translateX(-50%) translateY(10px);
+  background: var(--ink); color: var(--bg);
+  padding: 8px 16px; border-radius: 999px;
+  font-size: 12.5px; font-weight: 650;
+  opacity: 0; pointer-events: none;
+  transition: opacity 160ms ease, transform 200ms ease;
+  z-index: 99;
+}
+.toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+@media (max-width: 860px) {
+  .ui-grid { grid-template-columns: 1fr; }
+}
+@media (max-width: 560px) {
+  .kpis { grid-template-columns: 1fr; }
+  .ribbon { height: 92px; }
+  .stripe { padding: 6px; }
+  .stripe code { font-size: 10px; padding: 2px 5px; }
+}
+</style>
+</head>
+<body>
+<main class="page">
+  <header class="topbar">
+    <div class="brand">
+      <i class="brand-dot"></i>
+      <span id="palTitle">晴空光学蓝白</span>
+    </div>
+    <div class="nav-tabs" id="viewTabs">
+      <button type="button" class="nav-tab active" data-v="0">产品主视图</button>
+      <button type="button" class="nav-tab" data-v="1">数据仪表盘</button>
+      <button type="button" class="nav-tab" data-v="2">品牌落地页</button>
+    </div>
+    <div class="top-tools">
+      <button type="button" class="btn-ghost" id="invertBtn">反转深浅底</button>
+      <button type="button" class="btn-solid" id="copyPromptBtn">复制提示词</button>
+    </div>
+  </header>
+
+  <section class="ribbon-card">
+    <div class="ribbon" id="colorRibbon"></div>
+  </section>
+
+  <section class="ui-grid">
+    <article class="card">
+      <div style="display:grid;gap:14px;">
+        <span class="badge" id="palBadge">60 / 30 / 10 色彩分工</span>
+        <h1 class="hero-h1" id="heroH1">用克制的色彩秩序建立鲜明界面识别度</h1>
+        <p class="hero-p" id="heroP">点击上方任意色条即可复制十六进制色值；点击「反转深浅底」实时检验这套色板在浅色与暗黑界面下的对比度表现。</p>
+      </div>
+      <div class="cta-row">
+        <button type="button" class="cta-main" id="copyVarsBtn">复制 CSS 变量</button>
+        <button type="button" class="cta-sec" id="copyHexListBtn">复制全部色值</button>
+      </div>
+    </article>
+
+    <article class="card">
+      <div class="kpis">
+        <div class="kpi"><small>主色数</small><strong id="kCount">5 色</strong></div>
+        <div class="kpi"><small>正文对比度</small><strong id="kRatio">12.4:1</strong></div>
+        <div class="kpi"><small>基调模式</small><strong id="kTone">浅色底</strong></div>
+      </div>
+      <div class="bars" id="bars"></div>
+      <pre class="token-box" id="tokenBox"></pre>
+    </article>
+  </section>
+</main>
+<div class="toast" id="toast"></div>
+
+<script src="../data/color-palettes.js?v=20261207h"></script>
+<script>
+(() => {
+  const LIST = window.COLOR_PALETTES || [];
+  const params = new URLSearchParams(location.search);
+  const pal = LIST.find(x => x.id === params.get('id')) || LIST[0];
+  if (!pal) return;
+
+  let inverted = false;
+  let viewIdx = 0;
+  const VIEWS = [
+    { h: `${pal.name} · 清晰层次的现代界面`, p: `以 ${pal.sem.bg} 为 60% 主画布、${pal.sem.surface} 为 30% 内容容器，仅在核心操作与数据焦点处点亮 ${pal.sem.accent}，保证视觉呼吸感与高可读性。`, bars: [42, 68, 54, 92, 76, 86, 62] },
+    { h: '实时业务看板与多维指标监控', p: '在数据密集的中台场景中，保持背景与辅助信息极度安静，让主强调色与次强调色精准承担峰值告警与核心趋势引导。', bars: [58, 74, 88, 66, 96, 80, 90] },
+    { h: '高辨识度的品牌叙事与首屏构图', p: '将整套色板语义化为统一 CSS 变量，从导航栏、首屏标语到交互按钮严守同一色彩节奏，彻底消除拼接模板感。', bars: [36, 52, 78, 94, 64, 72, 84] }
+  ];
+
+  const toastEl = document.getElementById('toast');
+  function toast(msg) {
+    toastEl.textContent = msg;
+    toastEl.classList.add('show');
+    clearTimeout(toastEl._t);
+    toastEl._t = setTimeout(() => toastEl.classList.remove('show'), 1900);
+  }
+
+  function hexRgb(h) {
+    const n = parseInt(h.replace('#', ''), 16);
+    return [(n >> 16) & 255, (n >> 8) & 255, n & 255];
+  }
+  function lum(h) {
+    const [r, g, b] = hexRgb(h).map(v => { v /= 255; return v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4); });
+    return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+  }
+  function ratio(a, b) {
+    const la = lum(a), lb = lum(b);
+    return ((Math.max(la, lb) + 0.05) / (Math.min(la, lb) + 0.05)).toFixed(1);
+  }
+
+  function getActiveSem() {
+    const s = pal.sem;
+    if (!inverted) return s;
+    const isNowDark = !s.isDark;
+    return isNowDark
+      ? { bg: '#0C0F17', surface: '#151925', ink: '#F5F7FA', inkMuted: '#9CA7BC', accent: s.accent, accentInk: s.accentInk, secondary: s.secondary, isDark: true }
+      : { bg: '#F7F7F4', surface: '#FFFFFF', ink: '#16181D', inkMuted: '#636874', accent: s.accent, accentInk: s.accentInk, secondary: s.secondary, isDark: false };
+  }
+
+  function render() {
+    const s = getActiveSem();
+    const r = document.documentElement.style;
+    r.setProperty('--bg', s.bg);
+    r.setProperty('--surface', s.surface);
+    r.setProperty('--ink', s.ink);
+    r.setProperty('--ink-muted', s.inkMuted);
+    r.setProperty('--accent', s.accent);
+    r.setProperty('--accent-ink', s.accentInk);
+    r.setProperty('--secondary', s.secondary);
+
+    document.title = `${pal.name} · 配色实景预览`;
+    document.getElementById('palTitle').textContent = `${pal.name} · ${pal.en}`;
+    document.getElementById('palBadge').textContent = `${pal.tag} · ${pal.colors.length} 色方案`;
+    document.getElementById('kCount').textContent = `${pal.colors.length} 色`;
+    document.getElementById('kRatio').textContent = `${ratio(s.ink, s.bg)}:1`;
+    document.getElementById('kTone').textContent = s.isDark ? '暗黑底' : '浅色底';
+
+    const v = VIEWS[viewIdx];
+    document.getElementById('heroH1').textContent = v.h;
+    document.getElementById('heroP').textContent = v.p;
+    document.getElementById('bars').innerHTML = v.bars.map((h, i) => `<i class="${i === 3 || i === 5 ? 'hi' : ''}" style="height:${h}%"></i>`).join('');
+
+    const css = `:root {\n  --bg: ${s.bg};\n  --surface: ${s.surface};\n  --ink: ${s.ink};\n  --ink-muted: ${s.inkMuted};\n  --accent: ${s.accent};\n  --accent-ink: ${s.accentInk};\n  --secondary: ${s.secondary};\n}`;
+    document.getElementById('tokenBox').textContent = css;
+
+    document.getElementById('colorRibbon').innerHTML = pal.colors.map(hex => `
+      <button type="button" class="stripe" style="background:${hex}" data-hex="${hex}" title="点击复制 ${hex}">
+        <code>${hex}</code>
+      </button>
+    `).join('');
+  }
+
+  document.getElementById('colorRibbon').addEventListener('click', e => {
+    const b = e.target.closest('.stripe'); if (!b) return;
+    navigator.clipboard?.writeText(b.dataset.hex).then(() => toast(`已复制色值 ${b.dataset.hex}`));
+  });
+  document.getElementById('viewTabs').addEventListener('click', e => {
+    const b = e.target.closest('.nav-tab'); if (!b) return;
+    viewIdx = Number(b.dataset.v);
+    document.querySelectorAll('#viewTabs .nav-tab').forEach(x => x.classList.toggle('active', x === b));
+    render();
+  });
+  document.getElementById('invertBtn').onclick = () => { inverted = !inverted; render(); toast(inverted ? '已反转深浅底色' : '已恢复推荐底色'); };
+  document.getElementById('copyVarsBtn').onclick = () => {
+    navigator.clipboard?.writeText(document.getElementById('tokenBox').textContent).then(() => toast('已复制 CSS 变量 ✓'));
+  };
+  document.getElementById('copyHexListBtn').onclick = () => {
+    navigator.clipboard?.writeText(pal.colors.join(', ')).then(() => toast('已复制全部色值 ✓'));
+  };
+  document.getElementById('copyPromptBtn').onclick = () => {
+    const txt = window.buildPalettePrompt(pal, { target: 'codex' });
+    navigator.clipboard?.writeText(txt).then(() => toast('已复制提示词 ✓'));
+  };
+
+  render();
+})();
+</script>
+</body>
+</html>

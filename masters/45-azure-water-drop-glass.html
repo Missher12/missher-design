@@ -1,0 +1,210 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>晴海凝露液态玻璃工作台 · Azure Water-Drop Liquid Glass</title>
+<style>
+:root {
+  --ink: #0B1F42;
+  --muted: #506A93;
+  --blue: #0D74FF;
+  --sky: #38BDF8;
+  --blur: 24px;
+  --rim-alpha: 0.95;
+  --ease: cubic-bezier(0.22, 1, 0.36, 1);
+  --sans: -apple-system, BlinkMacSystemFont, "SF Pro Display", "PingFang SC", sans-serif;
+  --mono: ui-monospace, "SF Mono", Menlo, monospace;
+}
+body[data-thick="mist"] { --blur: 14px; --rim-alpha: 0.78; }
+body[data-thick="lens"] { --blur: 32px; --rim-alpha: 1; }
+
+* { box-sizing: border-box; margin: 0; }
+body {
+  font-family: var(--sans);
+  min-height: 100vh;
+  background:
+    radial-gradient(54% 48% at 12% 10%, rgba(13, 116, 255, 0.24), transparent 60%),
+    radial-gradient(50% 44% at 88% 14%, rgba(56, 189, 248, 0.32), transparent 58%),
+    radial-gradient(62% 50% at 52% 94%, rgba(37, 99, 235, 0.22), transparent 62%),
+    linear-gradient(160deg, #F4F9FF 0%, #E3F0FF 55%, #D5E8FF 100%);
+  color: var(--ink);
+  overflow-x: clip;
+  -webkit-font-smoothing: antialiased;
+  font-variant-numeric: tabular-nums;
+}
+button { font: inherit; color: inherit; border: 0; background: none; cursor: pointer; }
+
+.wrap { max-width: 1200px; margin: 0 auto; padding: 24px clamp(16px, 3vw, 34px) 56px; display: grid; gap: 22px; }
+
+/* Sculptural Water-Drop Glass Dock */
+.drop-nav {
+  background: linear-gradient(180deg, rgba(255,255,255,0.86), rgba(242,248,255,0.62));
+  backdrop-filter: blur(var(--blur)) saturate(190%);
+  -webkit-backdrop-filter: blur(var(--blur)) saturate(190%);
+  border: 1.5px solid rgba(255, 255, 255, var(--rim-alpha));
+  border-radius: 999px;
+  padding: 9px 14px 9px 18px;
+  display: flex; align-items: center; justify-content: space-between; gap: 14px; flex-wrap: wrap;
+  box-shadow:
+    inset 0 2px 0 #FFFFFF,
+    inset 0 -2px 6px rgba(13, 116, 255, 0.12),
+    0 18px 40px -22px rgba(13, 86, 204, 0.26);
+}
+.brand { display: flex; align-items: center; gap: 10px; }
+.drop-orb {
+  width: 34px; height: 34px; border-radius: 50%;
+  background: radial-gradient(circle at 30% 25%, #FFFFFF 0%, #8FD3FF 32%, #0D74FF 78%, #0747B8 100%);
+  box-shadow: inset 0 2px 4px rgba(255,255,255,0.9), 0 6px 14px -4px rgba(13,116,255,0.52);
+}
+.brand h1 { font-size: 16px; font-weight: 750; }
+.brand small { display: block; font-size: 11.5px; color: var(--muted); }
+
+.lens-seg {
+  display: inline-flex; padding: 3px; border-radius: 999px;
+  background: rgba(13, 116, 255, 0.08); border: 1px solid rgba(255,255,255,0.85); gap: 3px;
+}
+.lens-seg button { height: 32px; padding: 0 14px; border-radius: 999px; font-size: 12.5px; font-weight: 600; color: var(--muted); }
+.lens-seg button.active {
+  background: linear-gradient(180deg, #FFFFFF, #EFF6FF);
+  color: var(--blue);
+  box-shadow: inset 0 1px 0 #FFFFFF, 0 4px 12px -4px rgba(13, 116, 255, 0.30);
+}
+
+/* Water-Drop Glass Main Layout */
+.hero-grid { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 0.95fr); gap: 20px; }
+.droplet-card {
+  position: relative;
+  border-radius: 32px;
+  padding: 24px;
+  background: linear-gradient(160deg, rgba(255,255,255,0.82) 0%, rgba(242,249,255,0.56) 62%, rgba(224,242,255,0.44) 100%);
+  backdrop-filter: blur(var(--blur)) saturate(195%);
+  -webkit-backdrop-filter: blur(var(--blur)) saturate(195%);
+  border: 1.5px solid rgba(255, 255, 255, var(--rim-alpha));
+  box-shadow:
+    inset 0 2px 0 rgba(255,255,255,1),
+    inset 0 -3px 10px rgba(13, 116, 255, 0.14),
+    0 24px 52px -26px rgba(13, 86, 204, 0.28);
+  display: flex; flex-direction: column; justify-content: space-between; gap: 18px;
+}
+.hero-h2 { font-size: clamp(26px, 3.3vw, 40px); line-height: 1.18; font-weight: 800; letter-spacing: -0.025em; }
+.hero-p { font-size: 14px; line-height: 1.7; color: var(--muted); }
+
+/* Tactile Domed Glass Lens Controls */
+.lens-pills { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+.lens-kpi {
+  border-radius: 20px; padding: 15px;
+  background: linear-gradient(165deg, rgba(255,255,255,0.88), rgba(235,246,255,0.58));
+  border: 1px solid rgba(255,255,255,0.96);
+  box-shadow: inset 0 1.5px 0 #FFFFFF, 0 10px 22px -14px rgba(13, 116, 255, 0.24);
+}
+.lens-kpi small { display: block; font-size: 11.5px; color: var(--muted); font-weight: 600; }
+.lens-kpi strong { display: block; margin-top: 4px; font-family: var(--mono); font-size: 22px; color: var(--blue); }
+
+/* Domed Refractive Liquid-Blue Focus Panel */
+.azure-dome {
+  border-radius: 24px;
+  padding: 20px;
+  background:
+    radial-gradient(65% 58% at 24% 18%, rgba(255,255,255,0.34), transparent 56%),
+    linear-gradient(148deg, #2794FF 0%, #0D6EFD 54%, #0848B8 100%);
+  color: #FFFFFF;
+  border: 1.5px solid rgba(255,255,255,0.65);
+  box-shadow: inset 0 2px 4px rgba(255,255,255,0.55), 0 20px 42px -18px rgba(13, 110, 253, 0.56);
+  display: flex; flex-direction: column; justify-content: space-between; gap: 16px; flex: 1;
+}
+.glass-switches { display: grid; gap: 10px; }
+.g-sw-row {
+  width: 100%; text-align: left;
+  padding: 11px 14px; border-radius: 16px;
+  background: rgba(255,255,255,0.16);
+  border: 1px solid rgba(255,255,255,0.32);
+  display: flex; justify-content: space-between; align-items: center;
+  font-size: 13px; font-weight: 600;
+}
+.sw-track {
+  width: 42px; height: 24px; border-radius: 999px;
+  background: rgba(255,255,255,0.28); padding: 2px;
+  display: flex; align-items: center; justify-content: flex-start;
+  transition: background 180ms ease;
+}
+.g-sw-row.on .sw-track { background: #FFFFFF; justify-content: flex-end; }
+.sw-track i {
+  width: 20px; height: 20px; border-radius: 50%;
+  background: #FFFFFF; box-shadow: 0 2px 6px rgba(0,0,0,0.22); display: block;
+}
+.g-sw-row.on .sw-track i { background: var(--blue); }
+
+.cards-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px; }
+.mini-drop { padding: 18px 20px; border-radius: 26px; gap: 8px; }
+.mini-drop h3 { font-size: 16px; }
+.mini-drop p { font-size: 13px; color: var(--muted); line-height: 1.58; }
+
+@media (max-width: 920px) { .hero-grid, .cards-3 { grid-template-columns: 1fr; } }
+@media (max-width: 560px) { .drop-nav { border-radius: 24px; } .lens-pills { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body data-thick="drop">
+<main class="wrap">
+  <header class="drop-nav">
+    <div class="brand">
+      <span class="drop-orb"></span>
+      <div><h1>晴海凝露液态玻璃工作台</h1><small>水滴曲面高光 × 蓝白立体折射透镜 × 凝露触感控件</small></div>
+    </div>
+    <div class="lens-seg" id="thickSeg">
+      <button type="button" data-t="mist">轻雾 14px</button>
+      <button type="button" class="active" data-t="drop">凝露 24px</button>
+      <button type="button" data-t="lens">水晶厚镜 32px</button>
+    </div>
+  </header>
+
+  <section class="hero-grid">
+    <article class="droplet-card">
+      <div>
+        <h2 class="hero-h2">如晴海晨露般的立体折射，<br>清透、饱满又极其顺滑。</h2>
+        <p class="hero-p" style="margin-top:10px;">将液态玻璃的饱满曲面高光带入蓝白色工作台：顶部 2px 镜面白边搭配底部淡蓝内折射，配合圆润透镜胶囊卡片，让交互控件拥有水滴般的物理手感。</p>
+      </div>
+      <div class="lens-pills">
+        <div class="lens-kpi"><small>折射通透度</small><strong id="kBlur">24px</strong></div>
+        <div class="lens-kpi"><small>活跃协作流</small><strong>2,480</strong></div>
+        <div class="lens-kpi"><small>平均响应</small><strong>16 ms</strong></div>
+      </div>
+    </article>
+
+    <aside class="droplet-card" style="padding:14px;">
+      <div class="azure-dome">
+        <div style="display:flex;justify-content:space-between;align-items:center;">
+          <strong style="font-size:16px;">液态水滴微控中心</strong>
+          <span style="font-family:var(--mono);font-size:11px;opacity:0.85;">LIVE CONTROLS</span>
+        </div>
+        <div class="glass-switches" id="glassSwitches">
+          <button type="button" class="g-sw-row on"><span>自动边缘光学折射</span><span class="sw-track"><i></i></span></button>
+          <button type="button" class="g-sw-row on"><span>晴空蓝白动态色温</span><span class="sw-track"><i></i></span></button>
+          <button type="button" class="g-sw-row"><span>低功耗纯白降级模式</span><span class="sw-track"><i></i></span></button>
+        </div>
+      </div>
+    </aside>
+  </section>
+
+  <section class="cards-3">
+    <article class="droplet-card mini-drop"><h3>双面液态内反射</h3><p>顶边纯白聚光 + 底边淡蓝内折光，模拟真实玻璃水滴置于晴空桌面上的物理边缘。</p></article>
+    <article class="droplet-card mini-drop"><h3>高饱和蓝白锚点</h3><p>全页 85% 保持晶透白雾，仅一处圆拱晴海蓝卡承载实时开关，干净不发灰。</p></article>
+    <article class="droplet-card mini-drop"><h3>32 / 20px 同心弧度</h3><p>大圆角外卡自然包裹 20px 透镜内卡，触控与视觉重心高度一致。</p></article>
+  </section>
+</main>
+
+<script>
+const blurMap = { mist: '14px', drop: '24px', lens: '32px' };
+document.getElementById('thickSeg').addEventListener('click', e => {
+  const b = e.target.closest('button[data-t]'); if (!b) return;
+  document.body.dataset.thick = b.dataset.t;
+  document.getElementById('kBlur').textContent = blurMap[b.dataset.t];
+  document.querySelectorAll('#thickSeg button').forEach(x => x.classList.toggle('active', x === b));
+});
+document.getElementById('glassSwitches').addEventListener('click', e => {
+  const row = e.target.closest('.g-sw-row');
+  if (row) row.classList.toggle('on');
+});
+</script>
+</body>
+</html>

@@ -1,0 +1,520 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>原生暗黑配额与用量监控微件</title>
+<style>
+:root {
+  --bg: #0B0D14;
+  --panel: rgba(15, 16, 21, 0.86);
+  --card: rgba(255, 255, 255, 0.045);
+  --card-strong: rgba(255, 255, 255, 0.075);
+  --border: rgba(255, 255, 255, 0.10);
+  --border-soft: rgba(255, 255, 255, 0.07);
+  --ink-1: #F5F7FA;
+  --ink-2: #9AA0AE;
+  --ink-3: #646B7A;
+  --green: #22E556;
+  --blue: #3B82F6;
+  --ease: cubic-bezier(0.22, 1, 0.36, 1);
+  --font: -apple-system, BlinkMacSystemFont, "SF Pro Display", "PingFang SC", sans-serif;
+  --mono: ui-monospace, "SF Mono", Menlo, monospace;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; margin: 0; }
+body {
+  font-family: var(--font);
+  min-height: 100vh;
+  background-color: var(--bg);
+  background-image:
+    radial-gradient(58% 45% at 15% 18%, rgba(92, 108, 178, 0.28), transparent 65%),
+    radial-gradient(54% 48% at 88% 72%, rgba(76, 86, 148, 0.32), transparent 64%),
+    linear-gradient(135deg, #0D101B 0%, #151829 52%, #0B0D14 100%);
+  background-attachment: fixed;
+  color: var(--ink-1);
+  padding: 28px clamp(14px, 3vw, 32px) 48px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  overflow-x: hidden;
+  -webkit-font-smoothing: antialiased;
+  font-variant-numeric: tabular-nums;
+}
+button { font: inherit; color: inherit; border: 0; background: none; cursor: pointer; }
+
+/* Main Floating Native Smoked Panel */
+.qv-window {
+  width: min(640px, 100%);
+  background: var(--panel);
+  backdrop-filter: blur(28px) saturate(145%);
+  border: 1px solid var(--border);
+  border-radius: 26px;
+  padding: 16px 18px 14px;
+  box-shadow: inset 0 1px 0 rgba(255,255,255,0.12), 0 32px 80px -24px rgba(0, 0, 0, 0.78);
+  display: grid;
+  gap: 14px;
+}
+
+.qv-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+.qv-top-l { display: flex; align-items: center; gap: 10px; font-size: 13px; color: var(--ink-2); }
+.pill-btn {
+  height: 30px;
+  padding: 0 12px;
+  border-radius: 9999px;
+  background: var(--card-strong);
+  border: 1px solid var(--border-soft);
+  color: var(--ink-1);
+  font-size: 12.5px;
+  font-weight: 500;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  transition: background 150ms ease, transform 150ms var(--ease);
+}
+.pill-btn:hover { background: rgba(255,255,255,0.12); }
+.pill-btn:active { transform: scale(0.96); }
+.icon-cir {
+  width: 30px;
+  height: 30px;
+  border-radius: 9999px;
+  background: var(--card-strong);
+  border: 1px solid var(--border-soft);
+  display: grid;
+  place-items: center;
+  color: var(--ink-2);
+  transition: color 150ms ease, background 150ms ease;
+}
+.icon-cir:hover, .icon-cir.on { color: var(--ink-1); background: rgba(255,255,255,0.14); }
+
+/* Agent Switch Row */
+.agent-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.agent-pills { display: flex; gap: 6px; flex-wrap: wrap; }
+.ag-pill {
+  height: 30px;
+  padding: 0 12px 0 8px;
+  border-radius: 9999px;
+  background: transparent;
+  border: 1px solid transparent;
+  color: var(--ink-2);
+  font-size: 12.5px;
+  font-weight: 500;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  transition: all 160ms var(--ease);
+}
+.ag-pill:hover { color: var(--ink-1); background: var(--card); }
+.ag-pill.active {
+  background: var(--card-strong);
+  border-color: rgba(255,255,255,0.14);
+  color: var(--ink-1);
+  font-weight: 600;
+}
+.ag-dot {
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  font-size: 10px;
+  font-weight: 800;
+  color: #090B10;
+}
+
+.active-brand {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding-top: 2px;
+}
+.active-brand-l { display: flex; align-items: center; gap: 9px; font-size: 15px; font-weight: 700; }
+.brand-sq {
+  width: 24px;
+  height: 24px;
+  border-radius: 7px;
+  background: #FFFFFF;
+  color: #0E1015;
+  display: grid;
+  place-items: center;
+  font-family: var(--mono);
+  font-size: 12px;
+  font-weight: 900;
+}
+
+/* Top Split: Quota Left + Account Right (STRICT EQUAL HEIGHT) */
+.split-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1.52fr) minmax(0, 0.92fr);
+  gap: 12px;
+  align-items: stretch;
+}
+.sub-card {
+  background: var(--card);
+  border: 1px solid var(--border-soft);
+  border-radius: 18px;
+  padding: 15px 16px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 12px;
+}
+.row-between { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }
+.lbl { font-size: 12px; color: var(--ink-2); }
+.lbl-dim { font-size: 11.5px; color: var(--ink-3); }
+
+.quota-big { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; }
+.quota-pct { font-size: 30px; font-weight: 800; letter-spacing: -0.03em; }
+.quota-pct small { font-size: 12.5px; font-weight: 500; color: var(--ink-2); margin-left: 5px; }
+.prog-track {
+  height: 8px;
+  border-radius: 9999px;
+  background: rgba(255,255,255,0.12);
+  overflow: hidden;
+}
+.prog-fill {
+  height: 100%;
+  border-radius: 9999px;
+  background: linear-gradient(90deg, #18C94B, #29EE63);
+  box-shadow: 0 0 14px rgba(34, 229, 86, 0.45);
+  transition: width 360ms var(--ease);
+}
+
+.tok-cols { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; padding-top: 2px; }
+.tok-item small { display: block; font-size: 11px; color: var(--ink-3); margin-bottom: 2px; }
+.tok-item strong { font-size: 15px; font-weight: 700; letter-spacing: -0.01em; }
+
+/* Account Metallic Card */
+.tier-name { font-size: 20px; font-weight: 800; letter-spacing: -0.02em; }
+.metal-badge {
+  width: 58px;
+  height: 36px;
+  border-radius: 8px;
+  background: linear-gradient(135deg, #F8FAFC 0%, #CBD5E1 48%, #E2E8F0 100%);
+  color: #334155;
+  display: grid;
+  place-items: center;
+  font-family: var(--mono);
+  font-size: 12px;
+  font-weight: 900;
+  box-shadow: inset 0 1px 0 #FFFFFF, 0 6px 14px -6px rgba(0,0,0,0.55);
+}
+
+/* Cost Estimation Histogram */
+.cost-card {
+  background: var(--card);
+  border: 1px solid var(--border-soft);
+  border-radius: 18px;
+  padding: 15px 16px;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 16px;
+}
+.cost-val { font-size: 22px; font-weight: 800; letter-spacing: -0.02em; margin: 2px 0; }
+.spark-bars {
+  height: 62px;
+  display: grid;
+  grid-template-columns: repeat(22, minmax(0, 1fr));
+  gap: 4px;
+  align-items: end;
+}
+.spark-bars span {
+  display: block;
+  border-radius: 3px 3px 1px 1px;
+  background: rgba(255,255,255,0.22);
+  transition: height 320ms var(--ease), background 160ms ease;
+  cursor: pointer;
+}
+.spark-bars span.hi, .spark-bars span:hover { background: #F1F5F9; }
+
+/* Token Activity Heatmap */
+.heat-card {
+  background: var(--card);
+  border: 1px solid var(--border-soft);
+  border-radius: 18px;
+  padding: 14px 16px;
+  display: grid;
+  gap: 10px;
+}
+.seg-mini { display: inline-flex; padding: 2px; border-radius: 9999px; background: rgba(255,255,255,0.06); gap: 2px; }
+.seg-mini button { height: 24px; padding: 0 10px; border-radius: 9999px; font-size: 11.5px; color: var(--ink-2); }
+.seg-mini button.on { background: rgba(255,255,255,0.16); color: var(--ink-1); font-weight: 600; }
+
+.heat-grid {
+  display: grid;
+  grid-template-columns: repeat(28, minmax(0, 1fr));
+  gap: 3px;
+}
+.h-cell {
+  aspect-ratio: 1;
+  border-radius: 3px;
+  background: rgba(255,255,255,0.06);
+  transition: background 180ms ease;
+}
+.heat-grid.mono .h-cell[data-l="1"] { background: rgba(255,255,255,0.16); }
+.heat-grid.mono .h-cell[data-l="2"] { background: rgba(255,255,255,0.34); }
+.heat-grid.mono .h-cell[data-l="3"] { background: rgba(255,255,255,0.58); }
+.heat-grid.mono .h-cell[data-l="4"] { background: #F8FAFC; }
+.heat-grid.blue .h-cell[data-l="1"] { background: rgba(59,130,246,0.24); }
+.heat-grid.blue .h-cell[data-l="2"] { background: rgba(59,130,246,0.48); }
+.heat-grid.blue .h-cell[data-l="3"] { background: rgba(96,165,250,0.76); }
+.heat-grid.blue .h-cell[data-l="4"] { background: #93C5FD; }
+.months { display: flex; justify-content: space-between; font-size: 11px; color: var(--ink-3); padding: 0 4px; }
+
+/* Bottom Panel Footer */
+.qv-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding-top: 2px;
+  font-size: 12px;
+  color: var(--ink-3);
+}
+
+/* Floating Detached Status Pill */
+.float-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  height: 36px;
+  padding: 0 16px;
+  border-radius: 9999px;
+  background: rgba(18, 20, 26, 0.88);
+  backdrop-filter: blur(22px);
+  border: 1px solid rgba(255,255,255,0.14);
+  box-shadow: 0 14px 30px -10px rgba(0,0,0,0.68);
+  font-size: 12.5px;
+  font-weight: 600;
+}
+.ring-green {
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  border: 2.5px solid var(--green);
+  box-shadow: 0 0 10px rgba(34, 229, 86, 0.55);
+}
+
+/* Optional Optical Refractive Liquid Glass 2.0 Toggle Mode */
+body.glass2 {
+  background: radial-gradient(circle at 20% 20%, #1F2442 0%, #0C0E1B 52%, #06070D 100%);
+}
+body.glass2::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  background:
+    linear-gradient(156deg, transparent 42%, rgba(224,231,255,0.22) 49.4%, rgba(255,255,255,0.62) 50%, rgba(165,180,252,0.18) 50.8%, transparent 57%),
+    linear-gradient(156deg, transparent 66%, rgba(199,210,254,0.18) 71.5%, rgba(238,242,255,0.48) 72%, transparent 76%);
+}
+body.glass2 .qv-window {
+  background: linear-gradient(180deg, rgba(10,11,16,0.90) 0%, rgba(11,12,18,0.68) 55%, rgba(14,16,24,0.28) 100%);
+  backdrop-filter: blur(22px) saturate(185%) brightness(1.06);
+  -webkit-backdrop-filter: blur(22px) saturate(185%) brightness(1.06);
+  border-color: rgba(255, 255, 255, 0.20);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.30),
+    inset 0 -1.5px 3px rgba(206, 218, 255, 0.28),
+    0 32px 76px -18px rgba(0, 0, 0, 0.78);
+}
+
+@media (max-width: 580px) {
+  .split-row { grid-template-columns: minmax(0, 1fr); }
+  .cost-card { grid-template-columns: minmax(0, 1fr); }
+  .heat-grid { grid-template-columns: repeat(14, minmax(0, 1fr)); }
+}
+</style>
+</head>
+<body>
+<div class="qv-window">
+  <div class="qv-top">
+    <div class="qv-top-l">
+      <button type="button" class="pill-btn">‹ 返回任务</button>
+      <span>用量统计</span>
+    </div>
+    <div style="display:flex;gap:6px;">
+      <button type="button" class="pill-btn" id="glassModeBtn" style="font-size:11px;padding:0 10px;">✦ 光学液态玻璃</button>
+      <button type="button" class="icon-cir on" id="heatThemeBtn" title="切换热力图风格（极简白 / 钴蓝）">◐</button>
+      <button type="button" class="icon-cir" title="置顶窗口">📌</button>
+    </div>
+  </div>
+
+  <div class="agent-row">
+    <button type="button" class="pill-btn" data-ag="all">≡ 总览</button>
+    <div class="agent-pills" id="agentPills">
+      <button type="button" class="ag-pill active" data-ag="codex"><span class="ag-dot" style="background:#FFFFFF;">C</span>Codex</button>
+      <button type="button" class="ag-pill" data-ag="claude"><span class="ag-dot" style="background:#F97316;color:#FFF;">✳</span>Claude Code</button>
+      <button type="button" class="ag-pill" data-ag="agy"><span class="ag-dot" style="background:#38BDF8;color:#08121E;">A</span>Antigravity</button>
+      <button type="button" class="ag-pill" data-ag="ds"><span class="ag-dot" style="background:#6366F1;color:#FFF;">N</span>Nova 引擎</button>
+    </div>
+  </div>
+
+  <div class="active-brand">
+    <div class="active-brand-l"><span class="brand-sq" id="brandSq">C</span><span id="brandName">Codex</span></div>
+    <span class="lbl-dim" id="heatModeLbl">极简原生暗黑 · 零多余液态玻璃</span>
+  </div>
+
+  <div class="split-row">
+    <div class="sub-card">
+      <div class="row-between"><span class="lbl">每周额度</span><span class="lbl-dim" id="resetTxt">6天23时重置</span></div>
+      <div>
+        <div class="quota-big"><span class="quota-pct"><span id="remPct">97%</span><small>剩余</small></span><span class="lbl-dim" id="usedTxt">已用 3%</span></div>
+        <div class="prog-track" style="margin-top:8px;"><div class="prog-fill" id="progFill" style="width:97%;"></div></div>
+      </div>
+      <div class="tok-cols">
+        <div class="tok-item"><small>近 1 天 Tokens</small><strong id="tDay">16.9M</strong></div>
+        <div class="tok-item"><small>30 天 Tokens</small><strong id="tMon">2.6B</strong></div>
+        <div class="tok-item"><small>累计 Tokens</small><strong id="tAll">14.3B</strong></div>
+      </div>
+    </div>
+
+    <div class="sub-card">
+      <div>
+        <div class="lbl">账户</div>
+        <div class="tier-name" id="tierName" style="margin-top:4px;">Pro 5x</div>
+      </div>
+      <div class="row-between"><span class="lbl-dim">积分</span><strong style="font-size:13px;" id="pts">0</strong></div>
+      <div class="row-between" style="align-items:center;">
+        <div class="metal-badge" id="cardMark">PRO</div>
+        <div style="text-align:right;"><div class="lbl-dim">额度重置</div><strong style="font-size:14px;" id="resetCnt">2次</strong></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="cost-card">
+    <div>
+      <div class="lbl">成本估算</div>
+      <div class="cost-val" id="cost30">$1,301</div>
+      <div class="lbl-dim">近 30 天</div>
+    </div>
+    <div class="spark-bars" id="sparkBars"></div>
+    <div style="text-align:right;">
+      <div class="lbl">近 1 天</div>
+      <div class="cost-val" id="cost1">$8.45</div>
+      <div class="lbl-dim">估算值</div>
+    </div>
+  </div>
+
+  <div class="heat-card">
+    <div class="row-between" style="align-items:center;">
+      <span class="lbl" style="color:var(--ink-1);font-weight:600;">Token 活动</span>
+      <div class="seg-mini" id="heatSeg">
+        <button type="button" class="on" data-m="day">每天</button>
+        <button type="button" data-m="week">每周</button>
+        <button type="button" data-m="sum">累计</button>
+      </div>
+    </div>
+    <div class="heat-grid mono" id="heatGrid"></div>
+    <div class="months"><span>4月</span><span>5月</span><span>6月</span><span>7月</span><span>8月</span><span>9月</span><span>10月</span><span>11月</span></div>
+  </div>
+
+  <div class="qv-foot">
+    <span id="updTxt">更新于 18:05</span>
+    <div style="display:flex;gap:6px;">
+      <button type="button" class="icon-cir" id="refreshBtn" title="刷新统计">↻</button>
+      <button type="button" class="icon-cir" title="面板设置">⚙</button>
+    </div>
+  </div>
+</div>
+
+<div class="float-pill">
+  <span class="ring-green"></span>
+  <span id="floatTxt">周额度 97% · 6天重置</span>
+</div>
+
+<script>
+const AGENTS = {
+  codex: { sq: 'C', name: 'Codex', pct: 97, used: 3, reset: '6天23时重置', d: '16.9M', m: '2.6B', a: '14.3B', tier: 'Pro 5x', pts: '0', rc: '2次', c30: '$1,301', c1: '$8.45', bars: [58,32,20,10,18,12,14,34,12,38,44,12,28,12,56,42,46,72,14,52,92,88] },
+  claude: { sq: '✳', name: 'Claude Code', pct: 84, used: 16, reset: '4天11时重置', d: '24.2M', m: '3.1B', a: '18.7B', tier: 'Max 20x', pts: '120', rc: '5次', c30: '$1,640', c1: '$14.20', bars: [30,44,52,66,40,58,76,84,48,62,70,50,82,90,64,74,60,88,78,66,94,80] },
+  agy: { sq: 'A', name: '主力云端 · Nova', pct: 92, used: 8, reset: '5天18时重置', d: '19.4M', m: '2.2B', a: '9.8B', tier: 'Ultra AI', pts: '480', rc: '1次', c30: '$892', c1: '$6.10', bars: [24,36,48,30,52,64,44,58,72,66,40,60,78,86,52,70,84,96,62,74,82,90] },
+  ds: { sq: 'N', name: 'Nova 引擎', pct: 99, used: 1, reset: '6天20时重置', d: '8.6M', m: '1.1B', a: '5.4B', tier: 'Pro 引擎', pts: '¥248', rc: '0次', c30: '$142', c1: '$1.35', bars: [18,22,16,28,34,24,42,38,26,48,54,32,40,58,46,62,50,68,54,44,72,60] },
+  all: { sq: 'Σ', name: '全平台总览', pct: 93, used: 7, reset: '本周汇总', d: '69.1M', m: '9.0B', a: '48.2B', tier: 'All Synced', pts: '600', rc: '8次', c30: '$3,975', c1: '$30.10', bars: [45,52,60,48,64,70,58,74,80,68,72,62,84,88,76,82,78,94,86,80,96,92] }
+};
+
+let curAg = 'codex', heatSeed = 1;
+
+function drawHeat(seed) {
+  const el = document.getElementById('heatGrid');
+  let html = '';
+  for (let i = 0; i < 168; i++) {
+    const col = i % 28;
+    const h = (((i + 17) * 2654435761 ^ (seed * 1597334677)) >>> 0) % 100;
+    const boost = col > 14 ? 14 : col > 7 ? 6 : -18;
+    const v = h + boost;
+    const lvl = col < 3 ? 0 : (v > 94 ? 4 : v > 78 ? 3 : v > 56 ? 2 : v > 34 ? 1 : 0);
+    html += `<span class="h-cell" data-l="${lvl}"></span>`;
+  }
+  el.innerHTML = html;
+}
+
+function render(key) {
+  curAg = key;
+  const a = AGENTS[key];
+  document.getElementById('brandSq').textContent = a.sq;
+  document.getElementById('brandName').textContent = a.name;
+  document.getElementById('remPct').textContent = a.pct + '%';
+  document.getElementById('usedTxt').textContent = `已用 ${a.used}%`;
+  document.getElementById('resetTxt').textContent = a.reset;
+  document.getElementById('progFill').style.width = a.pct + '%';
+  document.getElementById('tDay').textContent = a.d;
+  document.getElementById('tMon').textContent = a.m;
+  document.getElementById('tAll').textContent = a.a;
+  document.getElementById('tierName').textContent = a.tier;
+  document.getElementById('pts').textContent = a.pts;
+  document.getElementById('resetCnt').textContent = a.rc;
+  document.getElementById('cost30').textContent = a.c30;
+  document.getElementById('cost1').textContent = a.c1;
+  document.getElementById('floatTxt').textContent = `周额度 ${a.pct}% · ${a.reset.replace('时重置','重置')}`;
+  document.getElementById('sparkBars').innerHTML = a.bars.map((h, i) => `<span class="${h > 70 ? 'hi' : ''}" style="height:${h}%"></span>`).join('');
+  document.querySelectorAll('[data-ag]').forEach(b => b.classList.toggle('active', b.dataset.ag === key));
+  drawHeat(heatSeed + key.length);
+}
+
+document.addEventListener('click', e => {
+  const ag = e.target.closest('[data-ag]');
+  if (ag) render(ag.dataset.ag);
+});
+document.getElementById('heatSeg').addEventListener('click', e => {
+  const b = e.target.closest('button[data-m]'); if (!b) return;
+  document.querySelectorAll('#heatSeg button').forEach(x => x.classList.toggle('on', x === b));
+  heatSeed = b.dataset.m === 'day' ? 1 : b.dataset.m === 'week' ? 2 : 3;
+  drawHeat(heatSeed + curAg.length);
+});
+document.getElementById('glassModeBtn')?.addEventListener('click', function () {
+  const on = document.body.classList.toggle('glass2');
+  this.textContent = on ? '✦ 烟熏原生暗黑' : '✦ 光学液态玻璃';
+  document.getElementById('heatModeLbl').textContent = on
+    ? '光学折射液态玻璃 · 24 阶暗色羽化'
+    : '极简原生暗黑 · 低开销监控';
+});
+document.getElementById('heatThemeBtn').addEventListener('click', () => {
+  const g = document.getElementById('heatGrid');
+  const isBlue = g.classList.toggle('blue');
+  g.classList.toggle('mono', !isBlue);
+  document.getElementById('heatModeLbl').textContent = isBlue ? '钴蓝贡献热力图模式' : '极简原生暗黑 · 零多余液态玻璃';
+});
+document.getElementById('refreshBtn').addEventListener('click', () => {
+  const now = new Date();
+  document.getElementById('updTxt').textContent = `已实时同步 · ${String(now.getHours()).padStart(2,'0')}:${String(now.getMinutes()).padStart(2,'0')}`;
+  heatSeed += 1;
+  drawHeat(heatSeed);
+});
+render('codex');
+</script>
+</body>
+</html>

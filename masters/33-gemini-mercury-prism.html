@@ -1,0 +1,189 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>液态水银全息金属 · Liquid Mercury Foil</title>
+<style>
+:root {
+  --bg: #E8ECF2;
+  --ink: #11141B;
+  --muted: #5A6272;
+  --foil-angle: 128deg;
+  --line: rgba(17, 20, 27, 0.11);
+  --ease: cubic-bezier(0.22, 1, 0.36, 1);
+  --sans: -apple-system, BlinkMacSystemFont, "SF Pro Display", "PingFang SC", sans-serif;
+  --mono: ui-monospace, "SF Mono", Menlo, monospace;
+}
+* { box-sizing: border-box; margin: 0; }
+body {
+  font-family: var(--sans);
+  background:
+    radial-gradient(60% 48% at 18% 12%, rgba(255,255,255,0.92), transparent 60%),
+    radial-gradient(50% 44% at 86% 82%, rgba(186, 204, 240, 0.55), transparent 60%),
+    var(--bg);
+  color: var(--ink);
+  min-height: 100vh;
+  overflow-x: clip;
+  -webkit-font-smoothing: antialiased;
+  font-variant-numeric: tabular-nums;
+}
+button { font: inherit; color: inherit; border: 0; background: none; cursor: pointer; }
+
+.wrap { max-width: 1200px; margin: 0 auto; padding: 24px clamp(16px, 3vw, 34px) 56px; display: grid; gap: 20px; }
+
+.chrome-shell {
+  border-radius: 28px;
+  padding: 1.5px;
+  background: linear-gradient(var(--foil-angle), #FFFFFF 0%, #B8C4DA 26%, #D8C7F7 50%, #99D9F2 72%, #FFFFFF 100%);
+  box-shadow: 0 22px 48px -24px rgba(17, 20, 27, 0.24);
+}
+.chrome-inner {
+  height: 100%;
+  border-radius: 26.5px;
+  background: linear-gradient(155deg, rgba(255,255,255,0.94), rgba(235, 240, 247, 0.88));
+  padding: 20px;
+  display: flex; flex-direction: column; justify-content: space-between; gap: 16px;
+}
+
+.topbar {
+  border-radius: 999px;
+  padding: 1.5px;
+  background: linear-gradient(var(--foil-angle), #FFFFFF, #BCC7DC, #D6C7F5, #A4DBF4, #FFFFFF);
+  box-shadow: 0 12px 28px -16px rgba(17,20,27,0.2);
+}
+.topbar-in {
+  border-radius: 999px;
+  background: rgba(250, 251, 253, 0.92);
+  padding: 9px 14px 9px 18px;
+  display: flex; align-items: center; justify-content: space-between; gap: 14px; flex-wrap: wrap;
+}
+.brand { display: flex; align-items: center; gap: 10px; }
+.ingot {
+  width: 34px; height: 34px; border-radius: 11px;
+  background: linear-gradient(135deg, #272B36, #0E1016);
+  color: #F4F7FC; display: grid; place-items: center;
+  font-family: var(--mono); font-size: 12px; font-weight: 800;
+  box-shadow: inset 0 1px 0 rgba(255,255,255,0.45);
+}
+.brand h1 { font-size: 15.5px; font-weight: 750; }
+.brand small { display: block; font-size: 11.5px; color: var(--muted); }
+
+.angle-seg { display: inline-flex; padding: 3px; border-radius: 999px; background: #E4E9F2; gap: 3px; }
+.angle-seg button { height: 32px; padding: 0 13px; border-radius: 999px; font-size: 12px; font-weight: 600; color: var(--muted); }
+.angle-seg button.active { background: #11141B; color: #FFFFFF; }
+
+.vault-grid { display: grid; grid-template-columns: minmax(0, 1.3fr) minmax(0, 0.9fr); gap: 18px; }
+
+.mercury-orb {
+  border-radius: 18px;
+  background: linear-gradient(145deg, #161922, #0C0E14);
+  color: #F8FAFC;
+  padding: 20px;
+  display: flex; align-items: center; justify-content: space-between; gap: 18px; flex-wrap: wrap;
+  position: relative; overflow: hidden;
+}
+.mercury-orb::after {
+  content: "";
+  position: absolute; right: -30px; top: -30px; width: 170px; height: 170px; border-radius: 50%;
+  background: radial-gradient(circle at 35% 35%, #FFFFFF, #CBD5E1 26%, #94A3B8 52%, rgba(168,85,247,0.35) 75%, transparent 82%);
+  opacity: 0.72;
+}
+.asset-val { font-family: var(--mono); font-size: clamp(28px, 3.6vw, 42px); font-weight: 800; letter-spacing: -0.03em; position: relative; z-index: 2; }
+.asset-sub { font-size: 12.5px; color: #94A3B8; position: relative; z-index: 2; }
+
+.metrics-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+.m-cell {
+  background: rgba(255,255,255,0.72); border: 1px solid var(--line); border-radius: 14px; padding: 12px 14px;
+}
+.m-cell small { display: block; font-size: 11.5px; color: var(--muted); }
+.m-cell strong { display: block; margin-top: 4px; font-family: var(--mono); font-size: 18px; }
+
+.alloc-list { display: grid; gap: 10px; }
+.alloc-row {
+  background: rgba(255,255,255,0.74); border: 1px solid var(--line); border-radius: 14px; padding: 12px 14px;
+  display: flex; justify-content: space-between; align-items: center;
+}
+.alloc-row strong { font-size: 13.5px; }
+.alloc-row small { display: block; font-size: 11.5px; color: var(--muted); }
+.alloc-pct { font-family: var(--mono); font-size: 14px; font-weight: 800; }
+
+.lock-btn {
+  height: 42px; border-radius: 999px;
+  background: linear-gradient(135deg, #1E222E, #0D1017);
+  color: #FFFFFF; font-size: 13px; font-weight: 700;
+  box-shadow: inset 0 1px 0 rgba(255,255,255,0.35), 0 10px 24px -10px rgba(0,0,0,0.45);
+}
+.lock-btn.locked { background: linear-gradient(135deg, #0F766E, #047857); }
+
+@media (max-width: 900px) { .vault-grid { grid-template-columns: 1fr; } }
+@media (max-width: 560px) { .topbar, .topbar-in { border-radius: 24px; } .metrics-3 { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body>
+<main class="wrap">
+  <header class="topbar">
+    <div class="topbar-in">
+      <div class="brand">
+        <span class="ingot">Hg</span>
+        <div><h1>液态水银与钛银资产台</h1><small>拉丝钛银面板 × 珍珠棱镜金属边 × 高精度金融数字</small></div>
+      </div>
+      <div class="angle-seg" id="angleSeg">
+        <button type="button" class="active" data-a="128deg">银辉 128°</button>
+        <button type="button" data-a="225deg">棱镜 225°</button>
+        <button type="button" data-a="42deg">极光 42°</button>
+      </div>
+    </div>
+  </header>
+
+  <section class="vault-grid">
+    <article class="chrome-shell">
+      <div class="chrome-inner">
+        <div class="mercury-orb">
+          <div>
+            <div class="asset-sub">组合净值总览 · 实时清算</div>
+            <div class="asset-val" id="netWorth">$4,826,410</div>
+            <div class="asset-sub" style="margin-top:6px;color:#4ADE80;">▲ +$142,880 (+3.05%) 本月收益</div>
+          </div>
+        </div>
+        <div style="display:grid;gap:6px;">
+          <div style="display:flex;justify-content:space-between;font-size:11.5px;color:var(--muted);"><span>风控水位与流动性配比</span><span style="font-family:var(--mono);color:var(--ink);font-weight:700;">80.5% 核心 · 19.5% 现金</span></div>
+          <div style="height:8px;border-radius:99px;background:#DCE3EE;overflow:hidden;display:flex;"><span style="width:46%;background:#11141B;"></span><span style="width:34.5%;background:#64748B;"></span><span style="width:19.5%;background:#A5B4FC;"></span></div>
+        </div>
+        <div class="metrics-3">
+          <div class="m-cell"><small>夏普比率</small><strong>2.48</strong></div>
+          <div class="m-cell"><small>最大回撤</small><strong>-2.14%</strong></div>
+          <div class="m-cell"><small>冷签保险库</small><strong id="vaultState">已解锁</strong></div>
+        </div>
+      </div>
+    </article>
+
+    <aside class="chrome-shell">
+      <div class="chrome-inner">
+        <strong style="font-size:16px;">核心金属与科技持仓</strong>
+        <div class="alloc-list">
+          <div class="alloc-row"><div><strong>全球 AI 算力指数</strong><small>多币种对冲仓位</small></div><span class="alloc-pct">46.0%</span></div>
+          <div class="alloc-row"><div><strong>短久期主权国债</strong><small>年化 4.85% 现金流</small></div><span class="alloc-pct">34.5%</span></div>
+          <div class="alloc-row"><div><strong>贵金属与流动性储备</strong><small>T+0 即时调拨</small></div><span class="alloc-pct">19.5%</span></div>
+        </div>
+        <button type="button" class="lock-btn" id="lockBtn">启用硬件多重冷签锁定</button>
+      </div>
+    </aside>
+  </section>
+</main>
+
+<script>
+document.getElementById('angleSeg').addEventListener('click', e => {
+  const b = e.target.closest('button[data-a]'); if (!b) return;
+  document.documentElement.style.setProperty('--foil-angle', b.dataset.a);
+  document.querySelectorAll('#angleSeg button').forEach(x => x.classList.toggle('active', x === b));
+});
+const lockBtn = document.getElementById('lockBtn');
+lockBtn.addEventListener('click', () => {
+  const locked = lockBtn.classList.toggle('locked');
+  lockBtn.textContent = locked ? '硬件冷签已锁定 ✓（点击解除）' : '启用硬件多重冷签锁定';
+  document.getElementById('vaultState').textContent = locked ? '已锁定' : '已解锁';
+});
+</script>
+</body>
+</html>

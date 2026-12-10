@@ -1,0 +1,775 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>生成式算法艺术工作台 · Algorithmic Generative Studio</title>
+<style>
+:root {
+  --bg: #0B0D13;
+  --panel: rgba(19, 23, 33, 0.88);
+  --well: rgba(255, 255, 255, 0.06);
+  --well-hover: rgba(255, 255, 255, 0.11);
+  --ink: #F5F7FA;
+  --ink-2: #A6B0C3;
+  --ink-3: #6C778D;
+  --border: rgba(255, 255, 255, 0.11);
+  --border-strong: rgba(255, 255, 255, 0.22);
+  --accent: #4E9BFF;
+  --accent-soft: rgba(78, 155, 255, 0.18);
+  --mono: ui-monospace, "SF Mono", Menlo, monospace;
+  --sans: -apple-system, BlinkMacSystemFont, "SF Pro Text", "PingFang SC", "Noto Sans SC", sans-serif;
+}
+* { box-sizing: border-box; margin: 0; }
+html, body {
+  min-height: 100vh;
+  min-height: 100dvh;
+  background: var(--bg);
+  color: var(--ink);
+  font-family: var(--sans);
+  font-variant-numeric: tabular-nums;
+  -webkit-font-smoothing: antialiased;
+  overflow-x: clip;
+}
+button, input { font: inherit; color: inherit; }
+button { border: 0; background: none; cursor: pointer; touch-action: manipulation; }
+
+.studio {
+  max-width: 1480px;
+  margin: 0 auto;
+  padding: clamp(14px, 2.2vw, 28px);
+  display: grid;
+  grid-template-columns: 330px minmax(0, 1fr);
+  gap: 20px;
+  min-height: 100vh;
+  min-height: 100dvh;
+  align-items: start;
+}
+
+.sidebar {
+  background: var(--panel);
+  backdrop-filter: blur(24px);
+  border: 1px solid var(--border);
+  border-radius: 26px;
+  padding: 20px;
+  display: grid;
+  gap: 18px;
+  box-shadow: 0 24px 60px -20px rgba(0, 0, 0, 0.65);
+}
+.brand-head { display: grid; gap: 5px; }
+.brand-head h1 { font-size: 19px; font-weight: 750; letter-spacing: -0.02em; }
+.brand-head p { font-size: 12.5px; color: var(--ink-2); line-height: 1.55; }
+
+.sec { display: grid; gap: 9px; }
+.sec-label {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 12px;
+  font-weight: 650;
+  color: var(--ink-2);
+}
+.sec-label em { font-style: normal; font-family: var(--mono); color: var(--accent); font-size: 11.5px; }
+
+.mode-list { display: grid; gap: 6px; }
+.mode-btn {
+  text-align: left;
+  padding: 10px 12px;
+  border-radius: 14px;
+  background: var(--well);
+  border: 1px solid transparent;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  transition: background 160ms ease, border-color 160ms ease, transform 140ms ease;
+}
+.mode-btn:hover { background: var(--well-hover); }
+.mode-btn.active {
+  background: var(--accent-soft);
+  border-color: rgba(78, 155, 255, 0.55);
+}
+.mode-btn strong { display: block; font-size: 13px; font-weight: 650; }
+.mode-btn small { display: block; font-size: 11px; color: var(--ink-3); margin-top: 1px; }
+.mode-btn.active small { color: #BBD8FF; }
+.mode-tag {
+  font-family: var(--mono);
+  font-size: 10px;
+  padding: 2px 7px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.08);
+  color: var(--ink-2);
+  white-space: nowrap;
+}
+
+.seed-row {
+  display: grid;
+  grid-template-columns: 36px 1fr 36px auto;
+  gap: 6px;
+}
+.seed-input {
+  height: 36px;
+  min-width: 0;
+  border-radius: 11px;
+  background: var(--well);
+  border: 1px solid var(--border);
+  text-align: center;
+  font-family: var(--mono);
+  font-size: 13px;
+  font-weight: 700;
+  outline: 0;
+}
+.seed-input:focus { border-color: var(--accent); }
+.mini-btn {
+  height: 36px;
+  padding: 0 11px;
+  border-radius: 11px;
+  background: var(--well);
+  border: 1px solid var(--border);
+  font-size: 12.5px;
+  font-weight: 600;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  transition: background 140ms ease;
+}
+.mini-btn:hover { background: var(--well-hover); }
+
+.slider-group { display: grid; gap: 11px; }
+.slider-item { display: grid; gap: 5px; }
+.slider-item input[type="range"] {
+  width: 100%;
+  accent-color: var(--accent);
+  height: 5px;
+  cursor: pointer;
+}
+
+.palette-row { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 7px; }
+.pal-btn {
+  padding: 7px 6px;
+  border-radius: 12px;
+  background: var(--well);
+  border: 1.5px solid transparent;
+  display: grid;
+  gap: 5px;
+  justify-items: center;
+}
+.pal-btn.active { border-color: var(--accent); background: var(--accent-soft); }
+.pal-dots { display: flex; gap: 3px; }
+.pal-dots i { width: 10px; height: 10px; border-radius: 50%; display: block; border: 1px solid rgba(255,255,255,0.2); }
+.pal-btn span { font-size: 10.5px; color: var(--ink-2); }
+
+.cta-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.cta-primary {
+  grid-column: 1 / -1;
+  height: 40px;
+  border-radius: 999px;
+  background: #F8FAFC;
+  color: #090C14;
+  font-size: 13px;
+  font-weight: 700;
+  transition: opacity 150ms ease, transform 140ms ease;
+}
+.cta-primary:hover { opacity: 0.92; }
+.cta-primary:active { transform: scale(0.98); }
+
+.stage-wrap {
+  display: grid;
+  gap: 14px;
+  min-width: 0;
+}
+.stage-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: 20px;
+  padding: 12px 16px;
+}
+.stage-meta { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.stage-pill {
+  font-family: var(--mono);
+  font-size: 11px;
+  padding: 3px 10px;
+  border-radius: 999px;
+  background: var(--accent-soft);
+  color: #93C5FD;
+  font-weight: 650;
+}
+.stage-desc { font-size: 12.5px; color: var(--ink-2); }
+
+.canvas-shell {
+  position: relative;
+  border-radius: 26px;
+  overflow: hidden;
+  border: 1px solid var(--border-strong);
+  background: #07090F;
+  box-shadow: 0 30px 80px -24px rgba(0, 0, 0, 0.78);
+  aspect-ratio: 16 / 10;
+  width: 100%;
+}
+canvas {
+  width: 100%;
+  height: 100%;
+  display: block;
+  cursor: crosshair;
+}
+.canvas-hud {
+  position: absolute;
+  left: 14px;
+  bottom: 14px;
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  pointer-events: none;
+}
+.hud-chip {
+  font-family: var(--mono);
+  font-size: 11px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: rgba(10, 14, 22, 0.72);
+  backdrop-filter: blur(12px);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  color: #E2E8F0;
+}
+
+.toast {
+  position: fixed;
+  left: 50%;
+  bottom: 22px;
+  transform: translateX(-50%) translateY(10px);
+  background: #F8FAFC;
+  color: #090C14;
+  padding: 9px 16px;
+  border-radius: 999px;
+  font-size: 12.5px;
+  font-weight: 650;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 160ms ease, transform 200ms ease;
+  z-index: 99;
+}
+.toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+@media (max-width: 980px) {
+  .studio { grid-template-columns: 1fr; }
+  .stage-wrap { order: -1; }
+  .canvas-shell { aspect-ratio: 4 / 3; }
+}
+@media (max-width: 600px) {
+  .studio { padding: 12px; gap: 14px; }
+  .sidebar { padding: 16px; border-radius: 22px; }
+  .canvas-shell { aspect-ratio: 1 / 1; border-radius: 20px; }
+}
+</style>
+</head>
+<body>
+<main class="studio">
+  <aside class="sidebar">
+    <div class="brand-head">
+      <h1>生成式算法艺术工作台</h1>
+      <p>确定性随机种子与数学场方程驱动的实时计算美学实验室，移动光标可施加实时引力扰动。</p>
+    </div>
+
+    <div class="sec">
+      <div class="sec-label"><span>算法美学引擎</span><em id="modeCode">01 / 05</em></div>
+      <div class="mode-list" id="modeList">
+        <button type="button" class="mode-btn active" data-mode="turbulence">
+          <span><strong>有机湍流</strong><small>多层噪声向量流场与速度迹线</small></span>
+          <span class="mode-tag">流场</span>
+        </button>
+        <button type="button" class="mode-btn" data-mode="harmonics">
+          <span><strong>量子谐振</strong><small>正弦相位干涉网格与共振曼陀罗</small></span>
+          <span class="mode-tag">干涉</span>
+        </button>
+        <button type="button" class="mode-btn" data-mode="recursive">
+          <span><strong>递归低语</strong><small>黄金比例分形枝杈与微噪声生长</small></span>
+          <span class="mode-tag">分形</span>
+        </button>
+        <button type="button" class="mode-btn" data-mode="dipole">
+          <span><strong>力场动力学</strong><small>多极引斥磁力线与轨迹粒子流</small></span>
+          <span class="mode-tag">引力</span>
+        </button>
+        <button type="button" class="mode-btn" data-mode="crystal">
+          <span><strong>随机结晶</strong><small>松弛算法演化出的有机多边形晶格</small></span>
+          <span class="mode-tag">晶格</span>
+        </button>
+      </div>
+    </div>
+
+    <div class="sec">
+      <div class="sec-label"><span>确定性种子</span><em id="seedDisplay">#4096</em></div>
+      <div class="seed-row">
+        <button type="button" class="mini-btn" id="prevSeedBtn" aria-label="上一个种子">←</button>
+        <input type="number" class="seed-input" id="seedInput" value="4096" min="1" max="99999">
+        <button type="button" class="mini-btn" id="nextSeedBtn" aria-label="下一个种子">→</button>
+        <button type="button" class="mini-btn" id="randSeedBtn">随机</button>
+      </div>
+    </div>
+
+    <div class="sec">
+      <div class="sec-label"><span>核心参数调制</span></div>
+      <div class="slider-group">
+        <label class="slider-item">
+          <div class="sec-label"><span>密度与阶数</span><em id="densityVal">72%</em></div>
+          <input type="range" id="densityRange" min="25" max="100" value="72">
+        </label>
+        <label class="slider-item">
+          <div class="sec-label"><span>扰动与频率</span><em id="freqVal">56%</em></div>
+          <input type="range" id="freqRange" min="15" max="100" value="56">
+        </label>
+        <label class="slider-item">
+          <div class="sec-label"><span>演化流速</span><em id="speedVal">60%</em></div>
+          <input type="range" id="speedRange" min="10" max="100" value="60">
+        </label>
+      </div>
+    </div>
+
+    <div class="sec">
+      <div class="sec-label"><span>光谱色板</span></div>
+      <div class="palette-row" id="paletteRow">
+        <button type="button" class="pal-btn active" data-pal="cobalt">
+          <span class="pal-dots"><i style="background:#EDF5FF"></i><i style="background:#38BDF8"></i><i style="background:#0A6CFF"></i></span>
+          <span>冰蓝</span>
+        </button>
+        <button type="button" class="pal-btn" data-pal="aurora">
+          <span class="pal-dots"><i style="background:#2DD4BF"></i><i style="background:#60A5FA"></i><i style="background:#A855F7"></i></span>
+          <span>极光</span>
+        </button>
+        <button type="button" class="pal-btn" data-pal="clay">
+          <span class="pal-dots"><i style="background:#FAF5EC"></i><i style="background:#D97757"></i><i style="background:#6A9BCC"></i></span>
+          <span>陶土</span>
+        </button>
+        <button type="button" class="pal-btn" data-pal="gold">
+          <span class="pal-dots"><i style="background:#FFF8E7"></i><i style="background:#F59E0B"></i><i style="background:#E11D48"></i></span>
+          <span>鎏金</span>
+        </button>
+      </div>
+    </div>
+
+    <div class="cta-grid">
+      <button type="button" class="mini-btn" id="togglePlayBtn">暂停演化</button>
+      <button type="button" class="mini-btn" id="exportPngBtn">导出 PNG</button>
+      <button type="button" class="cta-primary" id="copyPromptBtn">复制提示词</button>
+    </div>
+  </aside>
+
+  <section class="stage-wrap">
+    <div class="stage-bar">
+      <div class="stage-meta">
+        <span class="stage-pill" id="activeBadge">有机湍流 · SEED 4096</span>
+        <span class="stage-desc" id="activePhilosophy">以多层噪声构建不可见流场，让数千粒子沿矢量势能自然沉积为秩序与混沌平衡的流动肌理。</span>
+      </div>
+      <button type="button" class="mini-btn" id="resetCanvasBtn">重新演化</button>
+    </div>
+    <div class="canvas-shell" id="canvasShell">
+      <canvas id="artCanvas"></canvas>
+      <div class="canvas-hud">
+        <span class="hud-chip" id="hudFps">REALTIME CANVAS</span>
+        <span class="hud-chip" id="hudHint">移动指针施加引力场</span>
+      </div>
+    </div>
+  </section>
+</main>
+<div class="toast" id="toast"></div>
+
+<script>
+(() => {
+  const canvas = document.getElementById('artCanvas');
+  const shell = document.getElementById('canvasShell');
+  const ctx = canvas.getContext('2d');
+  const toastEl = document.getElementById('toast');
+
+  const PALETTES = {
+    cobalt: { bg: '#060B17', fade: 'rgba(6,11,23,0.06)', colors: ['#EAF4FF', '#7DD3FC', '#38BDF8', '#0A6CFF', '#1D4ED8'] },
+    aurora: { bg: '#070912', fade: 'rgba(7,9,18,0.06)', colors: ['#99F6E4', '#2DD4BF', '#60A5FA', '#818CF8', '#C084FC'] },
+    clay:   { bg: '#141311', fade: 'rgba(20,19,17,0.07)', colors: ['#FAF9F5', '#E8B89A', '#D97757', '#6A9BCC', '#788C5D'] },
+    gold:   { bg: '#0E0A0C', fade: 'rgba(14,10,12,0.06)', colors: ['#FEF3C7', '#FBBF24', '#F97316', '#E11D48', '#A855F7'] }
+  };
+
+  const MODE_META = {
+    turbulence: { idx: '01 / 05', name: '有机湍流', desc: '以多层噪声构建不可见流场，让数千粒子沿矢量势能自然沉积为秩序与混沌平衡的流动肌理。' },
+    harmonics:  { idx: '02 / 05', name: '量子谐振', desc: '离散节点在二维相位空间内以正弦频率共振，相长干涉亮起结晶节点，相消区域形成静谧留白。' },
+    recursive:  { idx: '03 / 05', name: '递归低语', desc: '沿黄金比例逐级细分生长的有机枝杈，融入微幅风场相位摆动，展现自相似的数学生命力。' },
+    dipole:     { idx: '04 / 05', name: '力场动力学', desc: '正负偶极与旋转势场交织成无形力学网格，粒子沿磁力迹线穿梭并实时响应指针引力。' },
+    crystal:    { idx: '05 / 05', name: '随机结晶', desc: '随机种核经松弛排斥达成稳态，晶界与连线自然结晶出兼具数学秩序与矿物美感的几何网络。' }
+  };
+
+  const st = {
+    mode: 'turbulence',
+    seed: 4096,
+    density: 72,
+    freq: 56,
+    speed: 60,
+    pal: 'cobalt',
+    playing: true,
+    t: 0,
+    w: 960,
+    h: 600,
+    ptr: { x: -999, y: -999, active: false }
+  };
+
+  function mulberry32(a) {
+    return function () {
+      let t = (a += 0x6D2B79F5);
+      t = Math.imul(t ^ (t >>> 15), t | 1);
+      t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+      return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+    };
+  }
+
+  function hash2(x, y, s) {
+    const n = Math.sin(x * 127.1 + y * 311.7 + s * 19.19) * 43758.5453123;
+    return n - Math.floor(n);
+  }
+  function noise2(x, y, s) {
+    const xi = Math.floor(x), yi = Math.floor(y);
+    const xf = x - xi, yf = y - yi;
+    const u = xf * xf * (3 - 2 * xf), v = yf * yf * (3 - 2 * yf);
+    const a = hash2(xi, yi, s), b = hash2(xi + 1, yi, s);
+    const c = hash2(xi, yi + 1, s), d = hash2(xi + 1, yi + 1, s);
+    return (a + (b - a) * u) + (c - a) * v * (1 - u) + (d - b) * u * v;
+  }
+
+  let particles = [];
+  let poles = [];
+  let nodes = [];
+
+  function resize() {
+    const rect = shell.getBoundingClientRect();
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    st.w = Math.max(300, Math.round(rect.width));
+    st.h = Math.max(260, Math.round(rect.height));
+    canvas.width = Math.round(st.w * dpr);
+    canvas.height = Math.round(st.h * dpr);
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    initScene();
+  }
+
+  function initScene() {
+    const rand = mulberry32(st.seed);
+    const pal = PALETTES[st.pal];
+    st.t = 0;
+    ctx.fillStyle = pal.bg;
+    ctx.fillRect(0, 0, st.w, st.h);
+
+    const pCount = Math.round(280 + st.density * 8);
+    particles = Array.from({ length: pCount }, () => ({
+      x: rand() * st.w,
+      y: rand() * st.h,
+      vx: 0,
+      vy: 0,
+      life: 40 + rand() * 140,
+      color: pal.colors[Math.floor(rand() * pal.colors.length)],
+      size: 0.9 + rand() * 1.6
+    }));
+
+    poles = Array.from({ length: 5 }, (_, i) => ({
+      x: st.w * (0.2 + rand() * 0.6),
+      y: st.h * (0.2 + rand() * 0.6),
+      q: i % 2 === 0 ? 1 : -1,
+      swirl: (rand() - 0.5) * 1.4
+    }));
+
+    const cCount = Math.round(28 + st.density * 0.75);
+    nodes = Array.from({ length: cCount }, () => ({
+      x: st.w * (0.08 + rand() * 0.84),
+      y: st.h * (0.08 + rand() * 0.84),
+      vx: (rand() - 0.5) * 0.4,
+      vy: (rand() - 0.5) * 0.4,
+      r: 16 + rand() * 34,
+      color: pal.colors[Math.floor(rand() * pal.colors.length)]
+    }));
+  }
+
+  function drawTurbulence() {
+    const pal = PALETTES[st.pal];
+    ctx.fillStyle = pal.fade;
+    ctx.fillRect(0, 0, st.w, st.h);
+    const scale = 0.0018 + (st.freq / 100) * 0.0055;
+    const spd = 0.8 + (st.speed / 100) * 2.4;
+
+    for (const p of particles) {
+      const n1 = noise2(p.x * scale + st.t * 0.08, p.y * scale, st.seed % 97);
+      const n2 = noise2(p.x * scale * 2.1, p.y * scale * 2.1 - st.t * 0.05, (st.seed + 17) % 97);
+      let ang = (n1 * 0.7 + n2 * 0.3) * Math.PI * 4.2;
+      if (st.ptr.active) {
+        const dx = st.ptr.x - p.x, dy = st.ptr.y - p.y;
+        const dist = Math.hypot(dx, dy);
+        if (dist < 170) ang += Math.atan2(dy, dx) * 0.22 * (1 - dist / 170);
+      }
+      const nx = p.x + Math.cos(ang) * spd;
+      const ny = p.y + Math.sin(ang) * spd;
+      ctx.strokeStyle = p.color;
+      ctx.globalAlpha = 0.62;
+      ctx.lineWidth = p.size;
+      ctx.beginPath();
+      ctx.moveTo(p.x, p.y);
+      ctx.lineTo(nx, ny);
+      ctx.stroke();
+      p.x = nx; p.y = ny; p.life -= 1;
+      if (p.x < 0 || p.x > st.w || p.y < 0 || p.y > st.h || p.life <= 0) {
+        p.x = Math.random() * st.w;
+        p.y = Math.random() * st.h;
+        p.life = 70 + Math.random() * 140;
+      }
+    }
+    ctx.globalAlpha = 1;
+  }
+
+  function drawHarmonics() {
+    const pal = PALETTES[st.pal];
+    ctx.fillStyle = pal.bg;
+    ctx.fillRect(0, 0, st.w, st.h);
+    const cols = Math.round(16 + st.density * 0.22);
+    const rows = Math.round(cols * (st.h / st.w));
+    const gx = st.w / (cols + 1), gy = st.h / (rows + 1);
+    const k = 0.025 + (st.freq / 100) * 0.05;
+    const s1 = { x: st.w * 0.33, y: st.h * 0.45 };
+    const s2 = st.ptr.active ? st.ptr : { x: st.w * 0.67, y: st.h * 0.55 };
+    const s3 = { x: st.w * 0.5, y: st.h * 0.28 };
+
+    for (let r = 1; r <= rows; r++) {
+      for (let c = 1; c <= cols; c++) {
+        const x = c * gx, y = r * gy;
+        const d1 = Math.hypot(x - s1.x, y - s1.y);
+        const d2 = Math.hypot(x - s2.x, y - s2.y);
+        const d3 = Math.hypot(x - s3.x, y - s3.y);
+        const wave = (Math.sin(d1 * k - st.t * 2.1) + Math.sin(d2 * k - st.t * 1.7 + (st.seed % 6)) + Math.sin(d3 * k * 0.8 + st.t * 1.3)) / 3;
+        const amp = (wave + 1) * 0.5;
+        const rad = 1.2 + amp * (Math.min(gx, gy) * 0.36);
+        const ci = Math.min(pal.colors.length - 1, Math.floor(amp * pal.colors.length));
+        ctx.fillStyle = pal.colors[ci];
+        ctx.globalAlpha = 0.2 + amp * 0.8;
+        ctx.beginPath();
+        ctx.arc(x, y, rad, 0, Math.PI * 2);
+        ctx.fill();
+      }
+    }
+    ctx.globalAlpha = 1;
+  }
+
+  function drawRecursive() {
+    const pal = PALETTES[st.pal];
+    ctx.fillStyle = pal.bg;
+    ctx.fillRect(0, 0, st.w, st.h);
+    const rand = mulberry32(st.seed);
+    const maxDepth = Math.min(10, Math.round(6 + (st.density / 100) * 4));
+    const spread = 0.24 + (st.freq / 100) * 0.44;
+    const sway = Math.sin(st.t * 1.1) * 0.06 + (st.ptr.active ? ((st.ptr.x / st.w) - 0.5) * 0.22 : 0);
+
+    function branch(x, y, len, ang, depth) {
+      if (depth <= 0 || len < 3) return;
+      const nx = x + Math.cos(ang) * len;
+      const ny = y + Math.sin(ang) * len;
+      ctx.strokeStyle = pal.colors[depth % pal.colors.length];
+      ctx.globalAlpha = 0.28 + (depth / maxDepth) * 0.72;
+      ctx.lineWidth = Math.max(0.7, depth * 0.95);
+      ctx.beginPath();
+      ctx.moveTo(x, y);
+      ctx.lineTo(nx, ny);
+      ctx.stroke();
+
+      const jitter = (rand() - 0.5) * 0.14;
+      branch(nx, ny, len * 0.73, ang - spread + sway + jitter, depth - 1);
+      branch(nx, ny, len * 0.71, ang + spread + sway - jitter, depth - 1);
+      if (depth === 1) {
+        ctx.fillStyle = pal.colors[0];
+        ctx.beginPath();
+        ctx.arc(nx, ny, 2.2, 0, Math.PI * 2);
+        ctx.fill();
+      }
+    }
+
+    const baseLen = Math.min(st.w, st.h) * 0.23;
+    branch(st.w * 0.5, st.h * 0.92, baseLen, -Math.PI / 2, maxDepth);
+    ctx.globalAlpha = 1;
+  }
+
+  function drawDipole() {
+    const pal = PALETTES[st.pal];
+    ctx.fillStyle = pal.fade;
+    ctx.fillRect(0, 0, st.w, st.h);
+    const spd = 1.2 + (st.speed / 100) * 2.5;
+    const activePoles = st.ptr.active ? [...poles, { x: st.ptr.x, y: st.ptr.y, q: 1.5, swirl: 0.8 }] : poles;
+
+    for (const p of particles) {
+      let fx = 0, fy = 0;
+      for (const pl of activePoles) {
+        const dx = p.x - pl.x, dy = p.y - pl.y;
+        const d2 = dx * dx + dy * dy + 120;
+        const inv = (pl.q * 1600) / d2;
+        fx += dx * inv - dy * inv * pl.swirl;
+        fy += dy * inv + dx * inv * pl.swirl;
+      }
+      const mag = Math.hypot(fx, fy) || 1;
+      const nx = p.x + (fx / mag) * spd;
+      const ny = p.y + (fy / mag) * spd;
+      ctx.strokeStyle = p.color;
+      ctx.globalAlpha = 0.65;
+      ctx.lineWidth = p.size;
+      ctx.beginPath();
+      ctx.moveTo(p.x, p.y);
+      ctx.lineTo(nx, ny);
+      ctx.stroke();
+      p.x = nx; p.y = ny; p.life -= 1;
+      if (p.x < 0 || p.x > st.w || p.y < 0 || p.y > st.h || p.life <= 0) {
+        p.x = Math.random() * st.w;
+        p.y = Math.random() * st.h;
+        p.life = 50 + Math.random() * 120;
+      }
+    }
+    ctx.globalAlpha = 0.9;
+    for (const pl of poles) {
+      ctx.fillStyle = pl.q > 0 ? pal.colors[0] : pal.colors[3];
+      ctx.beginPath();
+      ctx.arc(pl.x, pl.y, 4, 0, Math.PI * 2);
+      ctx.fill();
+    }
+    ctx.globalAlpha = 1;
+  }
+
+  function drawCrystal() {
+    const pal = PALETTES[st.pal];
+    ctx.fillStyle = pal.bg;
+    ctx.fillRect(0, 0, st.w, st.h);
+    const linkDist = 90 + (st.freq / 100) * 120;
+    const step = 0.4 + (st.speed / 100) * 1.2;
+
+    for (let i = 0; i < nodes.length; i++) {
+      const a = nodes[i];
+      for (let j = i + 1; j < nodes.length; j++) {
+        const b = nodes[j];
+        const dx = b.x - a.x, dy = b.y - a.y;
+        const d = Math.hypot(dx, dy) || 1;
+        if (d < 56) {
+          const push = (56 - d) * 0.015;
+          a.vx -= (dx / d) * push; a.vy -= (dy / d) * push;
+          b.vx += (dx / d) * push; b.vy += (dy / d) * push;
+        }
+        if (d < linkDist) {
+          const alpha = (1 - d / linkDist) * 0.55;
+          ctx.strokeStyle = a.color;
+          ctx.globalAlpha = alpha;
+          ctx.lineWidth = 1.1;
+          ctx.beginPath();
+          ctx.moveTo(a.x, a.y);
+          ctx.lineTo(b.x, b.y);
+          ctx.stroke();
+        }
+      }
+      if (st.ptr.active) {
+        const dx = st.ptr.x - a.x, dy = st.ptr.y - a.y;
+        const d = Math.hypot(dx, dy) || 1;
+        if (d < 160) { a.vx += (dx / d) * 0.08; a.vy += (dy / d) * 0.08; }
+      }
+      a.x += a.vx * step; a.y += a.vy * step;
+      a.vx *= 0.96; a.vy *= 0.96;
+      if (a.x < 24 || a.x > st.w - 24) a.vx *= -1;
+      if (a.y < 24 || a.y > st.h - 24) a.vy *= -1;
+    }
+
+    for (const a of nodes) {
+      ctx.fillStyle = a.color;
+      ctx.globalAlpha = 0.2;
+      ctx.beginPath();
+      ctx.arc(a.x, a.y, a.r * 0.45, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.globalAlpha = 0.92;
+      ctx.beginPath();
+      ctx.arc(a.x, a.y, 3.2, 0, Math.PI * 2);
+      ctx.fill();
+    }
+    ctx.globalAlpha = 1;
+  }
+
+  function loop() {
+    if (st.playing) {
+      st.t += 0.014 * (0.4 + st.speed / 100);
+      if (st.mode === 'turbulence') drawTurbulence();
+      else if (st.mode === 'harmonics') drawHarmonics();
+      else if (st.mode === 'recursive') drawRecursive();
+      else if (st.mode === 'dipole') drawDipole();
+      else drawCrystal();
+    }
+    requestAnimationFrame(loop);
+  }
+
+  function syncLabels() {
+    const m = MODE_META[st.mode];
+    document.getElementById('modeCode').textContent = m.idx;
+    document.getElementById('seedDisplay').textContent = `#${st.seed}`;
+    document.getElementById('seedInput').value = st.seed;
+    document.getElementById('activeBadge').textContent = `${m.name} · SEED ${st.seed}`;
+    document.getElementById('activePhilosophy').textContent = m.desc;
+    document.getElementById('densityVal').textContent = `${st.density}%`;
+    document.getElementById('freqVal').textContent = `${st.freq}%`;
+    document.getElementById('speedVal').textContent = `${st.speed}%`;
+  }
+
+  function toast(msg) {
+    toastEl.textContent = msg;
+    toastEl.classList.add('show');
+    clearTimeout(toastEl._t);
+    toastEl._t = setTimeout(() => toastEl.classList.remove('show'), 2100);
+  }
+
+  document.getElementById('modeList').addEventListener('click', e => {
+    const b = e.target.closest('.mode-btn'); if (!b) return;
+    st.mode = b.dataset.mode;
+    document.querySelectorAll('.mode-btn').forEach(x => x.classList.toggle('active', x === b));
+    syncLabels();
+    initScene();
+  });
+
+  document.getElementById('paletteRow').addEventListener('click', e => {
+    const b = e.target.closest('.pal-btn'); if (!b) return;
+    st.pal = b.dataset.pal;
+    document.querySelectorAll('.pal-btn').forEach(x => x.classList.toggle('active', x === b));
+    initScene();
+  });
+
+  document.getElementById('prevSeedBtn').onclick = () => { st.seed = Math.max(1, st.seed - 1); syncLabels(); initScene(); };
+  document.getElementById('nextSeedBtn').onclick = () => { st.seed = Math.min(99999, st.seed + 1); syncLabels(); initScene(); };
+  document.getElementById('randSeedBtn').onclick = () => { st.seed = Math.floor(1000 + Math.random() * 89000); syncLabels(); initScene(); };
+  document.getElementById('seedInput').onchange = e => { st.seed = Math.max(1, Math.min(99999, Number(e.target.value) || 4096)); syncLabels(); initScene(); };
+  document.getElementById('densityRange').oninput = e => { st.density = Number(e.target.value); syncLabels(); initScene(); };
+  document.getElementById('freqRange').oninput = e => { st.freq = Number(e.target.value); syncLabels(); };
+  document.getElementById('speedRange').oninput = e => { st.speed = Number(e.target.value); syncLabels(); };
+  document.getElementById('resetCanvasBtn').onclick = () => { initScene(); toast('已按当前种子重新演化'); };
+  document.getElementById('togglePlayBtn').onclick = function () {
+    st.playing = !st.playing;
+    this.textContent = st.playing ? '暂停演化' : '继续演化';
+  };
+  document.getElementById('exportPngBtn').onclick = () => {
+    const a = document.createElement('a');
+    a.download = `generative-${st.mode}-${st.seed}.png`;
+    a.href = canvas.toDataURL('image/png');
+    a.click();
+    toast('已导出高清 PNG 作品');
+  };
+  document.getElementById('copyPromptBtn').onclick = () => {
+    const m = MODE_META[st.mode];
+    const pal = PALETTES[st.pal];
+    const txt = `请打造一套高完成度的「生成式算法艺术工作台（${m.name}）」前端页面：\n- 核心算法引擎：纯原生 HTML5 Canvas 确定性伪随机种子（mulberry32，当前 Seed ${st.seed}），支持「有机湍流流场 / 量子谐振干涉 / 递归低语分形 / 力场动力学 / 随机结晶」五种数学引擎切换。\n- 色板锁定：底色 ${pal.bg}，光谱色 ${pal.colors.join(' / ')}。\n- 交互与布局：左侧暗夜磨砂参数面板（种子步进与随机、密度/频率/流速滑块、色板切换、暂停与导出 PNG）+ 右侧 16:10 高清实时交互画布（支持光标引力扰动），严格适配 PC 1K 与 390px 手机端零溢出。`;
+    navigator.clipboard?.writeText(txt).then(() => toast('已复制提示词 ✓')).catch(() => toast('复制失败，请手动授权剪贴板'));
+  };
+
+  canvas.addEventListener('pointermove', e => {
+    const r = canvas.getBoundingClientRect();
+    st.ptr = { x: e.clientX - r.left, y: e.clientY - r.top, active: true };
+  });
+  canvas.addEventListener('pointerleave', () => { st.ptr.active = false; });
+
+  window.addEventListener('resize', resize);
+  syncLabels();
+  resize();
+  loop();
+})();
+</script>
+</body>
+</html>

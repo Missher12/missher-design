@@ -1,0 +1,368 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>05 · 油画纸感艺术工作台与 Dashboard（Oil Gallery 风格）</title>
+<style>
+:root {
+  --canvas: #FAF8F1;
+  --surface: #FFFFFF;
+  --well: #F3F0E6;
+  --ink-1: #1F1E1B;
+  --ink-2: #66635B;
+  --ink-3: #969186;
+  --charcoal: #242422;
+  --sage: #3F5A4A;
+  --sage-soft: #E5EFE8;
+  --blue-art: #3B66A8;
+  --border: rgba(31, 30, 27, 0.08);
+  --shadow: 0 12px 32px -16px rgba(31, 30, 27, 0.12), 0 2px 6px rgba(31, 30, 27, 0.04);
+  --r-frame: 26px;
+  --r-inner: 18px;
+  --ease: cubic-bezier(0.22, 1, 0.36, 1);
+  --font-serif: "Songti SC", "STSong", "Noto Serif CJK SC", Georgia, serif;
+  --font-sans: -apple-system, BlinkMacSystemFont, "SF Pro Text", "PingFang SC", system-ui, sans-serif;
+  --font-mono: ui-monospace, "SF Mono", Menlo, monospace;
+}
+
+* { box-sizing: border-box; margin: 0; }
+body {
+  font-family: var(--font-sans);
+  background: var(--canvas);
+  color: var(--ink-1);
+  min-height: 100vh;
+  font-size: 14px;
+  line-height: 1.6;
+  overflow-x: hidden;
+  -webkit-font-smoothing: antialiased;
+  font-variant-numeric: tabular-nums;
+}
+button { font: inherit; color: inherit; border: 0; background: none; cursor: pointer; }
+[hidden] { display: none !important; }
+
+.wrap {
+  max-width: 1260px;
+  margin: 0 auto;
+  padding: 20px clamp(16px, 3vw, 40px) 64px;
+  display: grid;
+  gap: 26px;
+}
+
+/* Ultra-clean gallery top nav inspired by Oil UI */
+.top-nav {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding-bottom: 14px;
+  border-bottom: 1px solid var(--border);
+  flex-wrap: wrap;
+}
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-family: var(--font-serif);
+  font-size: 20px;
+  font-weight: 700;
+}
+.brush-dot {
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, #8DA9C4, #D9B8A3, #7D9B86);
+  display: inline-block;
+}
+.nav-tabs { display: flex; gap: 22px; }
+.nav-tabs button {
+  padding: 6px 0;
+  font-size: 14px;
+  color: var(--ink-2);
+  position: relative;
+  font-weight: 500;
+}
+.nav-tabs button.active { color: var(--ink-1); font-weight: 700; }
+.nav-tabs button.active::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -15px;
+  height: 2px;
+  background: var(--ink-1);
+}
+.dark-pill {
+  height: 36px;
+  padding: 0 16px;
+  border-radius: 9999px;
+  background: var(--charcoal);
+  color: #FAF8F1;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+/* Painterly Framed Gallery Cards (Oil UI signature) */
+.gallery-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 22px; }
+.art-shell {
+  border-radius: var(--r-frame);
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 18px;
+  box-shadow: var(--shadow);
+  transition: transform 260ms var(--ease);
+}
+.art-shell:hover { transform: translateY(-4px); }
+.frame-1 {
+  background:
+    radial-gradient(circle at 20% 20%, #C6D5E6, transparent 58%),
+    radial-gradient(circle at 82% 28%, #E6C7B5, transparent 60%),
+    linear-gradient(160deg, #B5C5D6, #D8C5B8 55%, #99AAB8);
+}
+.frame-2 {
+  background:
+    radial-gradient(circle at 46% 18%, #E8DEC7, transparent 58%),
+    radial-gradient(circle at 80% 72%, #8BA49A, transparent 60%),
+    linear-gradient(160deg, #95ABA1, #C4BFA8 52%, #687B72);
+}
+.frame-3 {
+  background:
+    radial-gradient(circle at 24% 25%, #D5DFCF, transparent 58%),
+    radial-gradient(circle at 84% 70%, #B4C2AE, transparent 60%),
+    linear-gradient(160deg, #B2C0AD, #D4D7C9 52%, #879684);
+}
+.top-chip {
+  width: fit-content;
+  padding: 5px 12px;
+  border-radius: 9999px;
+  background: rgba(250, 248, 241, 0.90);
+  backdrop-filter: blur(8px);
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--ink-1);
+}
+.inner-paper {
+  background: var(--surface);
+  border-radius: var(--r-inner);
+  padding: 20px;
+  display: grid;
+  gap: 14px;
+  box-shadow: 0 10px 24px -14px rgba(31, 30, 27, 0.16);
+}
+.inner-head { display: flex; justify-content: space-between; font-size: 12px; color: var(--ink-3); }
+.inner-paper h2 { font-family: var(--font-serif); font-size: 24px; font-weight: 600; line-height: 1.25; }
+.inner-paper p { font-size: 13px; color: var(--ink-2); }
+.cli-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  background: var(--well);
+  border-radius: 10px;
+  padding: 8px 10px;
+  font-family: var(--font-mono);
+  font-size: 12px;
+}
+.copy-mini {
+  padding: 4px 10px;
+  border-radius: 7px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  font-family: var(--font-sans);
+  font-size: 12px;
+  font-weight: 600;
+}
+.cta-full {
+  height: 40px;
+  border-radius: 12px;
+  background: var(--charcoal);
+  color: #FAF8F1;
+  font-size: 13px;
+  font-weight: 600;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 14px;
+}
+
+/* Paired Oil Gallery Dashboard View */
+.dash-kpis { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; }
+.kpi-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 22px;
+  padding: 20px;
+  box-shadow: var(--shadow);
+  display: grid;
+  gap: 8px;
+}
+.kpi-card.dark { background: var(--charcoal); color: #FAF8F1; border-color: transparent; }
+.kpi-card small { font-size: 12.5px; color: var(--ink-2); }
+.kpi-card.dark small { color: rgba(250, 248, 241, 0.68); }
+.kpi-card strong { font-family: var(--font-serif); font-size: 32px; line-height: 1.1; }
+.tag-sage {
+  width: fit-content;
+  font-size: 11px;
+  font-weight: 600;
+  padding: 3px 9px;
+  border-radius: 9999px;
+  background: var(--sage-soft);
+  color: var(--sage);
+}
+.kpi-card.dark .tag-sage { background: rgba(255, 255, 255, 0.14); color: #FAF8F1; }
+
+.dash-main { display: grid; grid-template-columns: 1.35fr 0.65fr; gap: 18px; }
+.dash-box {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 24px;
+  padding: 22px;
+  box-shadow: var(--shadow);
+  display: grid;
+  gap: 16px;
+}
+.bars { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 12px; height: 196px; align-items: end; padding: 14px; background: var(--well); border-radius: 16px; }
+.b-col { height: 100%; display: flex; flex-direction: column; justify-content: flex-end; align-items: center; gap: 6px; }
+.b-track { flex: 1; width: 100%; display: flex; align-items: flex-end; }
+.b-fill { width: 100%; border-radius: 8px; background: #C8D6CE; transition: height 240ms var(--ease), background 160ms ease; }
+.b-col.on .b-fill { background: var(--sage); }
+.b-lbl { font-size: 12px; color: var(--ink-2); }
+
+.list-item {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 12px 14px;
+  background: var(--well);
+  border-radius: 14px;
+}
+
+@media (max-width: 980px) {
+  .gallery-3, .dash-main { grid-template-columns: 1fr; }
+  .dash-kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 560px) {
+  .dash-kpis { grid-template-columns: 1fr; }
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top-nav">
+    <div class="brand"><span class="brush-dot"></span><span>Atelier Paper · 油画纸感</span></div>
+    <nav class="nav-tabs" id="tabs">
+      <button type="button" class="active" data-v="dash">艺术看板 Dashboard</button>
+      <button type="button" data-v="gallery">油画框画廊</button>
+    </nav>
+    <button type="button" class="dark-pill" id="switchBtn">切换画廊预览 →</button>
+  </header>
+
+  <section id="vDash" style="display:grid;gap:20px;">
+    <div>
+      <h1 style="font-family:var(--font-serif);font-size:clamp(28px,3.6vw,38px);font-weight:600;">温润画纸与油画框数据总览</h1>
+      <p style="color:var(--ink-2);margin-top:4px;">米白画纸底 #FAF8F1 配衬线大字与深炭灰焦点卡，把艺术画廊的平静气质完整延续进日常 Dashboard。</p>
+    </div>
+
+    <div class="dash-kpis">
+      <article class="kpi-card"><small>本周画廊访问</small><strong>24,680</strong><span class="tag-sage">+16.2% 环比</span></article>
+      <article class="kpi-card dark"><small>已部署设计 Skill</small><strong>141 套</strong><span class="tag-sage">全平台同步</span></article>
+      <article class="kpi-card"><small>平均停留时长</small><strong>05:18</strong><span class="tag-sage">深读区间</span></article>
+      <article class="kpi-card"><small>组件复用率</small><strong>94.8%</strong><span class="tag-sage">稳定高效</span></article>
+    </div>
+
+    <div class="dash-main">
+      <article class="dash-box">
+        <div style="display:flex;justify-content:space-between;align-items:baseline;flex-wrap:wrap;gap:8px;">
+          <div><h2 style="font-family:var(--font-serif);font-size:20px;">七日设计规范调用曲线</h2><p style="font-size:12.5px;color:var(--ink-3);">点击任意莫兰迪绿柱查看当日详情</p></div>
+          <span class="tag-sage" id="barReadout">周四 · 4,210 次</span>
+        </div>
+        <div class="bars" id="bars"></div>
+      </article>
+
+      <aside class="dash-box">
+        <h2 style="font-family:var(--font-serif);font-size:20px;">近期精选作品</h2>
+        <div style="display:grid;gap:10px;">
+          <div class="list-item"><div><strong>暮色器物 · 艺术电商页</strong><div style="font-size:12px;color:var(--ink-3);">油画边框 + 静谧留白</div></div><span class="tag-sage">已上线</span></div>
+          <div class="list-item"><div><strong>松绿动效卡片规范</strong><div style="font-size:12px;color:var(--ink-3);">阻尼微交互 + 纸感投影</div></div><span class="tag-sage">开源</span></div>
+          <div class="list-item"><div><strong>个人创作年报模板</strong><div style="font-size:12px;color:var(--ink-3);">衬线排版 + 双端适配</div></div><span class="tag-sage">推荐</span></div>
+        </div>
+      </aside>
+    </div>
+  </section>
+
+  <section id="vGallery" class="gallery-3" hidden>
+    <article class="art-shell frame-1">
+      <span class="top-chip">走进来看看它怎么做 →</span>
+      <div class="inner-paper">
+        <div class="inner-head"><span>纸感界面体系</span><span>给 AI 用的设计 Skill</span></div>
+        <h2>让界面更有设计感。</h2>
+        <p>用温润米白纸底与柔和油画外框包裹干净纯白内卡，告别刺眼纯白与生硬企业模板。</p>
+        <div class="cli-row"><span>暗房光影 · 05</span><button type="button" class="copy-mini" data-cp="使用 Oil Gallery 暖画纸与油画框内卡风格">复制</button></div>
+        <button type="button" class="cta-full" onclick="setView('dash')"><span>打开配套 Dashboard</span><span>→</span></button>
+      </div>
+    </article>
+
+    <article class="art-shell frame-2">
+      <span class="top-chip">浏览实机网页效果 →</span>
+      <div class="inner-paper">
+        <div class="inner-head"><span>艺术官网框架</span><span>油画策展</span></div>
+        <h2>把官网做出艺术感。</h2>
+        <p>莫兰迪灰绿与暖沙色渐层作画框，内部维持清晰 18px 圆角白纸卡片与极简层次。</p>
+        <div class="cli-row"><span>#FAF8F1 · #3F5A4A</span><button type="button" class="copy-mini" data-cp="#FAF8F1 #FFFFFF #3F5A4A #242422">复制</button></div>
+        <button type="button" class="cta-full" onclick="setView('dash')"><span>查看数据面板效果</span><span>→</span></button>
+      </div>
+    </article>
+
+    <article class="art-shell frame-3">
+      <span class="top-chip">柔和微交互规范 →</span>
+      <div class="inner-paper">
+        <div class="inner-head"><span>静谧动效</span><span>高级触感</span></div>
+        <h2>让界面动出高级感。</h2>
+        <p>以 260ms 阻尼轻浮取代花哨旋转，每次点击与切页都像翻阅精装画册般从容。</p>
+        <div class="cli-row"><span>26px / 18px 同心</span><button type="button" class="copy-mini" data-cp="border-radius: 26px; padding: 16px; inner: 18px;">复制</button></div>
+        <button type="button" class="cta-full" onclick="setView('dash')"><span>回到总览 Dashboard</span><span>→</span></button>
+      </div>
+    </article>
+  </section>
+</div>
+
+<script>
+const DAYS = [['周一', 2480, 56], ['周二', 3120, 72], ['周三', 2840, 64], ['周四', 4210, 96], ['周五', 3680, 84], ['周六', 2950, 68], ['周日', 3320, 76]];
+let onIdx = 3;
+let curView = 'dash';
+
+function renderBars() {
+  const el = document.getElementById('bars');
+  el.innerHTML = DAYS.map(([d, v, p], i) => `
+    <button type="button" class="b-col ${i === onIdx ? 'on' : ''}" data-i="${i}">
+      <span class="b-track"><span class="b-fill" style="height:${p}%"></span></span>
+      <span class="b-lbl">${d}</span>
+    </button>
+  `).join('');
+  document.getElementById('barReadout').textContent = `${DAYS[onIdx][0]} · ${DAYS[onIdx][1].toLocaleString()} 次`;
+  el.querySelectorAll('.b-col').forEach(b => b.addEventListener('click', () => { onIdx = Number(b.dataset.i); renderBars(); }));
+}
+
+window.setView = function (v) {
+  curView = v;
+  document.getElementById('vDash').hidden = v !== 'dash';
+  document.getElementById('vGallery').hidden = v !== 'gallery';
+  document.querySelectorAll('#tabs button').forEach(b => b.classList.toggle('active', b.dataset.v === v));
+  document.getElementById('switchBtn').textContent = v === 'dash' ? '切换画廊预览 →' : '返回艺术看板 →';
+};
+
+document.querySelectorAll('#tabs button').forEach(b => b.addEventListener('click', () => setView(b.dataset.v)));
+document.getElementById('switchBtn').addEventListener('click', () => setView(curView === 'dash' ? 'gallery' : 'dash'));
+document.querySelectorAll('.copy-mini').forEach(btn => {
+  btn.addEventListener('click', () => {
+    btn.textContent = '已复制';
+    setTimeout(() => btn.textContent = '复制', 1200);
+  });
+});
+
+renderBars();
+</script>
+</body>
+</html>

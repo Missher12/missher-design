@@ -1,0 +1,220 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>单风格独立实景预览</title>
+<style>
+* { box-sizing: border-box; margin: 0; }
+body {
+  min-height: 100vh;
+  background: var(--s-bg, #F6F5F0);
+  color: var(--s-ink, #171717);
+  font-family: var(--s-font, -apple-system, BlinkMacSystemFont, "SF Pro Text", "PingFang SC", sans-serif);
+  -webkit-font-smoothing: antialiased;
+  font-variant-numeric: tabular-nums;
+  overflow-x: clip;
+  padding: 24px clamp(16px, 4vw, 48px) 56px;
+}
+button { font: inherit; color: inherit; border: 0; background: none; cursor: pointer; }
+
+.stage {
+  max-width: 1120px;
+  margin: 0 auto;
+  display: grid;
+  gap: 22px;
+}
+.s-nav {
+  background: var(--s-card, #FFFFFF);
+  border: var(--s-border, 1px solid rgba(128,128,128,0.16));
+  border-radius: var(--s-r, 20px);
+  box-shadow: var(--s-card-shadow, 0 12px 32px -18px rgba(0,0,0,0.18));
+  padding: 12px 18px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  flex-wrap: wrap;
+  backdrop-filter: blur(18px);
+}
+.s-brand { display: flex; align-items: center; gap: 10px; font-weight: 800; letter-spacing: 0.03em; font-size: 16px; }
+.s-dot { width: 12px; height: 12px; border-radius: 50%; background: var(--s-accent, #111); display: block; }
+.s-tabs { display: flex; gap: 6px; flex-wrap: wrap; }
+.s-tab {
+  height: 32px; padding: 0 14px;
+  border-radius: var(--s-btn-r, 9999px);
+  font-size: 12.5px; font-weight: 600; opacity: 0.72;
+  border: 1px solid transparent;
+  transition: opacity 160ms ease, background 160ms ease;
+}
+.s-tab:hover { opacity: 1; }
+.s-tab.active {
+  opacity: 1;
+  background: var(--s-accent, #111);
+  color: var(--s-accent-ink, #FFF);
+}
+.s-copy {
+  height: 34px; padding: 0 15px;
+  border-radius: var(--s-btn-r, 9999px);
+  background: var(--s-accent, #111);
+  color: var(--s-accent-ink, #FFF);
+  border: var(--s-btn-border, 0);
+  box-shadow: var(--s-btn-shadow, none);
+  font-size: 12.5px; font-weight: 700;
+}
+
+.s-hero {
+  display: grid;
+  grid-template-columns: minmax(0, 1.3fr) minmax(0, 0.9fr);
+  gap: 20px;
+  align-items: stretch;
+}
+.s-card {
+  background: var(--s-card, #FFFFFF);
+  border: var(--s-border, 1px solid rgba(128,128,128,0.16));
+  border-radius: var(--s-card-r, 16px);
+  box-shadow: var(--s-card-shadow, 0 14px 36px -22px rgba(0,0,0,0.2));
+  padding: 26px 24px;
+  backdrop-filter: blur(18px);
+  display: flex; flex-direction: column; justify-content: space-between; gap: 18px;
+}
+.s-tag {
+  font-family: ui-monospace, Menlo, monospace;
+  font-size: 11px; letter-spacing: 0.06em; opacity: 0.72;
+}
+.s-h1 { font-size: clamp(28px, 3.8vw, 44px); line-height: 1.15; letter-spacing: -0.025em; font-weight: 800; }
+.s-sub { font-size: 14.5px; line-height: 1.7; opacity: 0.82; max-width: 50ch; }
+.s-cta-row { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+.s-cta {
+  height: 42px; padding: 0 20px;
+  border-radius: var(--s-btn-r, 9999px);
+  background: var(--s-accent, #111);
+  color: var(--s-accent-ink, #FFF);
+  border: var(--s-btn-border, 0);
+  box-shadow: var(--s-btn-shadow, none);
+  font-size: 13.5px; font-weight: 700;
+}
+.s-ghost {
+  height: 42px; padding: 0 18px;
+  border-radius: var(--s-btn-r, 9999px);
+  border: var(--s-border, 1px solid rgba(128,128,128,0.28));
+  font-size: 13px; font-weight: 600;
+}
+
+.s-bars { display: flex; align-items: flex-end; gap: 8px; height: 112px; padding-top: 8px; }
+.s-bars i {
+  flex: 1; display: block;
+  border-radius: calc(min(10px, var(--s-card-r, 12px)));
+  background: var(--s-accent, #111);
+  transition: height 260ms ease;
+}
+.s-swatches { display: flex; gap: 8px; flex-wrap: wrap; }
+.s-sw {
+  display: inline-flex; align-items: center; gap: 6px;
+  padding: 5px 10px 5px 6px; border-radius: 9999px;
+  border: var(--s-border, 1px solid rgba(128,128,128,0.2));
+  font-family: ui-monospace, Menlo, monospace; font-size: 11px;
+}
+.s-sw i { width: 14px; height: 14px; border-radius: 50%; border: 1px solid rgba(128,128,128,0.35); display: block; }
+
+.s-kpis { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px; }
+.s-kpi small { font-size: 12px; opacity: 0.7; display: block; }
+.s-kpi strong { font-size: 26px; font-weight: 800; display: block; margin-top: 6px; letter-spacing: -0.02em; }
+.s-kw-row { display: flex; gap: 8px; flex-wrap: wrap; }
+.s-kw {
+  padding: 4px 11px; border-radius: var(--s-btn-r, 9999px);
+  border: var(--s-border, 1px solid rgba(128,128,128,0.2));
+  font-size: 12px; font-weight: 600; opacity: 0.85;
+}
+
+@media (max-width: 860px) { .s-hero, .s-kpis { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body>
+<main class="stage" id="stage"></main>
+
+<script src="../data/douyin-40-styles.js?v=20261207e"></script>
+<script>
+const LIST = window.DOUYIN_40_STYLES || [];
+const params = new URLSearchParams(location.search);
+const slug = params.get('style') || (LIST[0] && LIST[0].slug);
+const s = LIST.find(x => x.slug === slug) || LIST[0];
+
+if (s) {
+  document.title = `${s.zh} (${s.en}) · 单风格独立实景预览`;
+  Object.entries(s.vars || {}).forEach(([k, v]) => document.documentElement.style.setProperty(k, v));
+
+  const views = {
+    overview: { h: s.headline, sub: s.subline, m1: '24.8k', m2: '96.4%', m3: '42ms', bars: [42, 68, 54, 96, 78, 88] },
+    dashboard: { h: `${s.zh} · 数据看板视图`, sub: `将「${s.zh}」的色彩、圆角与边框规范直接映射到指标卡、趋势柱状与业务清单。`, m1: '184.2k', m2: '99.92%', m3: '18ms', bars: [60, 74, 88, 72, 95, 84] },
+    tokens: { h: `${s.zh} · 核心设计变量`, sub: `主色板 ${s.swatches.join(' / ')}，核心特征覆盖 ${s.keywords.join('、')}。`, m1: s.vars['--s-card-r'] || '16px', m2: s.accent, m3: `${s.swatches.length} 色`, bars: [50, 82, 64, 90, 70, 94] }
+  };
+
+  const stage = document.getElementById('stage');
+  stage.innerHTML = `
+    <header class="s-nav">
+      <div class="s-brand"><span class="s-dot"></span><span>${s.brand}</span></div>
+      <div class="s-tabs" id="vTabs">
+        <button type="button" class="s-tab active" data-v="overview">首页实景</button>
+        <button type="button" class="s-tab" data-v="dashboard">看板状态</button>
+        <button type="button" class="s-tab" data-v="tokens">视觉变量</button>
+      </div>
+      <button type="button" class="s-copy" id="copyBtn">复制「${s.zh}」提示词</button>
+    </header>
+
+    <section class="s-hero">
+      <article class="s-card">
+        <div class="s-tag">${s.group} · ${s.en.toUpperCase()}</div>
+        <div>
+          <h1 class="s-h1" id="vHead">${s.headline}</h1>
+          <p class="s-sub" id="vSub" style="margin-top:12px;">${s.subline}</p>
+        </div>
+        <div class="s-cta-row">
+          <button type="button" class="s-cta" id="ctaDemo">${s.cta} →</button>
+          <span class="s-ghost" style="display:inline-flex;align-items:center;">${s.zh}</span>
+        </div>
+      </article>
+
+      <aside class="s-card">
+        <div style="display:flex;justify-content:space-between;align-items:center;font-size:12.5px;opacity:.75;">
+          <strong>实时视觉密度样本</strong>
+          <span>${s.demoUrl.replace(/^https?:\/\//, '')}</span>
+        </div>
+        <div class="s-bars" id="vBars">
+          ${views.overview.bars.map((h, i) => `<i style="height:${h}%;opacity:${(0.42 + i * 0.1).toFixed(2)}"></i>`).join('')}
+        </div>
+        <div class="s-swatches">
+          ${s.swatches.map(c => `<span class="s-sw"><i style="background:${c}"></i>${c}</span>`).join('')}
+        </div>
+      </aside>
+    </section>
+
+    <section class="s-kpis">
+      <article class="s-card s-kpi"><small>核心指标读数</small><strong id="m1">24.8k</strong><div class="s-kw-row"><span class="s-kw">${s.keywords[0]}</span></div></article>
+      <article class="s-card s-kpi"><small>系统稳定性 / 主色</small><strong id="m2">96.4%</strong><div class="s-kw-row"><span class="s-kw">${s.keywords[1] || s.keywords[0]}</span></div></article>
+      <article class="s-card s-kpi"><small>响应周期 / 规范</small><strong id="m3">42ms</strong><div class="s-kw-row">${s.keywords.slice(2).map(k => `<span class="s-kw">${k}</span>`).join('')}</div></article>
+    </section>
+  `;
+
+  document.getElementById('vTabs').addEventListener('click', e => {
+    const b = e.target.closest('button[data-v]'); if (!b) return;
+    document.querySelectorAll('#vTabs button').forEach(x => x.classList.toggle('active', x === b));
+    const d = views[b.dataset.v];
+    document.getElementById('vHead').textContent = d.h;
+    document.getElementById('vSub').textContent = d.sub;
+    document.getElementById('m1').textContent = d.m1;
+    document.getElementById('m2').textContent = d.m2;
+    document.getElementById('m3').textContent = d.m3;
+    document.querySelectorAll('#vBars i').forEach((el, idx) => { el.style.height = d.bars[idx] + '%'; });
+  });
+
+  document.getElementById('copyBtn').addEventListener('click', function () {
+    const prompt = window.buildDouyinStylePrompt ? window.buildDouyinStylePrompt(s, {}) : s.zh;
+    navigator.clipboard?.writeText(prompt).catch(() => {});
+    this.textContent = '已复制提示词 ✓';
+    setTimeout(() => { this.textContent = `复制「${s.zh}」提示词`; }, 1500);
+  });
+}
+</script>
+</body>
+</html>

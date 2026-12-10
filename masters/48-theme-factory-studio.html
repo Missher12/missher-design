@@ -1,0 +1,477 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>十色主题换肤工厂 · Multi-Theme Token Workbench</title>
+<style>
+:root {
+  --t-bg: #F5F9FF;
+  --t-surface: #FFFFFF;
+  --t-well: #E8F1FC;
+  --t-ink: #1A2B44;
+  --t-ink-2: #4E6482;
+  --t-accent: #4A6FA5;
+  --t-accent-2: #D4E4F7;
+  --t-accent-ink: #FFFFFF;
+  --t-border: rgba(26, 43, 68, 0.12);
+  --t-font-head: -apple-system, BlinkMacSystemFont, "SF Pro Display", "PingFang SC", sans-serif;
+  --t-font-body: -apple-system, BlinkMacSystemFont, "SF Pro Text", "PingFang SC", sans-serif;
+  --mono: ui-monospace, "SF Mono", Menlo, monospace;
+}
+* { box-sizing: border-box; margin: 0; }
+body {
+  min-height: 100vh;
+  min-height: 100dvh;
+  background: var(--t-bg);
+  color: var(--t-ink);
+  font-family: var(--t-font-body);
+  font-variant-numeric: tabular-nums;
+  -webkit-font-smoothing: antialiased;
+  transition: background 260ms ease, color 260ms ease;
+  overflow-x: clip;
+}
+button { font: inherit; color: inherit; border: 0; background: none; cursor: pointer; touch-action: manipulation; }
+
+.page {
+  max-width: 1320px;
+  margin: 0 auto;
+  padding: clamp(16px, 2.8vw, 34px);
+  display: grid;
+  gap: 20px;
+}
+
+/* Top Floating Theme Switcher Bar */
+.theme-dock {
+  background: var(--t-surface);
+  border: 1px solid var(--t-border);
+  border-radius: 24px;
+  padding: 14px 16px;
+  display: grid;
+  gap: 12px;
+  box-shadow: 0 14px 36px -22px rgba(0, 0, 0, 0.22);
+  transition: background 260ms ease, border-color 260ms ease;
+}
+.dock-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.dock-title h1 { font-family: var(--t-font-head); font-size: 19px; font-weight: 780; letter-spacing: -0.02em; }
+.dock-title p { font-size: 12.5px; color: var(--t-ink-2); margin-top: 2px; }
+.dock-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+.btn-solid {
+  height: 36px;
+  padding: 0 15px;
+  border-radius: 999px;
+  background: var(--t-accent);
+  color: var(--t-accent-ink);
+  font-size: 12.5px;
+  font-weight: 650;
+  transition: opacity 150ms ease, transform 140ms ease;
+}
+.btn-solid:hover { opacity: 0.9; }
+.btn-outline {
+  height: 36px;
+  padding: 0 14px;
+  border-radius: 999px;
+  background: var(--t-well);
+  border: 1px solid var(--t-border);
+  color: var(--t-ink);
+  font-size: 12.5px;
+  font-weight: 600;
+}
+
+.theme-pills {
+  display: flex;
+  gap: 7px;
+  flex-wrap: wrap;
+}
+.t-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  height: 34px;
+  padding: 0 12px 0 8px;
+  border-radius: 999px;
+  background: var(--t-well);
+  border: 1.5px solid transparent;
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--t-ink);
+  transition: transform 140ms ease, border-color 160ms ease;
+}
+.t-pill:hover { transform: translateY(-1px); }
+.t-pill.active {
+  background: var(--t-accent);
+  color: var(--t-accent-ink);
+  border-color: var(--t-accent);
+}
+.t-dot {
+  width: 15px;
+  height: 15px;
+  border-radius: 50%;
+  border: 1.5px solid rgba(255, 255, 255, 0.7);
+  display: block;
+  flex: none;
+}
+
+/* Live Skinned Product Preview Grid */
+.preview-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.35fr) minmax(0, 0.95fr);
+  gap: 18px;
+  align-items: stretch;
+}
+.card {
+  background: var(--t-surface);
+  border: 1px solid var(--t-border);
+  border-radius: 26px;
+  padding: 24px;
+  box-shadow: 0 18px 44px -26px rgba(0, 0, 0, 0.24);
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 18px;
+  transition: background 260ms ease, border-color 260ms ease;
+}
+.hero-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  width: fit-content;
+  padding: 4px 11px;
+  border-radius: 999px;
+  background: var(--t-well);
+  color: var(--t-accent);
+  font-size: 12px;
+  font-weight: 650;
+}
+.hero-tag i { width: 7px; height: 7px; border-radius: 50%; background: var(--t-accent); display: block; }
+.hero-h2 {
+  font-family: var(--t-font-head);
+  font-size: clamp(26px, 3.2vw, 38px);
+  line-height: 1.16;
+  letter-spacing: -0.025em;
+  font-weight: 800;
+}
+.hero-sub { font-size: 14px; line-height: 1.65; color: var(--t-ink-2); max-width: 52ch; }
+
+.swatches {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 10px;
+}
+.sw-box {
+  background: var(--t-well);
+  border: 1px solid var(--t-border);
+  border-radius: 16px;
+  padding: 8px;
+  text-align: left;
+  display: grid;
+  gap: 7px;
+  transition: transform 150ms ease;
+}
+.sw-box:hover { transform: translateY(-2px); }
+.sw-chip { height: 42px; border-radius: 10px; border: 1px solid rgba(128,128,128,0.2); }
+.sw-box strong { font-size: 12px; display: block; }
+.sw-box code { font-family: var(--mono); font-size: 11px; color: var(--t-ink-2); }
+
+.kpi-row {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+}
+.kpi {
+  background: var(--t-well);
+  border: 1px solid var(--t-border);
+  border-radius: 18px;
+  padding: 14px;
+  display: grid;
+  gap: 4px;
+}
+.kpi small { font-size: 11.5px; color: var(--t-ink-2); }
+.kpi strong { font-family: var(--t-font-head); font-size: 22px; font-weight: 800; }
+
+.bars {
+  display: flex;
+  align-items: flex-end;
+  gap: 8px;
+  height: 112px;
+  padding: 14px;
+  border-radius: 18px;
+  background: var(--t-well);
+  border: 1px solid var(--t-border);
+}
+.bars i {
+  flex: 1;
+  border-radius: 8px 8px 4px 4px;
+  background: var(--t-accent-2);
+  display: block;
+  transition: height 280ms ease, background 260ms ease;
+}
+.bars i.hi { background: var(--t-accent); }
+
+.token-pre {
+  background: var(--t-well);
+  border: 1px solid var(--t-border);
+  border-radius: 16px;
+  padding: 14px;
+  font-family: var(--mono);
+  font-size: 12px;
+  line-height: 1.65;
+  overflow-x: auto;
+  color: var(--t-ink);
+}
+
+.use-tags { display: flex; gap: 7px; flex-wrap: wrap; }
+.use-tag {
+  font-size: 12px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: var(--t-well);
+  color: var(--t-ink-2);
+  border: 1px solid var(--t-border);
+}
+
+.toast {
+  position: fixed; left: 50%; bottom: 22px;
+  transform: translateX(-50%) translateY(10px);
+  background: var(--t-ink); color: var(--t-bg);
+  padding: 9px 16px; border-radius: 999px;
+  font-size: 12.5px; font-weight: 650;
+  opacity: 0; pointer-events: none;
+  transition: opacity 160ms ease, transform 200ms ease;
+  z-index: 99;
+}
+.toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+@media (max-width: 920px) {
+  .preview-grid { grid-template-columns: 1fr; }
+}
+@media (max-width: 600px) {
+  .swatches { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .kpi-row { grid-template-columns: 1fr; }
+  .theme-pills { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; padding-bottom: 2px; }
+  .theme-pills::-webkit-scrollbar { display: none; }
+  .t-pill { flex: none; white-space: nowrap; }
+}
+</style>
+</head>
+<body>
+<main class="page">
+  <header class="theme-dock">
+    <div class="dock-top">
+      <div class="dock-title">
+        <h1>十色主题换肤工厂</h1>
+        <p>10 套经过视觉校验的专业色彩与字阶预设，点击即刻全页换肤并同步生成 CSS 变量。</p>
+      </div>
+      <div class="dock-actions">
+        <button type="button" class="btn-outline" id="copyCssBtn">复制 CSS 变量</button>
+        <button type="button" class="btn-solid" id="copyPromptBtn">复制提示词</button>
+      </div>
+    </div>
+    <div class="theme-pills" id="themePills" role="tablist"></div>
+  </header>
+
+  <section class="preview-grid">
+    <article class="card">
+      <div style="display:grid;gap:14px;">
+        <span class="hero-tag"><i></i><span id="tEn">Arctic Frost</span></span>
+        <h2 class="hero-h2" id="tTitle">极地霜蓝 · 清冽精准的冰蓝白系统</h2>
+        <p class="hero-sub" id="tDesc">冷冽通透的冬日冰蓝、钢蓝主色与银灰层次，传递极高的专业信任感与医疗/科技级信息清晰度。</p>
+      </div>
+      <div class="swatches" id="swatchGrid"></div>
+      <div class="use-tags" id="useTags"></div>
+    </article>
+
+    <article class="card">
+      <div class="kpi-row">
+        <div class="kpi"><small>视觉对比度</small><strong id="k1">11.8:1</strong></div>
+        <div class="kpi"><small>主次色阶</small><strong>4 阶</strong></div>
+        <div class="kpi"><small>适配场景</small><strong id="k3">全端</strong></div>
+      </div>
+      <div class="bars" id="chartBars"></div>
+      <pre class="token-pre" id="tokenPre"></pre>
+    </article>
+  </section>
+</main>
+<div class="toast" id="toast"></div>
+
+<script>
+(() => {
+  const THEMES = [
+    {
+      id: 'arctic-frost', zh: '极地霜蓝', en: 'Arctic Frost', dark: false, ratio: '11.8:1',
+      headline: '极地霜蓝 · 清冽精准的冰蓝白系统',
+      desc: '冷冽通透的冬日冰蓝、钢蓝主色与银灰金属点缀，传递极高的专业信任感与信息清晰度。',
+      tags: ['科技与洁净能源', '医疗健康中台', '高精密云端监控'],
+      bars: [42, 64, 58, 88, 74, 96, 70],
+      vars: { bg: '#FAFAFA', surface: '#FFFFFF', well: '#EBF3FC', ink: '#1A2B44', ink2: '#4E6482', accent: '#4A6FA5', accent2: '#D4E4F7', accentInk: '#FFFFFF', border: 'rgba(26,43,68,0.12)' },
+      swatches: [['冰蓝背景', '#D4E4F7'], ['钢蓝主色', '#4A6FA5'], ['金属银灰', '#C0C0C0'], ['霜雪纯白', '#FAFAFA']]
+    },
+    {
+      id: 'ocean-depths', zh: '深海蓝青', en: 'Ocean Depths', dark: true, ratio: '13.4:1',
+      headline: '深海蓝青 · 沉稳克制的海洋航海色调',
+      desc: '深邃海蓝底场搭配松石蓝青与海沫浅绿，兼具高端金融咨询与数据指挥大屏的沉着气质。',
+      tags: ['金融与战略报告', '海事与全球物流', '沉稳暗色工作台'],
+      bars: [54, 72, 66, 94, 82, 76, 88],
+      vars: { bg: '#1A2332', surface: '#222E42', well: '#2A3952', ink: '#F1FAEE', ink2: '#A8DADC', accent: '#2D8B8B', accent2: '#5BB5B5', accentInk: '#FFFFFF', border: 'rgba(168,218,220,0.18)' },
+      swatches: [['深邃海蓝', '#1A2332'], ['松石蓝青', '#2D8B8B'], ['海沫浅青', '#A8DADC'], ['暖白字墨', '#F1FAEE']]
+    },
+    {
+      id: 'tech-innovation', zh: '科技电光蓝', en: 'Tech Innovation', dark: true, ratio: '14.2:1',
+      headline: '科技电光蓝 · 高反差硬核前沿视觉',
+      desc: '石墨深灰画布叠加高饱和电光蓝与霓虹青光，面向 AI 基础设施、算力网关与开发者平台。',
+      tags: ['AI 基础设施', '开发者引擎', '前沿产品发布页'],
+      bars: [48, 82, 68, 98, 76, 92, 84],
+      vars: { bg: '#141519', surface: '#1E1E24', well: '#272932', ink: '#FFFFFF', ink2: '#A1AEC8', accent: '#0066FF', accent2: '#00D4FF', accentInk: '#FFFFFF', border: 'rgba(255,255,255,0.13)' },
+      swatches: [['电光主蓝', '#0066FF'], ['霓虹亮青', '#00FFFF'], ['石墨暗底', '#1E1E1E'], ['纯白高光', '#FFFFFF']]
+    },
+    {
+      id: 'modern-minimalist', zh: '现代极简灰', en: 'Modern Minimalist', dark: false, ratio: '10.6:1',
+      headline: '现代极简灰 · 建筑级克制灰阶秩序',
+      desc: '剔除彩色干扰的炭灰与板岩灰阶体系，让版式比例、产品摄影与核心数据成为绝对主角。',
+      tags: ['建筑与工业设计', '作品集展厅', '现代企业提案'],
+      bars: [36, 52, 74, 86, 68, 90, 62],
+      vars: { bg: '#F4F5F6', surface: '#FFFFFF', well: '#EAECEF', ink: '#263238', ink2: '#5E6E78', accent: '#36454F', accent2: '#708090', accentInk: '#FFFFFF', border: 'rgba(54,69,79,0.14)' },
+      swatches: [['炭黑主墨', '#36454F'], ['板岩中灰', '#708090'], ['轻雾浅灰', '#D3D3D3'], ['纯白纸面', '#FFFFFF']]
+    },
+    {
+      id: 'forest-canopy', zh: '林冠森绿', en: 'Forest Canopy', dark: false, ratio: '11.2:1',
+      headline: '林冠森绿 · 沉静厚重的自然林地气质',
+      desc: '象牙纸底承载深林绿、鼠尾草与橄榄叶调，适合环保科技、户外装备与东方静谧生活品牌。',
+      tags: ['可持续发展', '户外与生活美学', '有机健康品牌'],
+      bars: [44, 68, 76, 62, 92, 84, 70],
+      vars: { bg: '#FAF9F6', surface: '#FFFFFF', well: '#EFF1EA', ink: '#2D4A2B', ink2: '#64705E', accent: '#2D4A2B', accent2: '#A4AC86', accentInk: '#FAF9F6', border: 'rgba(45,74,43,0.14)' },
+      swatches: [['深林苍绿', '#2D4A2B'], ['鼠尾草绿', '#7D8471'], ['橄榄浅绿', '#A4AC86'], ['象牙暖底', '#FAF9F6']]
+    },
+    {
+      id: 'botanical-garden', zh: '植物温室', en: 'Botanical Garden', dark: false, ratio: '9.8:1',
+      headline: '植物温室 · 鲜活明媚的田园花木色板',
+      desc: '蕨叶绿与万寿菊暖黄、赤陶砖红在奶油纸面上形成明快而有呼吸感的自然视觉活力。',
+      tags: ['植物与花艺品牌', '饮食与烘焙电商', '轻盈创意社区'],
+      bars: [58, 76, 52, 88, 94, 68, 80],
+      vars: { bg: '#F5F3ED', surface: '#FFFFFF', well: '#ECE8DC', ink: '#25382B', ink2: '#5A6B5E', accent: '#4A7C59', accent2: '#F9A620', accentInk: '#FFFFFF', border: 'rgba(74,124,89,0.16)' },
+      swatches: [['蕨叶主绿', '#4A7C59'], ['万寿菊黄', '#F9A620'], ['赤陶砖红', '#B7472A'], ['奶油暖纸', '#F5F3ED']]
+    },
+    {
+      id: 'desert-rose', zh: '沙漠玫瑰', en: 'Desert Rose', dark: false, ratio: '9.4:1',
+      headline: '沙漠玫瑰 · 优雅柔雾的高定莫兰迪调',
+      desc: '干燥玫瑰粉、黏土棕与深酒红构建温和而富有层次的精品零售与独立品牌调性。',
+      tags: ['时尚与美妆官网', '空间与软装设计', '精品独立站'],
+      bars: [50, 62, 84, 72, 90, 78, 66],
+      vars: { bg: '#F4EAE0', surface: '#FCF8F4', well: '#E8D5C4', ink: '#5D2E46', ink2: '#875769', accent: '#5D2E46', accent2: '#D4A5A5', accentInk: '#FFF9F6', border: 'rgba(93,46,70,0.15)' },
+      swatches: [['雾粉玫瑰', '#D4A5A5'], ['暖调陶土', '#B87D6D'], ['荒漠细沙', '#E8D5C4'], ['深邃酒红', '#5D2E46']]
+    },
+    {
+      id: 'golden-hour', zh: '黄金时刻', en: 'Golden Hour', dark: false, ratio: '9.6:1',
+      headline: '黄金时刻 · 秋日余晖般的醇厚手感',
+      desc: '芥末琥珀黄、陶土红与可可深棕相得益彰，极具咖啡烘焙、精品餐饮与手作刊物的温度感。',
+      tags: ['餐饮与精品酒店', '手作品牌官网', '文化季刊排版'],
+      bars: [62, 74, 88, 96, 78, 84, 68],
+      vars: { bg: '#F2E7D8', surface: '#FBF7F1', well: '#E5D3BC', ink: '#4A403A', ink2: '#7A695E', accent: '#C1666B', accent2: '#F4A900', accentInk: '#FFFFFF', border: 'rgba(74,64,58,0.16)' },
+      swatches: [['琥珀芥末', '#F4A900'], ['暖陶砖红', '#C1666B'], ['温润沙米', '#D4B896'], ['可可深棕', '#4A403A']]
+    },
+    {
+      id: 'sunset-boulevard', zh: '落日大道', en: 'Sunset Boulevard', dark: true, ratio: '11.4:1',
+      headline: '落日大道 · 炙热明快的夕阳叙事色盘',
+      desc: '深孔雀夜蓝映衬焦橙、珊瑚与暖沙金，极具创意提案、音乐节活动页与视觉营销张力。',
+      tags: ['创意活动官网', '音乐与播客平台', '视觉品牌营销'],
+      bars: [52, 86, 72, 95, 84, 78, 90],
+      vars: { bg: '#1D3540', surface: '#264653', well: '#305666', ink: '#FAF6EE', ink2: '#E9C46A', accent: '#E76F51', accent2: '#F4A261', accentInk: '#FFFFFF', border: 'rgba(233,196,106,0.22)' },
+      swatches: [['焦橙主色', '#E76F51'], ['珊瑚暖橘', '#F4A261'], ['落日暖金', '#E9C46A'], ['深青夜蓝', '#264653']]
+    },
+    {
+      id: 'midnight-galaxy', zh: '午夜星云', en: 'Midnight Galaxy', dark: true, ratio: '12.6:1',
+      headline: '午夜星云 · 深邃神秘的紫罗兰星空场',
+      desc: '暗紫基底搭配宇宙蓝与薰衣草微光，适用于沉浸娱乐、创意机构与夜间媒体应用。',
+      tags: ['沉浸娱乐与游戏', '创意数字机构', '夜间影音应用'],
+      bars: [46, 68, 92, 80, 96, 74, 88],
+      vars: { bg: '#1E152C', surface: '#2B1E3E', well: '#382850', ink: '#E6E6FA', ink2: '#B9A7D6', accent: '#A490C2', accent2: '#4A4E8F', accentInk: '#171022', border: 'rgba(230,230,250,0.16)' },
+      swatches: [['午夜深紫', '#2B1E3E'], ['宇宙深蓝', '#4A4E8F'], ['薰衣草紫', '#A490C2'], ['星辉银白', '#E6E6FA']]
+    }
+  ];
+
+  let cur = THEMES[0];
+  const pillsEl = document.getElementById('themePills');
+  const toastEl = document.getElementById('toast');
+
+  function toast(msg) {
+    toastEl.textContent = msg;
+    toastEl.classList.add('show');
+    clearTimeout(toastEl._t);
+    toastEl._t = setTimeout(() => toastEl.classList.remove('show'), 2000);
+  }
+
+  function cssText(t) {
+    return `:root {\n  --bg: ${t.vars.bg};\n  --surface: ${t.vars.surface};\n  --well: ${t.vars.well};\n  --ink: ${t.vars.ink};\n  --ink-muted: ${t.vars.ink2};\n  --accent: ${t.vars.accent};\n  --accent-soft: ${t.vars.accent2};\n  --border: ${t.vars.border};\n}`;
+  }
+
+  function applyTheme(t) {
+    cur = t;
+    const r = document.documentElement.style;
+    r.setProperty('--t-bg', t.vars.bg);
+    r.setProperty('--t-surface', t.vars.surface);
+    r.setProperty('--t-well', t.vars.well);
+    r.setProperty('--t-ink', t.vars.ink);
+    r.setProperty('--t-ink-2', t.vars.ink2);
+    r.setProperty('--t-accent', t.vars.accent);
+    r.setProperty('--t-accent-2', t.vars.accent2);
+    r.setProperty('--t-accent-ink', t.vars.accentInk);
+    r.setProperty('--t-border', t.vars.border);
+
+    document.getElementById('tEn').textContent = t.en;
+    document.getElementById('tTitle').textContent = t.headline;
+    document.getElementById('tDesc').textContent = t.desc;
+    document.getElementById('k1').textContent = t.ratio;
+    document.getElementById('tokenPre').textContent = cssText(t);
+
+    document.getElementById('swatchGrid').innerHTML = t.swatches.map(([name, hex]) => `
+      <button type="button" class="sw-box" data-hex="${hex}">
+        <div class="sw-chip" style="background:${hex}"></div>
+        <strong>${name}</strong>
+        <code>${hex}</code>
+      </button>
+    `).join('');
+
+    document.getElementById('useTags').innerHTML = t.tags.map(x => `<span class="use-tag">${x}</span>`).join('');
+    document.getElementById('chartBars').innerHTML = t.bars.map((v, i) => `<i class="${i === 3 || i === 5 ? 'hi' : ''}" style="height:${v}%"></i>`).join('');
+
+    pillsEl.querySelectorAll('.t-pill').forEach(b => b.classList.toggle('active', b.dataset.id === t.id));
+  }
+
+  pillsEl.innerHTML = THEMES.map(t => `
+    <button type="button" class="t-pill" data-id="${t.id}">
+      <span class="t-dot" style="background:${t.vars.accent}"></span>
+      <span>${t.zh}</span>
+    </button>
+  `).join('');
+
+  pillsEl.addEventListener('click', e => {
+    const b = e.target.closest('.t-pill'); if (!b) return;
+    const found = THEMES.find(x => x.id === b.dataset.id);
+    if (found) applyTheme(found);
+  });
+
+  document.getElementById('swatchGrid').addEventListener('click', e => {
+    const b = e.target.closest('.sw-box'); if (!b) return;
+    navigator.clipboard?.writeText(b.dataset.hex).then(() => toast(`已复制色值 ${b.dataset.hex}`));
+  });
+
+  document.getElementById('copyCssBtn').onclick = () => {
+    navigator.clipboard?.writeText(cssText(cur)).then(() => toast(`已复制「${cur.zh}」CSS 变量`));
+  };
+
+  document.getElementById('copyPromptBtn').onclick = () => {
+    const txt = `请严格采用「${cur.zh}（${cur.en}）」专业色彩主题来设计前端界面：\n\n### 1. 锁定色板变量\n\`\`\`css\n${cssText(cur)}\n\`\`\`\n\n### 2. 视觉调性与去模板味要求\n- 氛围定位：${cur.desc}\n- 适用场景：${cur.tags.join('、')}\n- 避免默认蓝灰或等大 SaaS 卡片机械堆砌，只在一处主视觉上发力，其余版面克制留白并确保对比度达到 ${cur.ratio}，全端适配 PC 1K、平板与 390px 手机端。`;
+    navigator.clipboard?.writeText(txt).then(() => toast(`已复制「${cur.zh}」提示词 ✓`));
+  };
+
+  applyTheme(THEMES[0]);
+})();
+</script>
+</body>
+</html>

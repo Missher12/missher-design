@@ -1,0 +1,394 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>天青汝窑青瓷 · Ceramic Celadon</title>
+<style>
+:root {
+  --bg: #ECF1EE;
+  --surface: #FAFBF9;
+  --well: #E3EBE6;
+  --ink: #1D2B26;
+  --muted: #5C6E67;
+  --accent: #2C5E50;
+  --accent-soft: rgba(44, 94, 80, 0.11);
+  --gold: #B69257;
+  --line: rgba(29, 43, 38, 0.09);
+  --rim: rgba(255, 255, 255, 0.92);
+  --r-out: 30px;
+  --pad: 14px;
+  --r-in: 16px;
+  --glaze-sheen: rgba(255, 255, 255, 0.72);
+  --ease: cubic-bezier(0.22, 1, 0.36, 1);
+  --serif: "Songti SC", "STSong", "Noto Serif SC", Georgia, serif;
+  --sans: -apple-system, BlinkMacSystemFont, "SF Pro Text", "PingFang SC", sans-serif;
+  --mono: ui-monospace, "SF Mono", Menlo, monospace;
+}
+body[data-glaze="moon"] {
+  --bg: #EEF2F5;
+  --surface: #FBFBFC;
+  --well: #E3EAF0;
+  --ink: #1C252E;
+  --muted: #5C6A78;
+  --accent: #385E7A;
+  --accent-soft: rgba(56, 94, 122, 0.11);
+}
+body[data-glaze="shadow"] {
+  --bg: #E7EEEB;
+  --surface: #F7FAF8;
+  --well: #DAE6E0;
+  --ink: #162621;
+  --muted: #4E665D;
+  --accent: #1F5C4B;
+  --accent-soft: rgba(31, 92, 75, 0.12);
+}
+
+* { box-sizing: border-box; margin: 0; }
+body {
+  font-family: var(--sans);
+  background:
+    radial-gradient(62% 52% at 12% 8%, rgba(206, 224, 214, 0.65), transparent 62%),
+    radial-gradient(54% 48% at 90% 14%, rgba(235, 224, 202, 0.45), transparent 58%),
+    var(--bg);
+  color: var(--ink);
+  min-height: 100vh;
+  overflow-x: clip;
+  -webkit-font-smoothing: antialiased;
+  font-variant-numeric: tabular-nums;
+  transition: background 320ms ease, color 240ms ease;
+}
+button { font: inherit; color: inherit; border: 0; background: none; cursor: pointer; }
+
+.wrap { max-width: 1220px; margin: 0 auto; padding: 24px clamp(16px, 3vw, 36px) 56px; display: grid; gap: 22px; }
+
+/* Porcelain Glaze Floating Header */
+.topbar {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  padding: 9px 14px 9px 18px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  flex-wrap: wrap;
+  box-shadow: inset 0 1px 0 var(--rim), 0 14px 36px -22px rgba(29, 43, 38, 0.18);
+}
+.brand { display: flex; align-items: center; gap: 11px; }
+.seal {
+  width: 34px; height: 34px; border-radius: 11px;
+  background: var(--accent); color: #FAFBF9;
+  display: grid; place-items: center;
+  font-family: var(--serif); font-size: 15px; font-weight: 700;
+  box-shadow: inset 0 1px 0 rgba(255,255,255,0.28);
+}
+.brand h1 { font-family: var(--serif); font-size: 16.5px; font-weight: 700; letter-spacing: 0.02em; }
+.brand small { display: block; font-size: 11.5px; color: var(--muted); }
+
+.glaze-switch {
+  display: inline-flex; padding: 3px; border-radius: 999px;
+  background: var(--well); border: 1px solid var(--line); gap: 2px;
+}
+.glaze-switch button {
+  height: 32px; padding: 0 14px; border-radius: 999px; font-size: 12.5px; font-weight: 600;
+  color: var(--muted); transition: all 200ms var(--ease);
+}
+.glaze-switch button.active {
+  background: var(--surface); color: var(--ink);
+  box-shadow: 0 3px 10px -4px rgba(29,43,38,0.18);
+}
+
+.cta-pill {
+  height: 36px; padding: 0 16px; border-radius: 999px;
+  background: var(--accent); color: #FAFBF9;
+  font-size: 12.5px; font-weight: 600;
+  display: inline-flex; align-items: center; gap: 6px;
+  transition: transform 180ms var(--ease), opacity 160ms ease;
+}
+.cta-pill:hover { opacity: 0.92; transform: translateY(-1px); }
+
+/* Editorial Hero + Kiln Glaze Showcase */
+.hero-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.25fr) minmax(0, 0.95fr);
+  gap: 20px;
+  align-items: stretch;
+}
+.card {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--r-out);
+  padding: var(--pad);
+  box-shadow: inset 0 1px 0 var(--rim), 0 18px 42px -28px rgba(29, 43, 38, 0.22);
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+.glaze-well {
+  position: relative;
+  border-radius: var(--r-in);
+  background:
+    radial-gradient(64% 68% at var(--gx, 28%) var(--gy, 22%), var(--glaze-sheen), transparent 60%),
+    linear-gradient(155deg, var(--well), #F4F7F5);
+  border: 1px solid var(--line);
+  padding: 26px 24px;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 18px;
+  overflow: hidden;
+}
+/* Subtle golden crackle hairline ornament */
+.glaze-well::after {
+  content: "";
+  position: absolute; right: -24px; bottom: -24px;
+  width: 190px; height: 190px; border-radius: 50%;
+  border: 1px solid rgba(182, 146, 87, 0.32);
+  box-shadow: inset 0 0 0 22px rgba(182, 146, 87, 0.045);
+  pointer-events: none;
+}
+.eyebrow-tag {
+  display: inline-flex; align-items: center; gap: 7px; width: fit-content;
+  padding: 4px 12px; border-radius: 999px;
+  background: var(--surface); border: 1px solid var(--line);
+  font-size: 12px; font-weight: 600; color: var(--accent);
+}
+.eyebrow-tag i { width: 7px; height: 7px; border-radius: 50%; background: var(--gold); display: block; }
+
+.hero-title {
+  font-family: var(--serif);
+  font-size: clamp(28px, 3.4vw, 40px);
+  line-height: 1.24;
+  letter-spacing: -0.01em;
+  font-weight: 700;
+}
+.hero-desc { font-size: 14px; line-height: 1.72; color: var(--muted); max-width: 48ch; }
+
+.metric-strip {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+}
+.metric-pill {
+  background: rgba(255,255,255,0.78);
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  padding: 12px 14px;
+}
+.metric-pill small { display: block; font-size: 11.5px; color: var(--muted); }
+.metric-pill strong { display: block; margin-top: 4px; font-family: var(--mono); font-size: 20px; color: var(--ink); }
+
+/* Right Glaze Vessel & Interactive Spec Panel */
+.vessel-stage {
+  border-radius: var(--r-in);
+  background: linear-gradient(160deg, #213A32, #162822);
+  color: #EEF5F1;
+  padding: 20px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 16px;
+  flex: 1;
+  position: relative;
+  overflow: hidden;
+}
+.vessel-orb {
+  width: 142px; height: 142px; margin: 4px auto;
+  border-radius: 44% 56% 52% 48% / 48% 42% 58% 52%;
+  background:
+    radial-gradient(circle at 32% 28%, rgba(255,255,255,0.72), rgba(169, 206, 191, 0.65) 38%, rgba(44, 94, 80, 0.92) 78%, #152721 100%);
+  box-shadow:
+    inset 0 2px 10px rgba(255,255,255,0.5),
+    inset 0 -8px 20px rgba(10, 22, 18, 0.55),
+    0 20px 44px -12px rgba(0,0,0,0.48);
+  transition: border-radius 400ms var(--ease), transform 350ms var(--ease);
+}
+.slider-row { display: grid; gap: 6px; }
+.slider-row label { display: flex; justify-content: space-between; font-size: 12px; color: rgba(238, 245, 241, 0.78); }
+.slider-row input[type="range"] { width: 100%; accent-color: #C8A870; }
+
+/* Bottom 3-Card Curated Dashboard Row */
+.bento-3 {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-auto-rows: 1fr;
+  gap: 18px;
+}
+.tile-head { display: flex; justify-content: space-between; align-items: center; padding: 2px 4px; }
+.tile-head h2 { font-family: var(--serif); font-size: 16.5px; font-weight: 700; }
+.tile-head span { font-family: var(--mono); font-size: 11.5px; color: var(--muted); }
+
+.bars { display: flex; align-items: flex-end; gap: 8px; height: 118px; padding: 14px; border-radius: var(--r-in); background: var(--well); }
+.bars i { flex: 1; border-radius: 7px 7px 3px 3px; background: rgba(44, 94, 80, 0.25); display: block; transition: height 280ms var(--ease), background 200ms ease; }
+.bars i.hi { background: var(--accent); }
+
+.artifact-list { display: grid; gap: 8px; flex: 1; }
+.artifact-item {
+  display: flex; align-items: center; justify-content: space-between; gap: 10px;
+  padding: 10px 12px; border-radius: 13px; background: var(--well);
+  border: 1px solid transparent; transition: border-color 160ms ease, background 160ms ease;
+}
+.artifact-item:hover { border-color: var(--line); background: var(--surface); }
+.artifact-item strong { font-size: 13px; display: block; }
+.artifact-item small { font-size: 11.5px; color: var(--muted); }
+.tag-gold {
+  padding: 3px 9px; border-radius: 999px; font-size: 11px; font-weight: 600;
+  background: rgba(182, 146, 87, 0.16); color: #8A6932; white-space: nowrap;
+}
+
+.palette-grid { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: 8px; flex: 1; }
+.swatch-card {
+  border-radius: 13px; padding: 11px 12px; border: 1px solid var(--line);
+  display: flex; flex-direction: column; justify-content: space-between; gap: 8px;
+  background: var(--well);
+}
+.swatch-card > div:last-child { display: flex; justify-content: space-between; align-items: baseline; gap: 6px; }
+.swatch-chip { height: 34px; border-radius: 9px; border: 1px solid rgba(0,0,0,0.06); }
+.swatch-card code { font-family: var(--mono); font-size: 11px; color: var(--muted); }
+
+@media (max-width: 960px) {
+  .hero-grid, .bento-3 { grid-template-columns: 1fr; }
+}
+@media (max-width: 600px) {
+  .topbar { border-radius: 24px; padding: 12px; }
+  .metric-strip { grid-template-columns: 1fr; }
+}
+</style>
+</head>
+<body data-glaze="celadon">
+<div class="wrap">
+  <header class="topbar">
+    <div class="brand">
+      <span class="seal">汝</span>
+      <div>
+        <h1>青瓷器物数字策展台</h1>
+        <small>天青釉面 · 温润哑光 · 30−14=16px 同心体系</small>
+      </div>
+    </div>
+    <div class="glaze-switch" id="glazeTabs" role="tablist">
+      <button type="button" class="active" data-glaze="celadon">天青釉</button>
+      <button type="button" data-glaze="moon">月白釉</button>
+      <button type="button" data-glaze="shadow">影青釉</button>
+    </div>
+    <button type="button" class="cta-pill" id="kilnBtn">窑温校色 · 1,280°C</button>
+  </header>
+
+  <section class="hero-grid">
+    <article class="card">
+      <div class="glaze-well" id="glazeWell">
+        <span class="eyebrow-tag"><i></i>原创旗舰 · 宋瓷釉面视觉体系</span>
+        <div>
+          <h2 class="hero-title">雨过天青云破处，<br>克制而温润的数字器物感。</h2>
+          <p class="hero-desc" style="margin-top:12px;">以汝窑天青灰绿作画纸底色，象牙瓷白承载主卡片，辅以微弱金线开片与松绿墨色，让内容工作台、文化策展与高端消费仪表盘呈现出静气与质感。</p>
+        </div>
+        <div class="metric-strip">
+          <div class="metric-pill"><small>在展数字器物</small><strong id="statWorks">148 件</strong></div>
+          <div class="metric-pill"><small>高精扫描精度</small><strong>0.02 mm</strong></div>
+          <div class="metric-pill"><small>本月观展留存</small><strong>94.6%</strong></div>
+        </div>
+      </div>
+    </article>
+
+    <aside class="card">
+      <div class="vessel-stage">
+        <div style="display:flex;justify-content:space-between;align-items:center;font-size:12px;">
+          <span style="color:#C8A870;font-weight:600;">釉面光学折射模拟</span>
+          <span style="font-family:var(--mono);opacity:0.75;" id="sheenReadout">光泽 72%</span>
+        </div>
+        <div class="vessel-orb" id="vesselOrb"></div>
+        <div class="slider-row">
+          <label><span>釉面柔光强度</span><span id="kilnTempLbl">1,280°C 还原焰</span></label>
+          <input type="range" id="sheenSlider" min="30" max="100" value="72">
+        </div>
+      </div>
+    </aside>
+  </section>
+
+  <section class="bento-3">
+    <article class="card">
+      <div class="tile-head">
+        <h2>展厅客流与停留曲线</h2>
+        <span>近 7 日</span>
+      </div>
+      <div class="bars" id="visitBars">
+        <i style="height:46%"></i><i style="height:64%"></i><i style="height:58%"></i>
+        <i class="hi" style="height:92%"></i><i style="height:74%"></i><i class="hi" style="height:86%"></i><i style="height:68%"></i>
+      </div>
+    </article>
+
+    <article class="card">
+      <div class="tile-head">
+        <h2>重点馆藏数字档案</h2>
+        <span>3 项已校色</span>
+      </div>
+      <div class="artifact-list">
+        <div class="artifact-item">
+          <div><strong>北宋天青无纹水仙盆</strong><small>3D 釉面 PBR 材质已封板</small></div>
+          <span class="tag-gold">典藏级</span>
+        </div>
+        <div class="artifact-item">
+          <div><strong>影青刻花莲瓣茶盏</strong><small>支持 4K 透光胎体观测</small></div>
+          <span class="tag-gold">已上线</span>
+        </div>
+        <div class="artifact-item">
+          <div><strong>月白釉弦纹三足炉</strong><small>金丝铁线开片法线贴图</small></div>
+          <span class="tag-gold">校色中</span>
+        </div>
+      </div>
+    </article>
+
+    <article class="card">
+      <div class="tile-head">
+        <h2>青瓷矿物色阶变量</h2>
+        <span>90 / 7 / 3</span>
+      </div>
+      <div class="palette-grid">
+        <div class="swatch-card"><div class="swatch-chip" style="background:#ECF1EE"></div><div><strong style="font-size:12px;">天青画布</strong><code>#ECF1EE</code></div></div>
+        <div class="swatch-card"><div class="swatch-chip" style="background:#FAFBF9"></div><div><strong style="font-size:12px;">象牙瓷面</strong><code>#FAFBF9</code></div></div>
+        <div class="swatch-card"><div class="swatch-chip" style="background:#2C5E50"></div><div><strong style="font-size:12px;">松烟青釉</strong><code>#2C5E50</code></div></div>
+        <div class="swatch-card"><div class="swatch-chip" style="background:#B69257"></div><div><strong style="font-size:12px;">开片细金</strong><code>#B69257</code></div></div>
+      </div>
+    </article>
+  </section>
+</div>
+
+<script>
+const glazeTabs = document.getElementById('glazeTabs');
+const orb = document.getElementById('vesselOrb');
+const slider = document.getElementById('sheenSlider');
+const readout = document.getElementById('sheenReadout');
+const kilnLbl = document.getElementById('kilnTempLbl');
+const kilnBtn = document.getElementById('kilnBtn');
+const bars = [...document.querySelectorAll('#visitBars i')];
+
+const presets = {
+  celadon: { works: '148 件', heights: [46,64,58,92,74,86,68], shape: '44% 56% 52% 48% / 48% 42% 58% 52%' },
+  moon: { works: '112 件', heights: [52,70,84,66,94,76,82], shape: '50% 50% 46% 54% / 54% 46% 50% 50%' },
+  shadow: { works: '196 件', heights: [38,58,72,88,96,80,74], shape: '48% 52% 56% 44% / 44% 54% 46% 56%' }
+};
+
+glazeTabs.addEventListener('click', e => {
+  const b = e.target.closest('button[data-glaze]');
+  if (!b) return;
+  const g = b.dataset.glaze;
+  document.body.dataset.glaze = g;
+  glazeTabs.querySelectorAll('button').forEach(x => x.classList.toggle('active', x === b));
+  document.getElementById('statWorks').textContent = presets[g].works;
+  orb.style.borderRadius = presets[g].shape;
+  bars.forEach((el, idx) => { el.style.height = presets[g].heights[idx] + '%'; });
+});
+
+slider.addEventListener('input', () => {
+  const v = Number(slider.value);
+  const temp = Math.round(1210 + v * 1.1);
+  readout.textContent = `光泽 ${v}%`;
+  kilnLbl.textContent = `${temp}°C 还原焰`;
+  kilnBtn.textContent = `窑温校色 · ${temp}°C`;
+  document.documentElement.style.setProperty('--glaze-sheen', `rgba(255,255,255,${(v / 115).toFixed(2)})`);
+  orb.style.transform = `scale(${(0.92 + v / 600).toFixed(3)})`;
+});
+</script>
+</body>
+</html>

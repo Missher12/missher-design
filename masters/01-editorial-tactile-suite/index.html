@@ -1,0 +1,632 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>仪表盘 — Editorial Tactile 全家桶</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="./shared/tokens.css" />
+  <script src="./shared/theme.js"></script>
+  <style>
+    body { padding-bottom: 108px; }
+    .dash-shell { position: relative; z-index: 1; width: 100%; max-width: 1180px; margin: 0 auto; padding: 20px 28px 36px; }
+
+    .header-band { display: flex; align-items: flex-end; justify-content: space-between; gap: 20px; margin-bottom: 22px; flex-wrap: wrap; }
+    .dash-title { margin: 0 0 5px; font-family: var(--et-font-display); font-weight: 400; font-size: clamp(2.45rem, 4.2vw, 3.4rem); line-height: 0.96; letter-spacing: -0.024em; display: flex; align-items: baseline; gap: 10px; }
+    .dash-title__italic { font-style: italic; color: var(--et-ink-muted); }
+    .dash-sub { margin: 0; font-size: 13.5px; color: var(--et-ink-secondary); }
+
+    .command-pill { display: flex; align-items: center; gap: 8px; padding: 6px 7px 6px 14px; border-radius: var(--et-radius-pill); background: var(--et-surface); border: 1px solid var(--et-border-subtle); box-shadow: var(--et-shadow-pill); }
+    .command-pill:focus-within { border-color: rgba(43, 108, 228, 0.32); box-shadow: 0 0 0 4px var(--et-accent-soft), var(--et-shadow-pill); }
+    .search-wrap { display: flex; align-items: center; gap: 8px; color: var(--et-ink-muted); min-width: 220px; }
+    .search-wrap input { width: 100%; border: none; outline: none; background: transparent; font-family: inherit; font-size: 13.5px; color: var(--et-ink-primary); }
+    .search-wrap input::placeholder { color: var(--et-ink-muted); }
+
+    .segmented-pill { display: inline-flex; align-items: center; padding: 3px; border-radius: var(--et-radius-pill); background: var(--et-segment-bg); gap: 2px; }
+    .seg-btn { border: none; background: transparent; color: var(--et-ink-secondary); font-family: var(--et-font-mono); font-size: 11.5px; font-weight: 500; padding: 6px 12px; border-radius: var(--et-radius-pill); cursor: pointer; transition: background 200ms var(--et-ease-spring), color 180ms ease; }
+    .seg-btn.is-active { background: var(--et-surface); color: var(--et-ink-primary); box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1); }
+
+    /* KPI Row */
+    .kpi-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 18px; margin-bottom: 20px; }
+    .kpi-card:hover { transform: translateY(-4px); box-shadow: var(--et-shadow-card-hover); }
+    .kpi-well { border-radius: var(--et-radius-inner); padding: 16px 16px 14px; min-height: 152px; display: flex; flex-direction: column; justify-content: space-between; }
+    .kpi-well--periwinkle { background: var(--et-tile-periwinkle); }
+    .kpi-well--obsidian   { background: var(--et-tile-obsidian); color: #FFFFFF; }
+    .kpi-well--sage       { background: var(--et-tile-sage); }
+    .kpi-well--lavender   { background: var(--et-tile-lavender); }
+
+    .kpi-well__top { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+    .kpi-label { font-size: 13px; font-weight: 600; color: var(--et-ink-secondary); }
+    .kpi-label--dark { color: rgba(214, 226, 248, 0.82); }
+    .delta-pill { padding: 3px 8px; border-radius: var(--et-radius-pill); font-family: var(--et-font-mono); font-size: 10.5px; font-weight: 600; font-variant-numeric: tabular-nums; }
+    .delta-pill--up { background: rgba(255, 255, 255, 0.72); color: var(--et-emerald); }
+    [data-theme="dark"] .delta-pill--up { background: var(--et-emerald-soft); }
+    .delta-pill--accent { background: rgba(255, 255, 255, 0.72); color: var(--et-accent); }
+    [data-theme="dark"] .delta-pill--accent { background: var(--et-accent-soft); }
+    .delta-pill--dark { background: rgba(255, 255, 255, 0.09); border: 1px solid rgba(255, 255, 255, 0.12); color: #9BC0F5; }
+
+    .kpi-value { font-size: 31px; font-weight: 700; letter-spacing: -0.035em; line-height: 1.08; font-variant-numeric: tabular-nums; color: var(--et-ink-primary); margin: 8px 0 6px; }
+    .kpi-value small { font-size: 16px; font-weight: 600; margin-left: 2px; opacity: 0.68; }
+    .kpi-value--dark { color: #FFFFFF; }
+    .mini-spark { width: 100%; height: 36px; display: block; }
+
+    .obsidian-bars, .pulse-bars { display: flex; align-items: flex-end; gap: 5px; height: 34px; }
+    .obsidian-bars span { flex: 1; border-radius: 5px; background: rgba(255, 255, 255, 0.16); transition: height 420ms var(--et-ease-spring); }
+    .obsidian-bars span.is-peak { background: linear-gradient(180deg, #6EA8FF 0%, #2B6CE4 100%); }
+    .pulse-bars span { flex: 1; border-radius: 5px; background: rgba(22, 128, 90, 0.24); transition: height 420ms var(--et-ease-spring); }
+    .pulse-bars span:last-child, .pulse-bars span:nth-last-child(2) { background: var(--et-emerald); }
+
+    .kpi-ring-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+    .radial-wrap { position: relative; width: 44px; height: 44px; flex-shrink: 0; display: grid; place-items: center; }
+    .radial-ring { width: 44px; height: 44px; transform: rotate(-90deg); }
+    .ring-track { fill: none; stroke: rgba(43, 108, 228, 0.18); stroke-width: 4.5; }
+    .ring-fill { fill: none; stroke: var(--et-accent); stroke-width: 4.5; stroke-linecap: round; stroke-dasharray: 106.8; transition: stroke-dashoffset 520ms var(--et-ease-spring); }
+    .radial-check { position: absolute; width: 15px; height: 15px; color: var(--et-accent); }
+    .kpi-note { font-size: 11.5px; color: var(--et-ink-secondary); opacity: 0.82; }
+
+    /* Analytics Row */
+    .analytics-grid { display: grid; grid-template-columns: minmax(0, 1.56fr) minmax(0, 1fr); gap: 18px; margin-bottom: 20px; }
+    .card-header-bar { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 6px 8px 14px; flex-wrap: wrap; }
+    .card-heading { margin: 0; font-size: 17px; font-weight: 700; letter-spacing: -0.02em; color: var(--et-ink-primary); }
+    .card-meta-num { font-family: var(--et-font-mono); font-size: 11.5px; color: var(--et-ink-muted); font-variant-numeric: tabular-nums; }
+
+    .chart-well { flex: 1; border-radius: var(--et-radius-inner); background: var(--et-tile-ivory); border: 1px solid var(--et-border-subtle); padding: 16px 18px 14px; display: flex; flex-direction: column; gap: 10px; }
+    .chart-legend { display: flex; align-items: center; gap: 16px; flex-wrap: wrap; }
+    .legend-item { display: inline-flex; align-items: center; gap: 6px; font-family: var(--et-font-mono); font-size: 11px; color: var(--et-ink-secondary); }
+    .legend-item i { width: 8px; height: 8px; border-radius: 50%; display: inline-block; }
+    .chart-canvas-wrap { position: relative; width: 100%; height: 218px; }
+    .main-chart-svg { width: 100%; height: 100%; display: block; overflow: visible; }
+    .chart-tooltip { position: absolute; top: 8px; pointer-events: none; padding: 10px 12px; border-radius: 14px; background: var(--et-surface-frosted); backdrop-filter: blur(14px); border: 1px solid var(--et-border-subtle); box-shadow: 0 12px 28px rgba(0, 0, 0, 0.14); font-family: var(--et-font-mono); font-size: 11px; line-height: 1.65; min-width: 158px; z-index: 10; transition: left 120ms ease; }
+    .chart-tooltip__date { color: var(--et-ink-muted); margin-bottom: 4px; font-size: 10px; }
+    .chart-tooltip__row { display: flex; align-items: center; justify-content: space-between; gap: 12px; color: var(--et-ink-primary); }
+    .chart-x-axis { display: flex; justify-content: space-between; font-family: var(--et-font-mono); font-size: 10.5px; color: var(--et-ink-muted); font-variant-numeric: tabular-nums; }
+
+    /* Obsidian Model Mix */
+    .obsidian-well { flex: 1; border-radius: var(--et-radius-inner); background: var(--et-tile-obsidian); color: #FFFFFF; padding: 18px; display: flex; flex-direction: column; justify-content: space-between; gap: 16px; }
+    .obsidian-well__head { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+    .obsidian-title { margin: 0; font-size: 17px; font-weight: 600; letter-spacing: -0.02em; color: #F6F8FF; }
+    .health-pill { display: inline-flex; align-items: center; gap: 6px; padding: 5px 10px; border-radius: var(--et-radius-pill); background: rgba(110, 231, 183, 0.12); border: 1px solid rgba(110, 231, 183, 0.22); font-family: var(--et-font-mono); font-size: 11px; color: #7CE8B8; }
+    .health-dot { width: 6px; height: 6px; border-radius: 50%; background: #6EE7B7; }
+    .provider-list { display: flex; flex-direction: column; gap: 10px; }
+    .provider-row { padding: 11px 12px; border-radius: 13px; background: rgba(255, 255, 255, 0.05); border: 1px solid rgba(255, 255, 255, 0.08); display: flex; flex-direction: column; gap: 8px; }
+    .provider-row__top { display: flex; align-items: center; justify-content: space-between; font-size: 12.5px; }
+    .provider-name { display: inline-flex; align-items: center; gap: 8px; font-weight: 600; color: #F4F7FF; }
+    .provider-chip { width: 10px; height: 10px; border-radius: 3px; }
+    .provider-share { font-family: var(--et-font-mono); font-size: 11.5px; color: rgba(188, 210, 240, 0.84); font-variant-numeric: tabular-nums; }
+    .provider-bar-track { height: 6px; border-radius: 99px; background: rgba(255, 255, 255, 0.08); overflow: hidden; }
+    .provider-bar-fill { height: 100%; border-radius: 99px; transition: width 520ms var(--et-ease-spring); }
+    .obsidian-foot { display: flex; align-items: center; justify-content: space-between; padding-top: 8px; border-top: 1px solid rgba(255, 255, 255, 0.08); }
+    .mono-dim { font-family: var(--et-font-mono); font-size: 11px; color: rgba(188, 206, 232, 0.72); }
+    .obsidian-btn { border: 1px solid rgba(255, 255, 255, 0.16); background: rgba(255, 255, 255, 0.08); color: #FFFFFF; font-family: var(--et-font-sans); font-size: 12px; font-weight: 500; padding: 5px 12px; border-radius: var(--et-radius-pill); cursor: pointer; transition: background 180ms ease; }
+    .obsidian-btn:hover { background: rgba(255, 255, 255, 0.16); }
+
+    /* Operations Row */
+    .ops-grid { display: grid; grid-template-columns: minmax(0, 1.48fr) minmax(0, 1fr); gap: 18px; }
+    .filter-pills { display: inline-flex; align-items: center; gap: 4px; flex-wrap: wrap; }
+    .mini-pill { border: none; background: var(--et-segment-bg); color: var(--et-ink-secondary); font-family: inherit; font-size: 12px; font-weight: 500; padding: 5px 12px; border-radius: var(--et-radius-pill); cursor: pointer; transition: background 180ms ease, color 180ms ease; }
+    .mini-pill.is-active { background: var(--et-pill-bg); color: var(--et-pill-text); }
+
+    .table-well { border-radius: var(--et-radius-inner); background: var(--et-well-subtle); border: 1px solid var(--et-border-subtle); padding: 8px; }
+    .run-list { display: flex; flex-direction: column; gap: 4px; }
+    .run-row { width: 100%; border: 1px solid transparent; background: transparent; border-radius: 14px; padding: 11px 12px; display: grid; grid-template-columns: 58px minmax(0, 1.4fr) auto auto auto; align-items: center; gap: 12px; text-align: left; cursor: pointer; font-family: inherit; color: inherit; transition: background 180ms var(--et-ease-spring), transform 220ms var(--et-ease-spring), border-color 180ms ease; }
+    .run-row:hover { background: var(--et-well-hover); border-color: var(--et-border-subtle); box-shadow: 0 4px 14px rgba(0, 0, 0, 0.06); transform: translateY(-1px); }
+    .run-id { font-family: var(--et-font-mono); font-size: 11.5px; color: var(--et-ink-muted); font-variant-numeric: tabular-nums; }
+    .run-main { min-width: 0; }
+    .run-title { display: block; font-size: 13.5px; font-weight: 600; color: var(--et-ink-primary); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .run-skill { font-family: var(--et-font-mono); font-size: 11px; color: var(--et-ink-muted); }
+    .model-chip { padding: 4px 9px; border-radius: var(--et-radius-pill); background: var(--et-segment-bg); font-family: var(--et-font-mono); font-size: 10.5px; color: var(--et-ink-secondary); white-space: nowrap; }
+    .run-dur { font-family: var(--et-font-mono); font-size: 11.5px; color: var(--et-ink-secondary); font-variant-numeric: tabular-nums; white-space: nowrap; }
+    .status-badge { display: inline-flex; align-items: center; gap: 5px; padding: 4px 10px; border-radius: var(--et-radius-pill); font-size: 11px; font-weight: 600; white-space: nowrap; }
+    .status-badge i { width: 6px; height: 6px; border-radius: 50%; }
+    .status-badge--done { background: var(--et-emerald-soft); color: var(--et-emerald); }
+    .status-badge--done i { background: var(--et-emerald); }
+    .status-badge--running { background: var(--et-accent-soft); color: var(--et-accent); }
+    .status-badge--running i { background: var(--et-accent); }
+    .status-badge--review { background: var(--et-amber-soft); color: var(--et-amber); }
+    .status-badge--review i { background: var(--et-amber); }
+
+    .sand-well { flex: 1; border-radius: var(--et-radius-inner); background: var(--et-tile-sand); padding: 14px; display: flex; flex-direction: column; justify-content: space-between; gap: 10px; }
+    .skill-rank-item { background: var(--et-surface); border: 1px solid var(--et-border-subtle); border-radius: 14px; padding: 11px 13px; display: flex; flex-direction: column; gap: 7px; cursor: pointer; transition: transform 220ms var(--et-ease-spring), box-shadow 220ms ease; }
+    .skill-rank-item:hover { transform: translateY(-2px); box-shadow: 0 8px 20px rgba(0, 0, 0, 0.08); }
+    .skill-rank-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+    .skill-rank-name { font-family: var(--et-font-mono); font-size: 12px; font-weight: 600; color: var(--et-ink-primary); }
+    .skill-rank-calls { font-family: var(--et-font-mono); font-size: 11px; color: var(--et-ink-secondary); font-variant-numeric: tabular-nums; }
+    .skill-bar-track { height: 6px; border-radius: 99px; background: var(--et-segment-bg); overflow: hidden; }
+    .skill-bar-fill { height: 100%; border-radius: 99px; }
+    .sand-summary { padding: 10px 13px; border-radius: 12px; background: rgba(128, 128, 128, 0.08); display: flex; align-items: center; justify-content: space-between; font-size: 12px; color: var(--et-ink-secondary); }
+    .sand-summary strong { font-family: var(--et-font-mono); font-size: 11.5px; color: var(--et-ink-primary); }
+
+    /* Bottom Dock */
+    .floating-dock { position: fixed; left: 50%; bottom: 20px; transform: translateX(-50%); z-index: 60; display: flex; align-items: center; gap: 12px; padding: 6px 12px 6px 7px; border-radius: var(--et-radius-pill); background: var(--et-surface-frosted); backdrop-filter: blur(20px) saturate(160%); -webkit-backdrop-filter: blur(20px) saturate(160%); border: 1px solid var(--et-border-subtle); box-shadow: var(--et-shadow-dock); max-width: calc(100vw - 24px); }
+    .dock-tabs { position: relative; display: flex; align-items: center; gap: 2px; }
+    .dock-indicator { position: absolute; top: 0; left: 0; height: 100%; border-radius: var(--et-radius-pill); background: var(--et-pill-bg); transition: transform 360ms var(--et-ease-spring), width 360ms var(--et-ease-spring); z-index: 0; }
+    .dock-tab { position: relative; z-index: 1; border: none; background: transparent; padding: 9px 16px; border-radius: var(--et-radius-pill); font-family: inherit; font-size: 13.5px; font-weight: 500; color: var(--et-ink-secondary); cursor: pointer; white-space: nowrap; transition: color 220ms ease; }
+    .dock-tab.is-active { color: var(--et-pill-text); }
+    .dock-right { display: inline-flex; align-items: center; gap: 7px; padding-left: 12px; border-left: 1px solid var(--et-divider); }
+    .dock-status-dot { width: 7px; height: 7px; border-radius: 50%; background: #22C55E; }
+    .dock-counter { font-family: var(--et-font-mono); font-size: 11.5px; color: var(--et-ink-secondary); font-variant-numeric: tabular-nums; white-space: nowrap; }
+
+    /* Dialog */
+    .tactile-dialog { width: min(600px, calc(100vw - 28px)); padding: 0; border: none; border-radius: var(--et-radius-modal); background: transparent; }
+    .tactile-dialog::backdrop { background: var(--et-scrim); backdrop-filter: blur(10px); }
+    .dialog-shell { background: var(--et-dialog-bg); border-radius: var(--et-radius-modal); padding: 24px 26px; border: 1px solid var(--et-border-subtle); box-shadow: var(--et-shadow-card-hover); color: var(--et-ink-primary); }
+    .dialog-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px; }
+    .dialog-code { font-family: var(--et-font-mono); font-size: 12px; color: var(--et-ink-muted); }
+    .close-circle-btn { width: 34px; height: 34px; border-radius: 50%; border: 1px solid var(--et-border-subtle); background: var(--et-surface); color: var(--et-ink-primary); display: inline-flex; align-items: center; justify-content: center; cursor: pointer; }
+    .dialog-title { margin: 0 0 8px; font-size: 21px; font-weight: 700; letter-spacing: -0.02em; }
+    .dialog-desc { margin: 0 0 16px; font-size: 14px; line-height: 1.55; color: var(--et-ink-secondary); }
+    .dialog-meta-row { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 18px; }
+    .dialog-chip { padding: 5px 11px; border-radius: var(--et-radius-pill); background: var(--et-surface); border: 1px solid var(--et-border-subtle); font-family: var(--et-font-mono); font-size: 11px; color: var(--et-ink-secondary); }
+    .dialog-terminal { border-radius: 18px; background: #0E1320; padding: 16px 18px; color: #EDF2FF; }
+    .dialog-terminal__top { display: flex; align-items: center; justify-content: space-between; margin-bottom: 10px; font-size: 12px; color: rgba(188, 206, 232, 0.72); }
+    .dialog-trace-lines { font-family: var(--et-font-mono); font-size: 12px; line-height: 1.75; }
+    .dialog-trace-lines .ok { color: #7CE8B8; }
+    .dialog-trace-lines .cmd { color: #93C5FD; }
+
+    .table-empty { padding: 28px 16px; display: flex; flex-direction: column; align-items: center; gap: 10px; font-size: 13px; color: var(--et-ink-muted); }
+
+    @media (max-width: 1040px) {
+      .kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .analytics-grid, .ops-grid { grid-template-columns: 1fr; }
+    }
+    @media (max-width: 680px) {
+      .dash-shell { padding: 16px 16px 28px; }
+      .command-pill { width: 100%; flex-wrap: wrap; border-radius: 22px; padding: 8px; }
+      .kpi-grid { grid-template-columns: 1fr; }
+      .run-row { grid-template-columns: 54px minmax(0, 1fr) auto; }
+      .model-chip, .run-dur, .dock-right { display: none; }
+    }
+  </style>
+</head>
+<body>
+  <div class="ambient-backdrop" aria-hidden="true">
+    <div class="aura aura--tl"></div>
+    <div class="aura aura--tr"></div>
+    <div class="aura aura--bl"></div>
+    <div class="paper-grain"></div>
+  </div>
+
+  <div class="dash-shell">
+    <!-- Clean Suite Top Navigation -->
+    <header class="suite-nav">
+      <a class="suite-brand" href="./index.html">
+        <svg width="18" height="18" viewBox="0 0 28 28" fill="none" aria-hidden="true">
+          <defs><linearGradient id="sg" x1="2" y1="2" x2="26" y2="26" gradientUnits="userSpaceOnUse"><stop offset="0%" stop-color="#4B8BFF"/><stop offset="50%" stop-color="#35C5B5"/><stop offset="100%" stop-color="#F6B94D"/></linearGradient></defs>
+          <path d="M14 1.5C15.1 8.8 19.2 12.9 26.5 14C19.2 15.1 15.1 19.2 14 26.5C12.9 19.2 8.8 15.1 1.5 14C8.8 12.9 12.9 8.8 14 1.5Z" fill="url(#sg)"/>
+        </svg>
+        <span>Missher Studio</span>
+      </a>
+
+      <nav class="suite-switcher" aria-label="全家桶页面切换">
+        <a class="suite-link is-active" href="./index.html">仪表盘</a>
+        <a class="suite-link" href="./cards.html">卡片展厅</a>
+        <a class="suite-link" href="./settings.html">表单与设置</a>
+        <a class="suite-link" href="./auth.html">登录页</a>
+      </nav>
+
+      <button type="button" class="theme-toggle-btn" id="themeToggle"></button>
+    </header>
+
+    <!-- Editorial Title + Command Bar -->
+    <section class="header-band">
+      <div>
+        <h1 class="dash-title">
+          <span>Studio</span>
+          <span class="dash-title__italic">overview</span>
+        </h1>
+        <p class="dash-sub">多引擎推理运行指标与技能调用总览</p>
+      </div>
+
+      <div class="command-pill" role="search">
+        <label class="search-wrap" for="runSearch">
+          <svg width="15" height="15" viewBox="0 0 20 20" fill="none" aria-hidden="true"><circle cx="9" cy="9" r="6" stroke="currentColor" stroke-width="1.7"/><path d="M13.8 13.8L17.4 17.4" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>
+          <input id="runSearch" type="search" placeholder="筛选任务、模型或 Skill..." autocomplete="off" />
+        </label>
+
+        <div class="segmented-pill" role="tablist" aria-label="时间范围">
+          <button type="button" class="seg-btn" data-range="7d">7天</button>
+          <button type="button" class="seg-btn is-active" data-range="30d">30天</button>
+          <button type="button" class="seg-btn" data-range="90d">90天</button>
+        </div>
+
+        <button type="button" class="btn-pill-primary" id="btnQuickDispatch">+ 派发任务</button>
+      </div>
+    </section>
+
+    <!-- ROW 1: 4 Clean Concentric KPI Cards (Zero Redundant Eyebrows) -->
+    <section class="kpi-grid" data-section="overview analytics">
+      <article class="tactile-card kpi-card">
+        <div class="kpi-well kpi-well--periwinkle">
+          <div class="kpi-well__top">
+            <span class="kpi-label">总调用次数</span>
+            <span class="delta-pill delta-pill--up" id="kpiRunsDelta">+18.4%</span>
+          </div>
+          <div class="kpi-value" id="kpiRunsVal">14,820</div>
+          <svg class="mini-spark" id="sparkRuns" viewBox="0 0 180 42" fill="none" aria-hidden="true"></svg>
+        </div>
+      </article>
+
+      <article class="tactile-card kpi-card">
+        <div class="kpi-well kpi-well--obsidian">
+          <div class="kpi-well__top">
+            <span class="kpi-label kpi-label--dark">本月预算消耗</span>
+            <span class="delta-pill delta-pill--dark" id="kpiSpendCap">已用 68%</span>
+          </div>
+          <div class="kpi-value kpi-value--dark" id="kpiSpendVal">$412.80</div>
+          <div class="obsidian-bars" id="spendBars" aria-hidden="true"></div>
+        </div>
+      </article>
+
+      <article class="tactile-card kpi-card">
+        <div class="kpi-well kpi-well--sage">
+          <div class="kpi-well__top">
+            <span class="kpi-label">首字延迟 P95</span>
+            <span class="delta-pill delta-pill--up" id="kpiLatDelta">-14.2%</span>
+          </div>
+          <div class="kpi-value" id="kpiLatVal">418<small>ms</small></div>
+          <div class="pulse-bars" id="latencyBars" aria-hidden="true"></div>
+        </div>
+      </article>
+
+      <article class="tactile-card kpi-card">
+        <div class="kpi-well kpi-well--lavender">
+          <div class="kpi-well__top">
+            <span class="kpi-label">自检通过率</span>
+            <span class="delta-pill delta-pill--accent" id="kpiPassDelta">↑ 0.6%</span>
+          </div>
+          <div class="kpi-ring-row">
+            <div class="kpi-value" id="kpiPassVal">99.2<small>%</small></div>
+            <div class="radial-wrap" aria-hidden="true">
+              <svg class="radial-ring" viewBox="0 0 44 44">
+                <circle cx="22" cy="22" r="17" class="ring-track" />
+                <circle cx="22" cy="22" r="17" class="ring-fill" id="passRingArc" />
+              </svg>
+              <svg class="radial-check" viewBox="0 0 16 16" fill="none">
+                <path d="M3.8 8.3L6.6 11L12.2 5.2" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+              </svg>
+            </div>
+          </div>
+          <div class="kpi-note">视觉与单测双重验收</div>
+        </div>
+      </article>
+    </section>
+
+    <!-- ROW 2: Smooth Area Chart + Obsidian Provider Split -->
+    <section class="analytics-grid" data-section="overview analytics">
+      <article class="tactile-card">
+        <div class="card-header-bar">
+          <h2 class="card-heading">模型调用趋势</h2>
+          <div class="segmented-pill" role="tablist">
+            <button type="button" class="seg-btn is-active" data-metric="tokens">用量</button>
+            <button type="button" class="seg-btn" data-metric="cost">费用</button>
+            <button type="button" class="seg-btn" data-metric="latency">延迟</button>
+          </div>
+        </div>
+
+        <div class="chart-well">
+          <div class="chart-legend">
+            <span class="legend-item"><i style="background:#2B6CE4"></i>Nova Pro 引擎</span>
+            <span class="legend-item"><i style="background:#6E7B94"></i>Codex</span>
+            <span class="legend-item"><i style="background:#2A9D8F"></i>DeepSeek R1</span>
+          </div>
+          <div class="chart-canvas-wrap">
+            <svg id="mainChartSvg" class="main-chart-svg" viewBox="0 0 600 220" preserveAspectRatio="none"></svg>
+            <div class="chart-tooltip is-hidden" id="chartTooltip" role="status"></div>
+          </div>
+          <div class="chart-x-axis" id="chartXAxis"></div>
+        </div>
+      </article>
+
+      <article class="tactile-card">
+        <div class="obsidian-well">
+          <div class="obsidian-well__head">
+            <h2 class="obsidian-title">算力分布</h2>
+            <span class="health-pill"><i class="health-dot"></i>99.98%</span>
+          </div>
+          <div class="provider-list" id="providerList"></div>
+          <div class="obsidian-foot">
+            <span class="mono-dim" id="providerFootStat">累计 84.6M Tokens</span>
+            <button type="button" class="obsidian-btn" id="btnCopyTelemetry">导出数据</button>
+          </div>
+        </div>
+      </article>
+    </section>
+
+    <!-- ROW 3: Operations & Top Skills -->
+    <section class="ops-grid" data-section="overview agents skills">
+      <article class="tactile-card" data-section="overview agents">
+        <div class="card-header-bar">
+          <h2 class="card-heading">最近任务</h2>
+          <div class="filter-pills" id="statusFilters">
+            <button type="button" class="mini-pill is-active" data-status="all">全部</button>
+            <button type="button" class="mini-pill" data-status="running">运行中</button>
+            <button type="button" class="mini-pill" data-status="done">已完成</button>
+            <button type="button" class="mini-pill" data-status="review">待核对</button>
+          </div>
+        </div>
+        <div class="table-well">
+          <div class="run-list" id="runList" role="list"></div>
+          <div class="table-empty is-hidden" id="tableEmpty">
+            <span>没有匹配的任务记录</span>
+            <button type="button" class="btn-pill-ghost" id="btnClearSearch">重置筛选</button>
+          </div>
+        </div>
+      </article>
+
+      <article class="tactile-card" data-section="overview skills">
+        <div class="card-header-bar">
+          <h2 class="card-heading">高频技能</h2>
+          <span class="card-meta-num">点击复制命令</span>
+        </div>
+        <div class="sand-well" id="skillRankList"></div>
+      </article>
+    </section>
+  </div>
+
+  <!-- Bottom Floating Pill Dock -->
+  <nav class="floating-dock" aria-label="视图切换">
+    <div class="dock-tabs" id="dockTabs" role="tablist">
+      <div class="dock-indicator" id="dockIndicator" aria-hidden="true"></div>
+      <button type="button" class="dock-tab is-active" data-nav="overview">总览</button>
+      <button type="button" class="dock-tab" data-nav="analytics">趋势</button>
+      <button type="button" class="dock-tab" data-nav="agents">任务</button>
+      <button type="button" class="dock-tab" data-nav="skills">技能</button>
+    </div>
+    <div class="dock-right">
+      <span class="dock-status-dot" aria-hidden="true"></span>
+      <span class="dock-counter" id="dockClock">近 30 天</span>
+    </div>
+  </nav>
+
+  <!-- Run Inspector Dialog -->
+  <dialog class="tactile-dialog" id="runDialog" aria-labelledby="dialogTitle">
+    <div class="dialog-shell">
+      <div class="dialog-head">
+        <span class="dialog-code" id="dialogCode">#0418 · Nova Pro 引擎</span>
+        <button type="button" class="close-circle-btn" id="closeDialog" aria-label="关闭">
+          <svg width="14" height="14" viewBox="0 0 16 16" fill="none"><path d="M4 4L12 12M12 4L4 12" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>
+        </button>
+      </div>
+      <h2 class="dialog-title" id="dialogTitle">任务详情</h2>
+      <p class="dialog-desc" id="dialogDesc"></p>
+      <div class="dialog-meta-row" id="dialogMeta"></div>
+      <div class="dialog-terminal">
+        <div class="dialog-terminal__top">
+          <span>执行记录</span>
+          <button type="button" class="obsidian-btn" id="btnCopyRunPrompt">复制提示词</button>
+        </div>
+        <div class="dialog-trace-lines" id="dialogTrace"></div>
+      </div>
+    </div>
+  </dialog>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    const RANGE_DATA = {
+      "7d": {
+        label: "近 7 天", runs: "3,412", runsDelta: "+22.1%", runsSpark: [28, 34, 31, 46, 52, 48, 64],
+        spend: "$96.40", spendCap: "已用 41%", spendBars: [38, 52, 46, 68, 82, 74, 92],
+        latency: "392", latDelta: "-16.8%", latBars: [72, 64, 58, 60, 52, 44, 38],
+        passRate: "99.4", passDelta: "↑ 0.8%", passPct: 99.4, totalTokens: "累计 19.8M Tokens",
+        labels: ["11/29", "11/30", "12/01", "12/02", "12/03", "12/04", "12/05"],
+        series: {
+          tokens: { unit: "M", gemini: [2.1, 2.5, 2.4, 3.1, 3.4, 3.3, 4.1], codex: [1.4, 1.7, 1.8, 2.0, 2.3, 2.2, 2.7], deepseek: [1.1, 1.3, 1.5, 1.6, 1.9, 2.1, 2.3] },
+          cost:   { unit: "$", gemini: [4.2, 4.9, 4.7, 6.1, 6.8, 6.4, 7.9], codex: [5.1, 5.8, 6.2, 6.6, 7.4, 7.0, 8.2], deepseek: [1.4, 1.7, 1.9, 2.1, 2.4, 2.6, 2.9] },
+          latency:{ unit: "ms", gemini: [410, 395, 388, 376, 365, 358, 348], codex: [470, 462, 455, 448, 440, 432, 424], deepseek: [520, 498, 485, 472, 460, 448, 436] },
+        },
+        providers: [
+          { name: "Nova Pro 引擎", share: 45, tokens: "8.9M", color: "#5C98FF" },
+          { name: "OpenAI Codex",  share: 32, tokens: "6.3M", color: "#E2E8F0" },
+          { name: "DeepSeek R1",   share: 23, tokens: "4.6M", color: "#4FD1C5" },
+        ],
+      },
+      "30d": {
+        label: "近 30 天", runs: "14,820", runsDelta: "+18.4%", runsSpark: [24, 30, 36, 33, 45, 52, 50, 62, 70],
+        spend: "$412.80", spendCap: "已用 68%", spendBars: [42, 48, 56, 52, 66, 72, 68, 86, 94],
+        latency: "418", latDelta: "-14.2%", latBars: [84, 78, 72, 68, 64, 58, 52, 46, 40],
+        passRate: "99.2", passDelta: "↑ 0.6%", passPct: 99.2, totalTokens: "累计 84.6M Tokens",
+        labels: ["11/06", "11/10", "11/14", "11/18", "11/22", "11/26", "11/30", "12/03", "12/05"],
+        series: {
+          tokens: { unit: "M", gemini: [5.2, 6.4, 7.1, 6.8, 8.6, 9.4, 9.9, 11.4, 12.8], codex: [4.1, 4.6, 5.2, 5.0, 6.1, 6.7, 7.0, 7.9, 8.6], deepseek: [2.8, 3.4, 3.9, 4.4, 5.0, 5.6, 6.2, 6.9, 7.8] },
+          cost:   { unit: "$", gemini: [10.4, 12.8, 14.2, 13.6, 17.2, 18.8, 19.6, 22.8, 25.4], codex: [14.2, 16.0, 18.1, 17.4, 21.0, 23.1, 24.4, 27.6, 29.8], deepseek: [3.2, 3.8, 4.4, 5.1, 5.8, 6.4, 7.1, 7.9, 8.8] },
+          latency:{ unit: "ms", gemini: [480, 465, 452, 444, 430, 416, 405, 392, 378], codex: [530, 518, 504, 496, 482, 470, 462, 450, 438], deepseek: [590, 568, 545, 532, 514, 496, 484, 470, 456] },
+        },
+        providers: [
+          { name: "Nova Pro 引擎", share: 44, tokens: "37.2M", color: "#5C98FF" },
+          { name: "OpenAI Codex",  share: 31, tokens: "26.2M", color: "#E2E8F0" },
+          { name: "DeepSeek R1",   share: 25, tokens: "21.2M", color: "#4FD1C5" },
+        ],
+      },
+      "90d": {
+        label: "近 90 天", runs: "42,960", runsDelta: "+41.7%", runsSpark: [18, 26, 32, 44, 48, 58, 66, 78, 92],
+        spend: "$1,186", spendCap: "已用 79%", spendBars: [32, 40, 48, 56, 62, 70, 78, 88, 98],
+        latency: "445", latDelta: "-21.5%", latBars: [94, 86, 80, 74, 68, 60, 54, 48, 42],
+        passRate: "98.9", passDelta: "↑ 1.4%", passPct: 98.9, totalTokens: "累计 248.2M Tokens",
+        labels: ["09/10", "09/22", "10/04", "10/16", "10/28", "11/09", "11/21", "12/01", "12/05"],
+        series: {
+          tokens: { unit: "M", gemini: [12.4, 15.8, 19.2, 22.6, 25.1, 28.4, 31.8, 35.2, 39.6], codex: [10.2, 12.1, 14.5, 16.0, 18.2, 20.4, 22.1, 24.8, 27.4], deepseek: [6.4, 8.2, 10.6, 12.9, 15.4, 17.8, 20.2, 22.9, 25.8] },
+          cost:   { unit: "$", gemini: [24, 31, 38, 44, 50, 56, 63, 70, 78], codex: [34, 41, 49, 55, 62, 70, 76, 84, 92], deepseek: [7, 9, 12, 14, 17, 20, 23, 26, 29] },
+          latency:{ unit: "ms", gemini: [540, 520, 498, 476, 458, 440, 422, 402, 384], codex: [590, 568, 548, 528, 510, 492, 476, 458, 442], deepseek: [650, 620, 594, 568, 542, 518, 496, 476, 458] },
+        },
+        providers: [
+          { name: "Nova Pro 引擎", share: 43, tokens: "106.7M", color: "#5C98FF" },
+          { name: "OpenAI Codex",  share: 33, tokens: "81.9M", color: "#E2E8F0" },
+          { name: "DeepSeek R1",   share: 24, tokens: "59.6M", color: "#4FD1C5" },
+        ],
+      },
+    };
+
+    const RUNS = [
+      { id: "#0418", title: "生成 Editorial Tactile 全家桶", skill: "$editorial-tactile-ui", model: "Nova Pro 引擎", duration: "14.2s", status: "done", statusLabel: "已完成", desc: "完成仪表盘、表单设置、登录页与卡片展厅四套界面，去除冗余英文装饰眉标并内置浅/深双主题。", prompt: "$editorial-tactile-ui 生成配套仪表盘与表单设置页，去掉装饰性英文眉标并支持浅色纸感与深海玻璃切换。", trace: [{ type: "cmd", text: "> Read references/DESIGN.md & shared/tokens.css" }, { type: "ok", text: "✓ Concentric radii verified: 28px outer / 12px pad / 16px inner" }, { type: "ok", text: "✓ Dual theme (Light Alabaster + Dark Glass) verified" }] },
+      { id: "#0417", title: "重构 Skills-B.html 为圆滑堆叠卡片", skill: "$editorial-tactile-ui", model: "OpenAI Codex", duration: "21.8s", status: "running", statusLabel: "运行中", desc: "将冷蓝白横线目录替换为双栏叠层卡片 + 底部滑动胶囊 Dock，保留 3 个真实 Skill 搜索与复制。", prompt: "$editorial-tactile-ui 重构 outputs/Skills-B.html，去掉冷蓝白横线列表，改成圆滑卡片并截图自检。", trace: [{ type: "cmd", text: "> Load outputs/Skills-B.html" }, { type: "ok", text: "✓ Replaced flat rows with 30px/18px concentric cards" }, { type: "cmd", text: "> Running headless visual audit..." }] },
+      { id: "#0416", title: "DSH 委派检查窄屏标题折行", skill: "$dsh-session-rpc", model: "DeepSeek R1", duration: "9.4s", status: "done", statusLabel: "已完成", desc: "通过 DeepSeek Harness 会话复核 390px 视口下的标题折行、按钮触控区与对比度。", prompt: "$dsh-session-rpc 检查窄窗口下长标题换行和移动端 Dock 留白。", trace: [{ type: "cmd", text: "> Dispatching RPC to active DSH session" }, { type: "ok", text: "✓ 390×844 viewport passed with 0 horizontal overflow" }] },
+      { id: "#0415", title: "检索门店排班 Dashboard 布局", skill: "$dribbble-web-styles", model: "OpenAI Codex", duration: "11.6s", status: "done", statusLabel: "已完成", desc: "筛选排班与班次利用率参考案例，提取非对称双栏与筛选胶囊排布。", prompt: "$dribbble-web-styles 给我找几个适合门店排班的 Dashboard 参考。", trace: [{ type: "cmd", text: "> Query Dribbble visual index: schedule + shift" }, { type: "ok", text: "✓ Matched 4 reference compositions" }] },
+      { id: "#0414", title: "同步深海玻璃暗色 Token", skill: "$awesome-design-md", model: "DeepSeek R1", duration: "6.8s", status: "review", statusLabel: "待核对", desc: "抽取深海暗夜背景 #090D16 与微光玻璃描边参数，合并入全局 tokens.css。", prompt: "$awesome-design-md 提炼深海玻璃暗色模式 Token 并与浅色纸感对齐。", trace: [{ type: "cmd", text: "> Extracting dark glass elevation & border tokens" }, { type: "ok", text: "✓ Contrast ratio verified >= 12.4:1" }] },
+    ];
+
+    const SKILLS = [
+      { name: "$editorial-tactile-ui", calls: 486, pct: 94, color: "#2B6CE4" },
+      { name: "$dsh-session-rpc",      calls: 342, pct: 72, color: "#6E7B94" },
+      { name: "$awesome-design-md",    calls: 278, pct: 58, color: "#17805A" },
+      { name: "$dribbble-web-styles",  calls: 194, pct: 41, color: "#7C66DC" },
+    ];
+
+    const state = { range: "30d", metric: "tokens", status: "all", search: "", nav: "overview", activePrompt: "" };
+    const elDockTabs = document.getElementById("dockTabs");
+    const elDockIndicator = document.getElementById("dockIndicator");
+    const elDialog = document.getElementById("runDialog");
+
+    function smoothPath(pts) {
+      if (pts.length < 2) return "";
+      let d = `M ${pts[0].x.toFixed(1)} ${pts[0].y.toFixed(1)}`;
+      for (let i = 0; i < pts.length - 1; i++) {
+        const p0 = pts[i === 0 ? i : i - 1], p1 = pts[i], p2 = pts[i + 1], p3 = pts[i + 2 < pts.length ? i + 2 : i + 1];
+        d += ` C ${(p1.x + (p2.x - p0.x) / 6).toFixed(1)} ${(p1.y + (p2.y - p0.y) / 6).toFixed(1)}, ${(p2.x - (p3.x - p1.x) / 6).toFixed(1)} ${(p2.y - (p3.y - p1.y) / 6).toFixed(1)}, ${p2.x.toFixed(1)} ${p2.y.toFixed(1)}`;
+      }
+      return d;
+    }
+
+    function renderKPIs() {
+      const data = RANGE_DATA[state.range];
+      document.getElementById("kpiRunsVal").textContent = data.runs;
+      document.getElementById("kpiRunsDelta").textContent = data.runsDelta;
+      document.getElementById("kpiSpendVal").textContent = data.spend;
+      document.getElementById("kpiSpendCap").textContent = data.spendCap;
+      document.getElementById("kpiLatVal").innerHTML = `${data.latency}<small>ms</small>`;
+      document.getElementById("kpiLatDelta").textContent = data.latDelta;
+      document.getElementById("kpiPassVal").innerHTML = `${data.passRate}<small>%</small>`;
+      document.getElementById("kpiPassDelta").textContent = data.passDelta;
+      document.getElementById("passRingArc").style.strokeDashoffset = (2 * Math.PI * 17 * (1 - data.passPct / 100)).toFixed(2);
+      document.getElementById("dockClock").textContent = data.label;
+
+      const spark = document.getElementById("sparkRuns");
+      const maxS = Math.max(...data.runsSpark) * 1.1, minS = Math.min(...data.runsSpark) * 0.7;
+      const pts = data.runsSpark.map((v, i) => ({ x: 4 + (i / (data.runsSpark.length - 1)) * 172, y: 36 - ((v - minS) / (maxS - minS || 1)) * 28 }));
+      const lineD = smoothPath(pts);
+      spark.innerHTML = `<defs><linearGradient id="spFill" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#2B6CE4" stop-opacity="0.28"/><stop offset="100%" stop-color="#2B6CE4" stop-opacity="0"/></linearGradient></defs><path d="${lineD} L 176 40 L 4 40 Z" fill="url(#spFill)"/><path d="${lineD}" stroke="#2B6CE4" stroke-width="2.2" stroke-linecap="round" fill="none"/><circle cx="${pts.at(-1).x}" cy="${pts.at(-1).y}" r="3.4" fill="#2B6CE4" stroke="#FFFFFF" stroke-width="1.6"/>`;
+
+      const maxB = Math.max(...data.spendBars);
+      document.getElementById("spendBars").innerHTML = data.spendBars.map((v, i) => `<span class="${i >= data.spendBars.length - 2 ? "is-peak" : ""}" style="height:${Math.round((v / maxB) * 100)}%"></span>`).join("");
+      const maxL = Math.max(...data.latBars);
+      document.getElementById("latencyBars").innerHTML = data.latBars.map((v) => `<span style="height:${Math.round((v / maxL) * 100)}%"></span>`).join("");
+
+      document.getElementById("providerFootStat").textContent = data.totalTokens;
+      document.getElementById("providerList").innerHTML = data.providers.map((p) => `<div class="provider-row"><div class="provider-row__top"><span class="provider-name"><i class="provider-chip" style="background:${p.color}"></i>${p.name}</span><span class="provider-share">${p.share}% · ${p.tokens}</span></div><div class="provider-bar-track"><div class="provider-bar-fill" style="width:${p.share}%; background:${p.color}"></div></div></div>`).join("");
+    }
+
+    function renderChart() {
+      const data = RANGE_DATA[state.range];
+      const m = data.series[state.metric];
+      const svg = document.getElementById("mainChartSvg");
+      const tooltip = document.getElementById("chartTooltip");
+      const isDark = document.documentElement.getAttribute("data-theme") === "dark";
+      const W = 600, H = 220, padL = 12, padR = 12, padT = 16, padB = 14;
+      const all = [...m.gemini, ...m.codex, ...m.deepseek];
+      const maxV = Math.max(...all) * 1.12, minV = state.metric === "latency" ? Math.min(...all) * 0.88 : 0;
+      const toPts = (arr) => arr.map((v, i) => ({ x: padL + (i / (arr.length - 1)) * (W - padL - padR), y: padT + (1 - (v - minV) / (maxV - minV || 1)) * (H - padT - padB), v }));
+      const gPts = toPts(m.gemini), cPts = toPts(m.codex), dPts = toPts(m.deepseek);
+      const gPath = smoothPath(gPts), cPath = smoothPath(cPts), dPath = smoothPath(dPts);
+      const gridStroke = isDark ? "rgba(255,255,255,0.08)" : "rgba(28,28,26,0.08)";
+      const codexStroke = isDark ? "#CBD5E1" : "#1C1C1A";
+
+      const grid = [0.2, 0.5, 0.8].map((f) => `<line x1="${padL}" y1="${(padT + f * (H - padT - padB)).toFixed(1)}" x2="${W - padR}" y2="${(padT + f * (H - padT - padB)).toFixed(1)}" stroke="${gridStroke}" stroke-dasharray="3 5"/>`).join("");
+      const hits = data.labels.map((_, i) => {
+        const colW = (W - padL - padR) / data.labels.length;
+        return `<rect class="chart-hit" data-idx="${i}" x="${(gPts[i].x - colW / 2).toFixed(1)}" y="0" width="${colW.toFixed(1)}" height="${H}" fill="transparent" style="cursor:crosshair"/>`;
+      }).join("");
+
+      svg.innerHTML = `<defs><linearGradient id="gArea" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#2B6CE4" stop-opacity="${isDark ? 0.32 : 0.22}"/><stop offset="100%" stop-color="#2B6CE4" stop-opacity="0.01"/></linearGradient></defs>${grid}<path d="${gPath} L ${gPts.at(-1).x} ${H - padB} L ${gPts[0].x} ${H - padB} Z" fill="url(#gArea)"/><path d="${dPath}" stroke="#2A9D8F" stroke-width="2" stroke-linecap="round" fill="none"/><path d="${cPath}" stroke="${codexStroke}" stroke-width="2.1" stroke-linecap="round" fill="none"/><path d="${gPath}" stroke="#4E8EFF" stroke-width="2.6" stroke-linecap="round" fill="none"/><line id="hoverGuide" x1="0" y1="${padT}" x2="0" y2="${H - padB}" stroke="rgba(78,142,255,0.42)" stroke-dasharray="3 3" opacity="0"/><circle id="dotG" r="4.2" fill="#4E8EFF" stroke="#FFFFFF" stroke-width="2" opacity="0"/><circle id="dotC" r="3.8" fill="${codexStroke}" stroke="#FFFFFF" stroke-width="2" opacity="0"/><circle id="dotD" r="3.8" fill="#2A9D8F" stroke="#FFFFFF" stroke-width="2" opacity="0"/>${hits}`;
+      document.getElementById("chartXAxis").innerHTML = data.labels.map((l) => `<span>${l}</span>`).join("");
+
+      const guide = svg.querySelector("#hoverGuide"), dotG = svg.querySelector("#dotG"), dotC = svg.querySelector("#dotC"), dotD = svg.querySelector("#dotD");
+      const fmt = (v) => (m.unit === "$" ? `$${v}` : `${v}${m.unit}`);
+      svg.querySelectorAll(".chart-hit").forEach((rect) => {
+        rect.addEventListener("mouseenter", () => {
+          const i = Number(rect.dataset.idx), x = gPts[i].x;
+          guide.setAttribute("x1", x); guide.setAttribute("x2", x); guide.setAttribute("opacity", "1");
+          dotG.setAttribute("cx", x); dotG.setAttribute("cy", gPts[i].y); dotG.setAttribute("opacity", "1");
+          dotC.setAttribute("cx", x); dotC.setAttribute("cy", cPts[i].y); dotC.setAttribute("opacity", "1");
+          dotD.setAttribute("cx", x); dotD.setAttribute("cy", dPts[i].y); dotD.setAttribute("opacity", "1");
+          tooltip.innerHTML = `<div class="chart-tooltip__date">${data.labels[i]}</div><div class="chart-tooltip__row"><span>Nova Pro</span><strong>${fmt(m.gemini[i])}</strong></div><div class="chart-tooltip__row"><span>Codex</span><strong>${fmt(m.codex[i])}</strong></div><div class="chart-tooltip__row"><span>DeepSeek</span><strong>${fmt(m.deepseek[i])}</strong></div>`;
+          const pctX = (x / W) * 100;
+          tooltip.style.left = pctX > 62 ? `calc(${pctX}% - 172px)` : `calc(${pctX}% + 14px)`;
+          tooltip.classList.remove("is-hidden");
+        });
+      });
+      svg.addEventListener("mouseleave", () => { [guide, dotG, dotC, dotD].forEach((n) => n.setAttribute("opacity", "0")); tooltip.classList.add("is-hidden"); });
+    }
+
+    function renderRuns() {
+      const q = state.search.trim().toLowerCase();
+      const rows = RUNS.filter((r) => (state.status === "all" || r.status === state.status) && (!q || `${r.id} ${r.title} ${r.skill} ${r.model}`.toLowerCase().includes(q)));
+      const list = document.getElementById("runList"), empty = document.getElementById("tableEmpty");
+      if (!rows.length) { list.innerHTML = ""; empty.classList.remove("is-hidden"); return; }
+      empty.classList.add("is-hidden");
+      list.innerHTML = rows.map((r) => `<button type="button" class="run-row" data-id="${r.id}"><span class="run-id">${r.id}</span><span class="run-main"><span class="run-title">${r.title}</span><span class="run-skill">${r.skill}</span></span><span class="model-chip">${r.model}</span><span class="run-dur">${r.duration}</span><span class="status-badge status-badge--${r.status}"><i></i>${r.statusLabel}</span></button>`).join("");
+      list.querySelectorAll(".run-row").forEach((b) => b.addEventListener("click", () => openDialog(RUNS.find((x) => x.id === b.dataset.id))));
+    }
+
+    function renderSkills() {
+      const total = SKILLS.reduce((s, x) => s + x.calls, 0);
+      const el = document.getElementById("skillRankList");
+      el.innerHTML = SKILLS.map((s) => `<div class="skill-rank-item" data-skill="${s.name}" role="button" tabindex="0"><div class="skill-rank-top"><span class="skill-rank-name">${s.name}</span><span class="skill-rank-calls">${s.calls} 次</span></div><div class="skill-bar-track"><div class="skill-bar-fill" style="width:${s.pct}%; background:${s.color}"></div></div></div>`).join("") + `<div class="sand-summary"><span>本地已同步 ~/.agents/skills</span><strong>共 ${total.toLocaleString()} 次</strong></div>`;
+      el.querySelectorAll(".skill-rank-item").forEach((item) => item.addEventListener("click", () => window.copySuiteText(`${item.dataset.skill} `, `已复制 ${item.dataset.skill}`)));
+    }
+
+    function openDialog(r) {
+      if (!r) return;
+      state.activePrompt = r.prompt;
+      document.getElementById("dialogCode").textContent = `${r.id} · ${r.model}`;
+      document.getElementById("dialogTitle").textContent = r.title;
+      document.getElementById("dialogDesc").textContent = r.desc;
+      document.getElementById("dialogMeta").innerHTML = `<span class="dialog-chip">${r.skill}</span><span class="dialog-chip">耗时 ${r.duration}</span><span class="dialog-chip">${r.statusLabel}</span>`;
+      document.getElementById("dialogTrace").innerHTML = r.trace.map((l) => `<div class="${l.type}">${l.text}</div>`).join("");
+      if (!elDialog.open) elDialog.showModal();
+    }
+
+    function syncDock() {
+      const active = elDockTabs.querySelector(".dock-tab.is-active");
+      if (!active) return;
+      elDockIndicator.style.width = `${active.offsetWidth}px`;
+      elDockIndicator.style.transform = `translateX(${active.offsetLeft}px)`;
+    }
+
+    document.querySelectorAll("[data-range]").forEach((b) => b.addEventListener("click", () => {
+      document.querySelectorAll("[data-range]").forEach((x) => x.classList.toggle("is-active", x === b));
+      state.range = b.dataset.range; renderKPIs(); renderChart();
+    }));
+    document.querySelectorAll("[data-metric]").forEach((b) => b.addEventListener("click", () => {
+      document.querySelectorAll("[data-metric]").forEach((x) => x.classList.toggle("is-active", x === b));
+      state.metric = b.dataset.metric; renderChart();
+    }));
+    document.querySelectorAll("#statusFilters .mini-pill").forEach((b) => b.addEventListener("click", () => {
+      document.querySelectorAll("#statusFilters .mini-pill").forEach((x) => x.classList.toggle("is-active", x === b));
+      state.status = b.dataset.status; renderRuns();
+    }));
+    document.getElementById("runSearch").addEventListener("input", (e) => { state.search = e.target.value; renderRuns(); });
+    document.getElementById("btnClearSearch").addEventListener("click", () => {
+      state.search = ""; state.status = "all"; document.getElementById("runSearch").value = "";
+      document.querySelectorAll("#statusFilters .mini-pill").forEach((x) => x.classList.toggle("is-active", x.dataset.status === "all"));
+      renderRuns();
+    });
+    elDockTabs.querySelectorAll(".dock-tab").forEach((t) => t.addEventListener("click", () => {
+      elDockTabs.querySelectorAll(".dock-tab").forEach((x) => x.classList.toggle("is-active", x === t));
+      state.nav = t.dataset.nav; syncDock();
+      document.querySelectorAll("[data-section]").forEach((s) => s.classList.toggle("is-hidden", !s.dataset.section.split(" ").includes(state.nav)));
+    }));
+    document.getElementById("btnQuickDispatch").addEventListener("click", () => openDialog(RUNS[0]));
+    document.getElementById("closeDialog").addEventListener("click", () => elDialog.close());
+    elDialog.addEventListener("click", (e) => { if (e.target === elDialog) elDialog.close(); });
+    document.getElementById("btnCopyRunPrompt").addEventListener("click", () => window.copySuiteText(state.activePrompt, "已复制提示词"));
+    document.getElementById("btnCopyTelemetry").addEventListener("click", () => window.copySuiteText(JSON.stringify(RANGE_DATA[state.range].providers, null, 2), "已复制算力分布 JSON"));
+    window.addEventListener("et-theme-change", renderChart);
+    window.addEventListener("resize", syncDock);
+
+    renderKPIs(); renderChart(); renderRuns(); renderSkills();
+    requestAnimationFrame(() => { syncDock(); document.fonts?.ready.then(syncDock); });
+  </script>
+</body>
+</html>

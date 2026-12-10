@@ -1,0 +1,2900 @@
+<!doctype html>
+<html lang="zh-CN" data-surface="glass">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="color-scheme" content="light dark">
+  <script>
+    (function () {
+      try {
+        var savedSurface = localStorage.getItem('missher-dna-surface');
+        var valid = ['glass', 'paper', 'obsidian'];
+        var surface = valid.indexOf(savedSurface) !== -1
+          ? savedSurface
+          : (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches ? 'obsidian' : 'glass');
+        document.documentElement.setAttribute('data-surface', surface);
+        var meta = document.querySelector('meta[name="color-scheme"]');
+        if (meta) {
+          meta.content = savedSurface ? (surface === 'obsidian' ? 'dark' : 'light') : 'light dark';
+        }
+      } catch (e) {}
+    })();
+  </script>
+  <title>Missher · 审美坐标与触感工作台</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    /* ========================================================================
+       Missher Aesthetic DNA — Three-Surface Precision System
+       1. 冰雾液态玻璃 (glass)   — Clear Sky Optical Liquid Glass (Light)
+       2. 暖纸圆滑触感 (paper)   — Warm Alabaster Editorial Tactile (Light)
+       3. 暗夜光学折射 (obsidian) — Deep Obsidian Refractive Glass (Dark)
+       ======================================================================== */
+
+    :root {
+      color-scheme: light dark;
+
+      /* Typography */
+      --font-serif: "Instrument Serif", "Songti SC", "STSong", Georgia, serif;
+      --font-sans: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Plus Jakarta Sans", "PingFang SC", "Hiragino Sans GB", system-ui, sans-serif;
+      --font-mono: "JetBrains Mono", ui-monospace, "SF Mono", Menlo, monospace;
+
+      /* Strict Concentric Curvature: R_inner = R_outer - Padding (28 - 12 = 16) */
+      --r-outer: 28px;
+      --card-pad: 12px;
+      --r-inner: calc(var(--r-outer) - var(--card-pad));
+      --r-ctrl: 14px;
+      --r-pill: 9999px;
+
+      /* Strict 4/8px Spacing Scale */
+      --s-1: 4px;
+      --s-2: 8px;
+      --s-3: 12px;
+      --s-4: 16px;
+      --s-5: 20px;
+      --s-6: 24px;
+      --s-8: 32px;
+
+      /* Spring Physics (fallback + Modern linear() spring) */
+      --ease-smooth: cubic-bezier(0.22, 1, 0.36, 1);
+      --ease-spring: linear(
+        0, 0.009, 0.035 2.1%, 0.141, 0.281 6.7%, 0.723 12.9%, 0.938 16.7%,
+        1.017, 1.077, 1.121, 1.149 24.3%, 1.159, 1.163, 1.161, 1.154 29.9%,
+        1.129 32.8%, 1.051 39.6%, 1.017 43.1%, 0.991, 0.977 51%,
+        0.974 53.8%, 0.975 57.1%, 0.997 69.8%, 1.003 76.9%, 1.004 83.8%, 1
+      );
+
+      /* Semantic Data Colors (Crisp & Luminous — never muddy) */
+      --data-blue: #2563EB;
+      --data-sky: #0EA5E9;
+      --data-emerald: #10B981;
+      --data-amber: #F59E0B;
+      --data-violet: #7C5CFA;
+      --data-coral: #F43F5E;
+      --data-lime: #B7EC3A;
+
+      /* Default Surface: 冰雾液态玻璃 (Light Optical Liquid Glass) */
+      --canvas-color: #EDF3FC;
+      --canvas-bg:
+        radial-gradient(54% 48% at 10% 4%, rgba(255, 255, 255, 0.96) 0%, transparent 64%),
+        radial-gradient(50% 46% at 88% 8%, rgba(117, 173, 246, 0.30) 0%, transparent 62%),
+        radial-gradient(52% 48% at 78% 92%, rgba(56, 189, 248, 0.22) 0%, transparent 64%),
+        radial-gradient(46% 42% at 14% 88%, rgba(196, 224, 255, 0.45) 0%, transparent 66%),
+        linear-gradient(155deg, #F8FBFF 0%, #EEF5FF 52%, #E3EFFD 100%);
+      --grain-opacity: 0.012;
+      --ribbon-opacity: 0.55;
+
+      --header-bg: linear-gradient(180deg, rgba(255, 255, 255, 0.88) 0%, rgba(246, 251, 255, 0.74) 100%);
+      --header-border: rgba(15, 45, 110, 0.08);
+      --header-shadow:
+        inset 0 -1px 0 rgba(255, 255, 255, 0.95),
+        0 8px 28px -18px rgba(15, 52, 128, 0.20);
+
+      /* Smoothstep vertical feathered glass surface */
+      --card-bg: linear-gradient(
+        180deg,
+        rgba(255, 255, 255, 0.92) 0%,
+        rgba(252, 254, 255, 0.84) 42%,
+        rgba(243, 249, 255, 0.72) 78%,
+        rgba(232, 244, 255, 0.62) 100%
+      );
+      --card-solid: rgba(255, 255, 255, 0.94);
+      --card-blur: blur(24px) saturate(185%);
+      --card-border: rgba(255, 255, 255, 0.92);
+      --card-shadow:
+        inset 0 1.5px 0 rgba(255, 255, 255, 0.99),
+        inset 0 -1.5px 2px rgba(14, 116, 255, 0.14),
+        inset 0 -14px 26px -16px rgba(56, 189, 248, 0.24),
+        0 0 0 0.5px rgba(15, 45, 110, 0.08),
+        0 12px 30px -14px rgba(14, 52, 126, 0.14),
+        0 2px 6px -2px rgba(14, 52, 126, 0.05);
+      --card-shadow-hover:
+        inset 0 1.5px 0 rgba(255, 255, 255, 1),
+        inset 0 -2px 3px rgba(10, 108, 255, 0.22),
+        inset 0 -16px 30px -16px rgba(56, 189, 248, 0.30),
+        0 0 0 0.5px rgba(10, 108, 255, 0.18),
+        0 22px 48px -18px rgba(14, 52, 126, 0.20),
+        0 4px 12px -4px rgba(10, 108, 255, 0.09);
+      --caustic-rim: linear-gradient(90deg, transparent 6%, rgba(255, 255, 255, 0.96) 28%, rgba(56, 189, 248, 0.65) 52%, rgba(255, 255, 255, 0.96) 76%, transparent 94%);
+
+      /* Inner Wells */
+      --well-bg: rgba(255, 255, 255, 0.62);
+      --well-border: rgba(15, 45, 110, 0.065);
+      --well-blue: linear-gradient(155deg, rgba(227, 241, 253, 0.88) 0%, rgba(213, 233, 252, 0.64) 100%);
+      --well-mint: linear-gradient(155deg, rgba(224, 246, 238, 0.86) 0%, rgba(208, 238, 227, 0.60) 100%);
+      --well-lavender: linear-gradient(155deg, rgba(235, 233, 253, 0.86) 0%, rgba(222, 219, 250, 0.60) 100%);
+      --well-sand: linear-gradient(155deg, rgba(247, 243, 234, 0.88) 0%, rgba(239, 233, 220, 0.64) 100%);
+
+      /* Obsidian Anchor Card (Grounded contrast in light modes) */
+      --anchor-bg: radial-gradient(120% 100% at 16% 10%, #1D2B4B 0%, #0C1324 72%, #080D19 100%);
+      --anchor-border: rgba(148, 197, 255, 0.16);
+      --anchor-ink: #F5F8FF;
+      --anchor-muted: rgba(196, 214, 242, 0.74);
+      --anchor-row: rgba(255, 255, 255, 0.065);
+
+      /* Ink & Controls */
+      --ink-1: #0D172A;
+      --ink-2: #4A5B76;
+      --ink-3: #7485A1;
+      --accent: #0A6CFF;
+      --accent-soft: rgba(10, 108, 255, 0.11);
+      --accent-glow: rgba(117, 173, 246, 0.34);
+
+      --seg-bg: rgba(15, 45, 110, 0.055);
+      --seg-border: rgba(255, 255, 255, 0.78);
+      --lens-bg: linear-gradient(180deg, rgba(255, 255, 255, 0.98) 0%, rgba(235, 246, 255, 0.92) 100%);
+      --lens-shadow:
+        inset 0 1px 0 rgba(255, 255, 255, 1),
+        inset 0 -1px 0 rgba(10, 108, 255, 0.16),
+        0 4px 14px -4px rgba(10, 76, 176, 0.20),
+        0 1px 2px rgba(15, 45, 110, 0.08);
+      --lens-ink: #0A52C8;
+
+      --btn-primary-bg: linear-gradient(180deg, #1B2942 0%, #0D1628 100%);
+      --btn-primary-ink: #FFFFFF;
+      --btn-ghost-bg: rgba(255, 255, 255, 0.72);
+      --btn-ghost-border: rgba(15, 45, 110, 0.11);
+
+      --dialog-bg: rgba(248, 252, 255, 0.92);
+      --scrim: rgba(10, 22, 48, 0.34);
+    }
+
+    /* Reflect <meta name="color-scheme"> back into CSS color-scheme */
+    :root:has(> head > meta[name="color-scheme"][content="light"]) {
+      color-scheme: light;
+    }
+    :root:has(> head > meta[name="color-scheme"][content="dark"]) {
+      color-scheme: dark;
+    }
+
+    /* ------------------------------------------------------------------------
+       Surface 2: 暖纸圆滑触感 (Warm Alabaster Paper · Editorial Tactile)
+       ------------------------------------------------------------------------ */
+    html[data-surface="paper"] {
+      --canvas-color: #F2F1EC;
+      --canvas-bg:
+        radial-gradient(56% 48% at 8% 4%, rgba(195, 213, 244, 0.54) 0%, transparent 66%),
+        radial-gradient(52% 46% at 92% 6%, rgba(244, 206, 198, 0.48) 0%, transparent 64%),
+        radial-gradient(52% 46% at 14% 94%, rgba(238, 229, 196, 0.56) 0%, transparent 68%),
+        linear-gradient(180deg, #F4F3EE 0%, #F1EFE9 100%);
+      --grain-opacity: 0.026;
+      --ribbon-opacity: 0;
+
+      --header-bg: rgba(246, 245, 240, 0.86);
+      --header-border: rgba(24, 24, 22, 0.065);
+      --header-shadow:
+        inset 0 -1px 0 rgba(255, 255, 255, 0.85),
+        0 8px 26px -18px rgba(24, 24, 28, 0.12);
+
+      --card-bg: #FFFFFF;
+      --card-solid: #FFFFFF;
+      --card-blur: none;
+      --card-border: rgba(17, 17, 17, 0.055);
+      --card-shadow:
+        inset 0 1px 0 rgba(255, 255, 255, 0.96),
+        0 1px 2px rgba(24, 24, 32, 0.04),
+        0 12px 28px -8px rgba(24, 24, 32, 0.065),
+        0 28px 56px -18px rgba(24, 24, 32, 0.075);
+      --card-shadow-hover:
+        inset 0 1px 0 rgba(255, 255, 255, 0.98),
+        0 2px 4px rgba(24, 24, 32, 0.045),
+        0 18px 36px -10px rgba(24, 24, 32, 0.09),
+        0 40px 72px -20px rgba(24, 24, 32, 0.105);
+      --caustic-rim: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.9), transparent);
+
+      --well-bg: #F7F6F1;
+      --well-border: rgba(17, 17, 17, 0.045);
+      --well-blue: #DCE5F4;
+      --well-mint: #E1ECE6;
+      --well-lavender: #E8E6F5;
+      --well-sand: #EFEAE0;
+
+      --anchor-bg: radial-gradient(circle at 18% 12%, #1D2842 0%, #0D1220 74%);
+      --anchor-border: rgba(255, 255, 255, 0.09);
+
+      --ink-1: #1C1C1A;
+      --ink-2: #5E5C56;
+      --ink-3: #86847C;
+      --accent: #2B6CE4;
+      --accent-soft: rgba(43, 108, 228, 0.11);
+      --accent-glow: rgba(43, 108, 228, 0.22);
+
+      --seg-bg: #E9E7E0;
+      --seg-border: rgba(17, 17, 17, 0.04);
+      --lens-bg: #161614;
+      --lens-shadow: 0 4px 14px -4px rgba(17, 17, 17, 0.30);
+      --lens-ink: #FFFFFF;
+
+      --btn-primary-bg: #161614;
+      --btn-primary-ink: #FFFFFF;
+      --btn-ghost-bg: rgba(255, 255, 255, 0.82);
+      --btn-ghost-border: rgba(17, 17, 17, 0.10);
+
+      --dialog-bg: #F6F5F0;
+      --scrim: rgba(24, 24, 28, 0.30);
+    }
+
+    /* ------------------------------------------------------------------------
+       Surface 3: 暗夜光学折射 (Deep Obsidian Optical Refractive Glass)
+       ------------------------------------------------------------------------ */
+    html[data-surface="obsidian"] {
+      --canvas-color: #070B14;
+      --canvas-bg:
+        radial-gradient(54% 46% at 14% 6%, rgba(56, 130, 246, 0.22) 0%, transparent 62%),
+        radial-gradient(48% 44% at 88% 10%, rgba(124, 92, 250, 0.16) 0%, transparent 60%),
+        radial-gradient(52% 46% at 74% 92%, rgba(14, 165, 233, 0.16) 0%, transparent 64%),
+        linear-gradient(155deg, #060911 0%, #0A101E 54%, #070C17 100%);
+      --grain-opacity: 0.018;
+      --ribbon-opacity: 0.82;
+
+      --header-bg: linear-gradient(180deg, rgba(12, 18, 32, 0.86) 0%, rgba(9, 14, 26, 0.74) 100%);
+      --header-border: rgba(255, 255, 255, 0.09);
+      --header-shadow:
+        inset 0 -1px 0 rgba(255, 255, 255, 0.08),
+        0 12px 32px -16px rgba(0, 0, 0, 0.65);
+
+      --card-bg: linear-gradient(
+        180deg,
+        rgba(24, 34, 56, 0.80) 0%,
+        rgba(17, 24, 41, 0.74) 44%,
+        rgba(13, 19, 34, 0.64) 78%,
+        rgba(11, 17, 30, 0.56) 100%
+      );
+      --card-solid: #121A2C;
+      --card-blur: blur(26px) saturate(170%);
+      --card-border: rgba(255, 255, 255, 0.11);
+      --card-shadow:
+        inset 0 1px 0 rgba(255, 255, 255, 0.15),
+        inset 0 -1.5px 2px rgba(96, 165, 250, 0.18),
+        inset 0 -14px 28px -16px rgba(56, 189, 248, 0.16),
+        0 0 0 0.5px rgba(255, 255, 255, 0.06),
+        0 18px 42px -16px rgba(0, 0, 0, 0.56);
+      --card-shadow-hover:
+        inset 0 1px 0 rgba(255, 255, 255, 0.22),
+        inset 0 -2px 3px rgba(96, 165, 250, 0.28),
+        inset 0 -16px 32px -16px rgba(56, 189, 248, 0.24),
+        0 0 0 0.5px rgba(102, 163, 255, 0.24),
+        0 26px 56px -18px rgba(0, 0, 0, 0.68);
+      --caustic-rim: linear-gradient(90deg, transparent 6%, rgba(147, 197, 253, 0.34) 26%, rgba(56, 189, 248, 0.72) 52%, rgba(167, 139, 250, 0.36) 76%, transparent 94%);
+
+      --well-bg: rgba(255, 255, 255, 0.048);
+      --well-border: rgba(255, 255, 255, 0.085);
+      --well-blue: linear-gradient(155deg, rgba(30, 58, 108, 0.54) 0%, rgba(18, 34, 66, 0.44) 100%);
+      --well-mint: linear-gradient(155deg, rgba(16, 66, 58, 0.50) 0%, rgba(12, 42, 39, 0.42) 100%);
+      --well-lavender: linear-gradient(155deg, rgba(48, 40, 96, 0.52) 0%, rgba(28, 24, 58, 0.44) 100%);
+      --well-sand: linear-gradient(155deg, rgba(64, 52, 36, 0.46) 0%, rgba(36, 30, 22, 0.40) 100%);
+
+      --anchor-bg: radial-gradient(120% 100% at 18% 12%, #24396B 0%, #101A33 66%, #0B1224 100%);
+      --anchor-border: rgba(125, 185, 255, 0.22);
+
+      --ink-1: #F3F7FF;
+      --ink-2: #A2B2CC;
+      --ink-3: #6E809E;
+      --accent: #60A5FA;
+      --accent-soft: rgba(96, 165, 250, 0.16);
+      --accent-glow: rgba(96, 165, 250, 0.34);
+
+      --seg-bg: rgba(255, 255, 255, 0.065);
+      --seg-border: rgba(255, 255, 255, 0.08);
+      --lens-bg: linear-gradient(180deg, rgba(96, 165, 250, 0.28) 0%, rgba(56, 189, 248, 0.16) 100%);
+      --lens-shadow:
+        inset 0 1px 0 rgba(255, 255, 255, 0.24),
+        inset 0 -1px 0 rgba(56, 189, 248, 0.26),
+        0 6px 18px -4px rgba(0, 0, 0, 0.45);
+      --lens-ink: #EAF3FF;
+
+      --btn-primary-bg: linear-gradient(180deg, #F5F8FF 0%, #DCE8FA 100%);
+      --btn-primary-ink: #0A1224;
+      --btn-ghost-bg: rgba(255, 255, 255, 0.075);
+      --btn-ghost-border: rgba(255, 255, 255, 0.13);
+
+      --dialog-bg: rgba(15, 22, 38, 0.94);
+      --scrim: rgba(2, 5, 12, 0.68);
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    html {
+      scroll-behavior: smooth;
+      overflow-x: clip;
+      scrollbar-gutter: stable;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100dvh;
+      font-family: var(--font-sans);
+      background-color: var(--canvas-color);
+      color: var(--ink-1);
+      line-height: 1.55;
+      -webkit-font-smoothing: antialiased;
+      text-rendering: optimizeLegibility;
+      overflow-x: clip;
+      transition: background-color 320ms var(--ease-smooth), color 240ms ease;
+    }
+
+    :focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: 2px;
+    }
+
+    .skip-link {
+      position: fixed;
+      top: -64px;
+      left: 16px;
+      z-index: 200;
+      padding: 10px 16px;
+      border-radius: var(--r-pill);
+      background: var(--btn-primary-bg);
+      color: var(--btn-primary-ink);
+      font-size: 13px;
+      font-weight: 600;
+      text-decoration: none;
+      transition: top 200ms var(--ease-smooth);
+    }
+    .skip-link:focus { top: 12px; }
+
+    /* ========================================================================
+       Ambient Optical Backdrop (Refraction Ribbons + Subtle Paper Grain)
+       ======================================================================== */
+    .backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      pointer-events: none;
+      overflow: hidden;
+      background: var(--canvas-bg);
+      transition: background 420ms var(--ease-smooth);
+    }
+
+    .refract-ribbon {
+      position: absolute;
+      border-radius: 999px;
+      opacity: var(--ribbon-opacity);
+      filter: blur(56px);
+      transform: rotate(-16deg);
+      transition: opacity 360ms ease;
+    }
+
+    .refract-ribbon--a {
+      width: 68vw;
+      height: 180px;
+      top: 10%;
+      left: -12%;
+      background: linear-gradient(90deg, transparent, rgba(117, 173, 246, 0.34) 36%, rgba(56, 189, 248, 0.28) 64%, transparent);
+    }
+
+    .refract-ribbon--b {
+      width: 58vw;
+      height: 160px;
+      bottom: 8%;
+      right: -10%;
+      background: linear-gradient(90deg, transparent, rgba(124, 92, 250, 0.20) 32%, rgba(56, 189, 248, 0.26) 68%, transparent);
+    }
+
+    .paper-grain {
+      position: absolute;
+      inset: 0;
+      opacity: var(--grain-opacity);
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 160 160' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+    }
+
+    /* ========================================================================
+       Full-Width Sticky Header (Zero Clipping, Zero Horizontal Jitter)
+       ======================================================================== */
+    .site-header {
+      position: sticky;
+      top: 0;
+      z-index: 60;
+      width: 100%;
+      background: var(--header-bg);
+      backdrop-filter: blur(24px) saturate(190%);
+      -webkit-backdrop-filter: blur(24px) saturate(190%);
+      border-bottom: 1px solid var(--header-border);
+      box-shadow: var(--header-shadow);
+      transition: background 300ms ease, border-color 300ms ease;
+    }
+
+    .header-inner {
+      width: min(1440px, 88vw);
+      margin: 0 auto;
+      height: 64px;
+      display: grid;
+      grid-template-columns: 1fr auto 1fr;
+      align-items: center;
+      gap: var(--s-4);
+    }
+
+    .brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      text-decoration: none;
+      color: var(--ink-1);
+      justify-self: start;
+      min-width: 0;
+    }
+
+    .brand-mark {
+      width: 34px;
+      height: 34px;
+      border-radius: 11px;
+      display: grid;
+      place-items: center;
+      font-family: var(--font-serif);
+      font-size: 20px;
+      line-height: 1;
+      background: var(--anchor-bg);
+      color: #F5F8FF;
+      box-shadow:
+        inset 0 1px 0 rgba(255, 255, 255, 0.28),
+        0 6px 16px -6px rgba(10, 24, 56, 0.42);
+      flex-shrink: 0;
+    }
+
+    .brand-name {
+      font-size: 15px;
+      font-weight: 600;
+      letter-spacing: -0.02em;
+      white-space: nowrap;
+    }
+
+    .brand-sub {
+      font-size: 12.5px;
+      color: var(--ink-3);
+      font-weight: 400;
+      padding-left: 10px;
+      border-left: 1px solid var(--header-border);
+      white-space: nowrap;
+    }
+
+    /* Sliding Pill Nav */
+    .nav-seg {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      padding: 4px;
+      border-radius: var(--r-pill);
+      background: var(--seg-bg);
+      border: 1px solid var(--seg-border);
+      justify-self: center;
+    }
+
+    .nav-lens {
+      position: absolute;
+      top: 4px;
+      left: 4px;
+      height: calc(100% - 8px);
+      border-radius: var(--r-pill);
+      background: var(--lens-bg);
+      box-shadow: var(--lens-shadow);
+      pointer-events: none;
+      will-change: transform, width;
+      transition: transform 380ms var(--ease-smooth), width 320ms var(--ease-smooth), background 280ms ease;
+      transition-timing-function: var(--ease-spring), var(--ease-smooth), ease;
+    }
+
+    .nav-btn {
+      position: relative;
+      z-index: 1;
+      border: 0;
+      background: transparent;
+      color: var(--ink-2);
+      font-family: var(--font-sans);
+      font-size: 13.5px;
+      font-weight: 500;
+      padding: 7px 16px;
+      border-radius: var(--r-pill);
+      cursor: pointer;
+      white-space: nowrap;
+      transition: color 200ms ease, transform 180ms var(--ease-smooth);
+    }
+
+    .nav-btn:hover { color: var(--ink-1); }
+    .nav-btn[aria-selected="true"] {
+      color: var(--lens-ink);
+      font-weight: 600;
+    }
+
+    @media (prefers-reduced-motion: no-preference) {
+      .nav-btn:active,
+      .surface-btn:active,
+      .btn-pill:active,
+      .deck-nav-btn:active {
+        transform: scale(0.95);
+      }
+    }
+
+    .header-actions {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      justify-self: end;
+    }
+
+    /* 3-Surface Switcher */
+    .surface-seg {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      padding: 3px;
+      border-radius: var(--r-pill);
+      background: var(--seg-bg);
+      border: 1px solid var(--seg-border);
+    }
+
+    .surface-lens {
+      position: absolute;
+      top: 3px;
+      left: 3px;
+      height: calc(100% - 6px);
+      border-radius: var(--r-pill);
+      background: var(--lens-bg);
+      box-shadow: var(--lens-shadow);
+      pointer-events: none;
+      transition: transform 360ms var(--ease-smooth), width 300ms var(--ease-smooth), background 260ms ease;
+    }
+
+    .surface-btn {
+      position: relative;
+      z-index: 1;
+      border: 0;
+      background: transparent;
+      color: var(--ink-2);
+      font-family: var(--font-sans);
+      font-size: 12.5px;
+      font-weight: 500;
+      padding: 6px 12px;
+      border-radius: var(--r-pill);
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      white-space: nowrap;
+      transition: color 200ms ease, transform 160ms var(--ease-smooth);
+    }
+
+    .surface-btn[aria-pressed="true"] {
+      color: var(--lens-ink);
+      font-weight: 600;
+    }
+
+    .surface-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      flex-shrink: 0;
+    }
+    .surface-dot--glass { background: linear-gradient(135deg, #75ADF6, #0A6CFF); }
+    .surface-dot--paper { background: linear-gradient(135deg, #E8DFCE, #C96A50); }
+    .surface-dot--obsidian { background: linear-gradient(135deg, #1E3A8A, #090D16); box-shadow: inset 0 0 0 1px rgba(255,255,255,0.45); }
+
+    .btn-pill {
+      border: 0;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 8px 15px;
+      border-radius: var(--r-pill);
+      font-family: var(--font-sans);
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: transform 200ms var(--ease-smooth), box-shadow 220ms ease, background 200ms ease, opacity 180ms ease;
+    }
+
+    .btn-pill--primary {
+      background: var(--btn-primary-bg);
+      color: var(--btn-primary-ink);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.20), 0 8px 20px -8px rgba(10, 22, 48, 0.42);
+    }
+
+    .btn-pill--primary:hover {
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.28), 0 12px 26px -8px rgba(10, 22, 48, 0.52);
+    }
+
+    .btn-pill--ghost {
+      background: var(--btn-ghost-bg);
+      color: var(--ink-1);
+      border: 1px solid var(--btn-ghost-border);
+      backdrop-filter: blur(12px);
+    }
+
+    .btn-pill--ghost:hover {
+      background: var(--card-solid);
+    }
+
+    /* ========================================================================
+       Main Stage — High Screen Utilization (88vw / max 1440px)
+       ======================================================================== */
+    .stage {
+      position: relative;
+      z-index: 1;
+      width: min(1440px, 88vw);
+      margin: 0 auto;
+      padding: var(--s-6) 0 40px;
+    }
+
+    /* Compact Editorial Statement Strip (No redundant page-name H1!) */
+    .lead-strip {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: var(--s-6);
+      margin-bottom: var(--s-6);
+    }
+
+    .lead-copy {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .lead-title {
+      margin: 0;
+      font-size: clamp(22px, 2.15vw, 31px);
+      line-height: 1.24;
+      font-weight: 500;
+      letter-spacing: -0.025em;
+      color: var(--ink-1);
+      text-wrap: balance;
+    }
+
+    .lead-title em {
+      font-family: var(--font-serif);
+      font-style: italic;
+      font-weight: 400;
+      color: var(--ink-2);
+      padding-left: 4px;
+    }
+
+    .lead-meta {
+      display: flex;
+      align-items: center;
+      gap: var(--s-2);
+      flex-wrap: wrap;
+      justify-content: flex-end;
+    }
+
+    .spec-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 12px;
+      border-radius: var(--r-pill);
+      background: var(--btn-ghost-bg);
+      border: 1px solid var(--btn-ghost-border);
+      color: var(--ink-2);
+      font-size: 12.5px;
+      font-weight: 500;
+      backdrop-filter: blur(14px);
+      white-space: nowrap;
+    }
+
+    .spec-chip code {
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+      color: var(--ink-1);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .live-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--data-emerald);
+      box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.22);
+    }
+
+    /* ========================================================================
+       Concentric Tactile / Optical Card Primitive
+       ======================================================================== */
+    .card {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+      height: 100%;
+      border-radius: var(--r-outer);
+      padding: var(--card-pad);
+      background: var(--card-bg);
+      backdrop-filter: var(--card-blur);
+      -webkit-backdrop-filter: var(--card-blur);
+      border: 1px solid var(--card-border);
+      box-shadow: var(--card-shadow);
+      transition:
+        transform 320ms var(--ease-smooth),
+        box-shadow 320ms var(--ease-smooth),
+        background 300ms ease,
+        border-color 300ms ease;
+    }
+
+    @supports (corner-shape: squircle) {
+      .card, .well, .anchor-card, .dialog-box, .deck-card {
+        corner-shape: squircle;
+      }
+    }
+
+    /* Subtle bent-light bottom caustic rim for glass surfaces */
+    .card::after {
+      content: "";
+      position: absolute;
+      left: 24px;
+      right: 24px;
+      bottom: 0;
+      height: 1.5px;
+      background: var(--caustic-rim);
+      opacity: 0.72;
+      pointer-events: none;
+      border-radius: 2px;
+    }
+
+    @media (prefers-reduced-motion: no-preference) {
+      .card--lift:hover {
+        transform: translateY(-3px);
+        box-shadow: var(--card-shadow-hover);
+      }
+    }
+
+    /* Concentric Inner Well: R_inner = 28 - 12 = 16px, flex:1 stretches evenly! */
+    .well {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+      border-radius: var(--r-inner);
+      padding: var(--s-5);
+      background: var(--well-bg);
+      border: 1px solid var(--well-border);
+      transition: background 280ms ease, border-color 280ms ease;
+    }
+
+    .well--blue { background: var(--well-blue); }
+    .well--mint { background: var(--well-mint); }
+    .well--lavender { background: var(--well-lavender); }
+    .well--sand { background: var(--well-sand); }
+
+    .well--obsidian {
+      background: var(--anchor-bg);
+      border-color: var(--anchor-border);
+      color: var(--anchor-ink);
+    }
+
+    .card-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--s-3);
+      margin-bottom: var(--s-4);
+    }
+
+    .card-title {
+      margin: 0;
+      font-size: 15px;
+      font-weight: 600;
+      letter-spacing: -0.015em;
+      color: inherit;
+    }
+
+    .card-sub {
+      font-size: 12.5px;
+      color: var(--ink-3);
+    }
+
+    .well--obsidian .card-sub {
+      color: var(--anchor-muted);
+    }
+
+    .icon-btn {
+      width: 30px;
+      height: 30px;
+      border-radius: 50%;
+      border: 1px solid var(--well-border);
+      background: var(--card-solid);
+      color: var(--ink-2);
+      display: grid;
+      place-items: center;
+      cursor: pointer;
+      flex-shrink: 0;
+      transition: transform 200ms var(--ease-smooth), color 180ms ease, background 180ms ease;
+    }
+
+    .icon-btn:hover { color: var(--ink-1); }
+
+    .well--obsidian .icon-btn {
+      background: rgba(255, 255, 255, 0.08);
+      border-color: rgba(255, 255, 255, 0.14);
+      color: var(--anchor-ink);
+    }
+
+    /* ========================================================================
+       View Panels (Strict Equal-Height Bento Grids)
+       ======================================================================== */
+    .view-panel {
+      display: none;
+      flex-direction: column;
+      gap: var(--s-5);
+    }
+
+    .view-panel.is-active {
+      display: flex;
+    }
+
+    /* Row 1: 4 Equal-Height KPI Wells */
+    .grid-kpi {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: var(--s-4);
+      align-items: stretch;
+    }
+
+    .kpi-value {
+      font-family: var(--font-mono);
+      font-size: clamp(24px, 2.2vw, 30px);
+      font-weight: 600;
+      letter-spacing: -0.03em;
+      font-variant-numeric: tabular-nums;
+      line-height: 1.15;
+      margin: var(--s-1) 0 var(--s-2);
+    }
+
+    .kpi-foot {
+      margin-top: auto;
+      padding-top: var(--s-3);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--s-2);
+      font-size: 12.5px;
+      color: var(--ink-2);
+    }
+
+    .well--obsidian .kpi-foot {
+      color: var(--anchor-muted);
+    }
+
+    .delta-pill {
+      display: inline-flex;
+      align-items: center;
+      padding: 2px 9px;
+      border-radius: var(--r-pill);
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+      font-weight: 600;
+      font-variant-numeric: tabular-nums;
+      background: rgba(16, 185, 129, 0.15);
+      color: #0B875B;
+    }
+
+    html[data-surface="obsidian"] .delta-pill,
+    .well--obsidian .delta-pill {
+      background: rgba(52, 211, 153, 0.18);
+      color: #5EEAD4;
+    }
+
+    .delta-pill--blue {
+      background: var(--accent-soft);
+      color: var(--accent);
+    }
+
+    /* 7-Dot Rhythm Indicator (Clean geometric nod) */
+    .seven-dots {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .seven-dots span {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: rgba(120, 136, 160, 0.26);
+    }
+
+    .seven-dots span.on {
+      background: var(--data-sky);
+      box-shadow: 0 0 8px rgba(14, 165, 233, 0.45);
+    }
+
+    /* Row 2: Analytics Chart (7fr) + Obsidian Anchor Card (5fr) */
+    .grid-main {
+      display: grid;
+      grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+      gap: var(--s-4);
+      align-items: stretch;
+    }
+
+    /* Interactive Chart Box */
+    .chart-stage {
+      position: relative;
+      flex: 1;
+      min-height: 220px;
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-end;
+    }
+
+    .chart-svg {
+      width: 100%;
+      height: 210px;
+      overflow: visible;
+      display: block;
+    }
+
+    .chart-grid-line {
+      stroke: var(--well-border);
+      stroke-width: 1;
+      stroke-dasharray: 3 4;
+    }
+
+    .chart-axis-label {
+      fill: var(--ink-3);
+      font-family: var(--font-mono);
+      font-size: 11px;
+    }
+
+    .chart-point {
+      cursor: pointer;
+      transition: r 180ms var(--ease-smooth);
+    }
+
+    .chart-tooltip {
+      position: absolute;
+      top: 0;
+      left: 16px;
+      padding: 7px 12px;
+      border-radius: 14px;
+      background: var(--card-solid);
+      border: 1px solid var(--card-border);
+      box-shadow: 0 10px 26px -10px rgba(12, 24, 52, 0.20);
+      backdrop-filter: blur(16px);
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 12px;
+      pointer-events: none;
+    }
+
+    .chart-tooltip strong {
+      font-family: var(--font-mono);
+      font-size: 13px;
+      font-variant-numeric: tabular-nums;
+      color: var(--ink-1);
+    }
+
+    /* Vibrant Single-Row Composition Bar (Multi-color semantic clarity) */
+    .comp-wrap {
+      margin-top: var(--s-4);
+      padding-top: var(--s-4);
+      border-top: 1px solid var(--well-border);
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .comp-bar {
+      height: 10px;
+      border-radius: var(--r-pill);
+      display: flex;
+      gap: 3px;
+      overflow: hidden;
+    }
+
+    .comp-seg {
+      height: 100%;
+      border-radius: var(--r-pill);
+      transition: flex-grow 420ms var(--ease-smooth);
+    }
+
+    .comp-legend {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--s-3);
+      flex-wrap: wrap;
+      font-size: 12px;
+      color: var(--ink-2);
+    }
+
+    .comp-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      white-space: nowrap;
+    }
+
+    .comp-item b {
+      font-family: var(--font-mono);
+      font-weight: 600;
+      color: var(--ink-1);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      flex-shrink: 0;
+    }
+
+    /* Obsidian Anchor Rows */
+    .anchor-clock {
+      font-family: var(--font-mono);
+      font-size: 32px;
+      font-weight: 500;
+      letter-spacing: -0.03em;
+      font-variant-numeric: tabular-nums;
+      line-height: 1.1;
+      color: var(--anchor-ink);
+      margin-bottom: var(--s-2);
+    }
+
+    .anchor-poem {
+      margin: 0 0 var(--s-4);
+      font-size: 13.5px;
+      line-height: 1.6;
+      color: var(--anchor-muted);
+    }
+
+    .anchor-list {
+      margin-top: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .anchor-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--s-3);
+      padding: 10px 14px;
+      border-radius: 12px;
+      background: var(--anchor-row);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      font-size: 13px;
+    }
+
+    .anchor-row span:first-child { color: var(--anchor-muted); }
+    .anchor-row strong {
+      font-weight: 500;
+      color: var(--anchor-ink);
+      font-family: var(--font-mono);
+      font-size: 12.5px;
+    }
+
+    /* Row 3: 3 Equal-Height Scenario Cards */
+    .grid-tri {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: var(--s-4);
+      align-items: stretch;
+    }
+
+    .scene-swatch-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin: var(--s-3) 0 var(--s-4);
+    }
+
+    .swatch-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 10px 4px 5px;
+      border-radius: var(--r-pill);
+      background: var(--card-solid);
+      border: 1px solid var(--well-border);
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: var(--ink-2);
+      cursor: pointer;
+      transition: transform 180ms var(--ease-smooth), border-color 180ms ease;
+    }
+
+    .swatch-pill:hover {
+      border-color: var(--accent);
+      color: var(--ink-1);
+    }
+
+    .swatch-circle {
+      width: 14px;
+      height: 14px;
+      border-radius: 50%;
+      border: 1px solid rgba(0, 0, 0, 0.12);
+    }
+
+    .scene-desc {
+      margin: 0;
+      font-size: 13.5px;
+      color: var(--ink-2);
+      line-height: 1.62;
+    }
+
+    .scene-footer {
+      margin-top: auto;
+      padding-top: var(--s-4);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--s-2);
+    }
+
+    .tag-soft {
+      font-size: 12px;
+      font-weight: 500;
+      padding: 4px 10px;
+      border-radius: var(--r-pill);
+      background: var(--card-solid);
+      border: 1px solid var(--well-border);
+      color: var(--ink-2);
+    }
+
+    .link-action {
+      border: 0;
+      background: transparent;
+      color: var(--accent);
+      font-family: var(--font-sans);
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      padding: 4px 2px;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .link-action:hover { text-decoration: underline; text-underline-offset: 3px; }
+
+    /* ========================================================================
+       View 2: 审美图谱 (Interactive DNA Lab)
+       ======================================================================== */
+    .grid-lab {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: var(--s-4);
+      align-items: stretch;
+    }
+
+    /* Live Concentric Radius Simulator */
+    .concentric-stage {
+      flex: 1;
+      display: grid;
+      place-items: center;
+      padding: var(--s-5) var(--s-3);
+      min-height: 184px;
+    }
+
+    .demo-outer {
+      width: 100%;
+      max-width: 340px;
+      background: var(--card-solid);
+      border: 1px solid var(--accent-glow);
+      box-shadow: 0 12px 28px -12px rgba(10, 60, 160, 0.18);
+      transition: border-radius 220ms var(--ease-smooth), padding 220ms var(--ease-smooth);
+    }
+
+    .demo-inner {
+      padding: 20px 18px;
+      background: var(--well-blue);
+      border: 1px solid var(--well-border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      transition: border-radius 220ms var(--ease-smooth);
+    }
+
+    .demo-inner span {
+      font-size: 13px;
+      font-weight: 600;
+    }
+
+    .demo-inner code {
+      font-family: var(--font-mono);
+      font-size: 12px;
+      color: var(--accent);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .slider-group {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: var(--s-4);
+      margin-top: var(--s-3);
+      padding-top: var(--s-3);
+      border-top: 1px solid var(--well-border);
+    }
+
+    .slider-row {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      font-size: 12.5px;
+      color: var(--ink-2);
+    }
+
+    .slider-row header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .slider-row code {
+      font-family: var(--font-mono);
+      color: var(--ink-1);
+      font-weight: 600;
+    }
+
+    input[type="range"] {
+      width: 100%;
+      accent-color: var(--accent);
+      cursor: pointer;
+    }
+
+    /* Quiet Copy vs Noisy Eyebrow Live Comparison */
+    .noise-preview {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      gap: var(--s-3);
+      padding: var(--s-4);
+      border-radius: 14px;
+      background: var(--card-solid);
+      border: 1px solid var(--well-border);
+      margin: var(--s-2) 0 var(--s-3);
+    }
+
+    .noise-eyebrow {
+      font-family: var(--font-mono);
+      font-size: 10.5px;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--data-coral);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      transition: opacity 220ms ease, max-height 240ms var(--ease-smooth), margin 240ms var(--ease-smooth);
+      max-height: 24px;
+      overflow: hidden;
+    }
+
+    .noise-preview.is-clean .noise-eyebrow {
+      opacity: 0;
+      max-height: 0;
+      margin: 0;
+    }
+
+    .noise-heading {
+      margin: 0;
+      font-size: 19px;
+      font-weight: 600;
+      letter-spacing: -0.02em;
+    }
+
+    .noise-body {
+      margin: 0;
+      font-size: 13px;
+      color: var(--ink-2);
+      line-height: 1.6;
+    }
+
+    /* Toggle Switch */
+    .switch-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--s-3);
+      margin-top: auto;
+      padding-top: var(--s-3);
+      border-top: 1px solid var(--well-border);
+      font-size: 13px;
+      color: var(--ink-2);
+    }
+
+    .ios-switch {
+      position: relative;
+      width: 46px;
+      height: 26px;
+      border-radius: var(--r-pill);
+      border: 0;
+      padding: 3px;
+      background: rgba(120, 134, 158, 0.30);
+      cursor: pointer;
+      transition: background 240ms var(--ease-smooth);
+      flex-shrink: 0;
+    }
+
+    .ios-switch[aria-checked="true"] {
+      background: var(--accent);
+    }
+
+    .ios-switch::after {
+      content: "";
+      display: block;
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      background: #FFFFFF;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.22);
+      transition: transform 320ms var(--ease-smooth);
+      transition-timing-function: var(--ease-spring);
+    }
+
+    .ios-switch[aria-checked="true"]::after {
+      transform: translateX(20px);
+    }
+
+    /* Iron Laws List */
+    .law-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin-top: var(--s-1);
+    }
+
+    .law-item {
+      display: grid;
+      grid-template-columns: 28px 1fr auto;
+      align-items: center;
+      gap: 12px;
+      padding: 10px 12px;
+      border-radius: 12px;
+      background: var(--card-solid);
+      border: 1px solid var(--well-border);
+    }
+
+    .law-num {
+      width: 28px;
+      height: 28px;
+      border-radius: 9px;
+      display: grid;
+      place-items: center;
+      font-family: var(--font-mono);
+      font-size: 12px;
+      font-weight: 600;
+      background: var(--accent-soft);
+      color: var(--accent);
+    }
+
+    .law-item strong {
+      display: block;
+      font-size: 13.5px;
+      font-weight: 600;
+    }
+
+    .law-item small {
+      display: block;
+      font-size: 12px;
+      color: var(--ink-3);
+    }
+
+    .law-metric {
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+      color: var(--ink-2);
+      white-space: nowrap;
+    }
+
+    /* Ban list */
+    .ban-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+      margin-top: var(--s-1);
+      flex: 1;
+    }
+
+    .ban-tile {
+      padding: 14px;
+      border-radius: 14px;
+      background: var(--card-solid);
+      border: 1px solid var(--well-border);
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .ban-tile strong {
+      font-size: 13.5px;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .ban-tile p {
+      margin: 0;
+      font-size: 12.5px;
+      color: var(--ink-2);
+      line-height: 1.5;
+    }
+
+    /* ========================================================================
+       View 3: 组件手感 (Interactive Stacked Card Deck + Tactile Controls)
+       ======================================================================== */
+    .grid-deck {
+      display: grid;
+      grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+      gap: var(--s-4);
+      align-items: stretch;
+    }
+
+    .deck-viewport {
+      position: relative;
+      height: 310px;
+      display: grid;
+      place-items: center;
+      margin: var(--s-2) 0 var(--s-4);
+    }
+
+    .deck-card {
+      position: absolute;
+      width: min(100%, 420px);
+      min-height: 244px;
+      border-radius: 24px;
+      padding: 12px;
+      background: var(--card-solid);
+      border: 1px solid var(--card-border);
+      box-shadow: var(--card-shadow);
+      cursor: pointer;
+      user-select: none;
+      transition: transform 420ms var(--ease-smooth), opacity 300ms ease, box-shadow 300ms ease;
+      transition-timing-function: var(--ease-spring), ease, ease;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .deck-card[data-pos="0"] {
+      z-index: 3;
+      transform: translateY(0) scale(1) rotate(0deg);
+      opacity: 1;
+    }
+
+    .deck-card[data-pos="1"] {
+      z-index: 2;
+      transform: translateY(18px) translateX(18px) scale(0.95) rotate(2deg);
+      opacity: 0.84;
+    }
+
+    .deck-card[data-pos="2"] {
+      z-index: 1;
+      transform: translateY(34px) translateX(-16px) scale(0.90) rotate(-2.2deg);
+      opacity: 0.64;
+    }
+
+    .deck-card-inner {
+      flex: 1;
+      border-radius: 14px;
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      border: 1px solid var(--well-border);
+    }
+
+    .deck-card-inner h3 {
+      margin: 0 0 6px;
+      font-size: 18px;
+      font-weight: 600;
+      letter-spacing: -0.02em;
+    }
+
+    .deck-card-inner p {
+      margin: 0;
+      font-size: 13.5px;
+      line-height: 1.6;
+      opacity: 0.86;
+    }
+
+    .deck-controls {
+      margin-top: auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--s-3);
+    }
+
+    .deck-nav-group {
+      display: inline-flex;
+      gap: 8px;
+    }
+
+    .deck-nav-btn {
+      height: 36px;
+      padding: 0 14px;
+      border-radius: var(--r-pill);
+      border: 1px solid var(--btn-ghost-border);
+      background: var(--card-solid);
+      color: var(--ink-1);
+      font-family: var(--font-sans);
+      font-size: 13px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: transform 180ms var(--ease-smooth), border-color 180ms ease;
+    }
+
+    .deck-nav-btn:hover { border-color: var(--accent); }
+
+    .controls-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      flex: 1;
+    }
+
+    .control-tile {
+      padding: 14px 16px;
+      border-radius: 14px;
+      background: var(--card-solid);
+      border: 1px solid var(--well-border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--s-3);
+    }
+
+    .control-tile strong {
+      display: block;
+      font-size: 13.5px;
+      font-weight: 600;
+    }
+
+    .control-tile span {
+      display: block;
+      font-size: 12px;
+      color: var(--ink-3);
+    }
+
+    /* ========================================================================
+       Subtle Restrained Glass Marquee Footer Strip
+       ======================================================================== */
+    .marquee-shell {
+      margin-top: var(--s-6);
+      border-radius: var(--r-pill);
+      padding: 10px 0;
+      background: var(--card-bg);
+      backdrop-filter: var(--card-blur);
+      -webkit-backdrop-filter: var(--card-blur);
+      border: 1px solid var(--card-border);
+      box-shadow: var(--card-shadow);
+      overflow: hidden;
+      mask-image: linear-gradient(90deg, transparent, #000 7%, #000 93%, transparent);
+      -webkit-mask-image: linear-gradient(90deg, transparent, #000 7%, #000 93%, transparent);
+    }
+
+    .marquee-track {
+      display: flex;
+      width: max-content;
+      gap: 28px;
+      animation: marquee-scroll 34s linear infinite;
+    }
+
+    .marquee-shell:hover .marquee-track {
+      animation-play-state: paused;
+    }
+
+    .marquee-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 12.5px;
+      color: var(--ink-2);
+      white-space: nowrap;
+    }
+
+    .marquee-item code {
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+      color: var(--accent);
+    }
+
+    @keyframes marquee-scroll {
+      from { transform: translateX(0); }
+      to { transform: translateX(-50%); }
+    }
+
+    /* ========================================================================
+       Native Top-Layer <dialog> with @starting-style & allow-discrete
+       ======================================================================== */
+    dialog.inspector {
+      width: min(560px, calc(100vw - 32px));
+      padding: 0;
+      border: 1px solid var(--card-border);
+      border-radius: var(--r-outer);
+      background: var(--dialog-bg);
+      backdrop-filter: blur(32px) saturate(190%);
+      -webkit-backdrop-filter: blur(32px) saturate(190%);
+      color: var(--ink-1);
+      box-shadow: 0 32px 84px -18px rgba(6, 14, 34, 0.36);
+      opacity: 0;
+      transition-property: opacity, transform, display, overlay;
+      transition-duration: 280ms;
+      transition-timing-function: var(--ease-smooth);
+      transition-behavior: allow-discrete;
+    }
+
+    @media (prefers-reduced-motion: no-preference) {
+      dialog.inspector {
+        transform: translateY(12px) scale(0.96);
+      }
+    }
+
+    dialog.inspector[open]:where(:not([data-closing])) {
+      opacity: 1;
+      @starting-style {
+        opacity: 0;
+      }
+      @media (prefers-reduced-motion: no-preference) {
+        transform: translateY(0) scale(1);
+        @starting-style {
+          transform: translateY(12px) scale(0.96);
+        }
+      }
+    }
+
+    dialog.inspector::backdrop {
+      background-color: transparent;
+      backdrop-filter: blur(0px);
+      transition-property: background-color, backdrop-filter, display, overlay;
+      transition-duration: 280ms;
+      transition-timing-function: ease;
+      transition-behavior: allow-discrete;
+    }
+
+    dialog.inspector[open]:where(:not([data-closing]))::backdrop {
+      background-color: var(--scrim);
+      backdrop-filter: blur(8px);
+      @starting-style {
+        background-color: transparent;
+        backdrop-filter: blur(0px);
+      }
+    }
+
+    .dialog-box {
+      padding: var(--card-pad);
+    }
+
+    .dialog-well {
+      border-radius: var(--r-inner);
+      padding: var(--s-5);
+      background: var(--card-solid);
+      border: 1px solid var(--well-border);
+      display: flex;
+      flex-direction: column;
+      gap: var(--s-4);
+    }
+
+    .dialog-tokens {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 8px;
+    }
+
+    .token-box {
+      padding: 10px 12px;
+      border-radius: 12px;
+      background: var(--well-bg);
+      border: 1px solid var(--well-border);
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+
+    .token-box span { font-size: 11.5px; color: var(--ink-3); }
+    .token-box code {
+      font-family: var(--font-mono);
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--ink-1);
+    }
+
+    /* Floating Toast (Bottom iOS Pill — never obscures header or headline) */
+    .toast {
+      position: fixed;
+      bottom: 24px;
+      left: 50%;
+      transform: translate(-50%, 14px);
+      z-index: 120;
+      padding: 9px 18px;
+      border-radius: var(--r-pill);
+      background: var(--btn-primary-bg);
+      color: var(--btn-primary-ink);
+      font-size: 13px;
+      font-weight: 500;
+      box-shadow: 0 14px 36px -8px rgba(8, 16, 36, 0.38);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 220ms ease, transform 280ms var(--ease-smooth);
+    }
+
+    .toast.is-visible {
+      opacity: 1;
+      transform: translate(-50%, 0);
+    }
+
+    /* ========================================================================
+       Responsive Breakpoints (1024px Tablet & 390px / 320px Mobile)
+       ======================================================================== */
+    @media (max-width: 1120px) {
+      .header-inner, .stage { width: calc(100% - 32px); }
+      .brand-sub { display: none; }
+      .grid-kpi { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .grid-main, .grid-tri, .grid-lab, .grid-deck { grid-template-columns: 1fr; }
+    }
+
+    @media (max-width: 760px) {
+      .header-inner {
+        width: calc(100% - 20px);
+        height: 54px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 6px;
+      }
+      .brand-mark { width: 28px; height: 28px; border-radius: 9px; font-size: 16px; }
+      .brand-name { display: none; }
+      .nav-seg { padding: 3px; }
+      .nav-lens { top: 3px; left: 3px; height: calc(100% - 6px); }
+      .nav-btn { padding: 5px 8px; font-size: 12px; }
+      .header-actions { gap: 6px; }
+      .surface-seg { padding: 2px; }
+      .surface-lens { top: 2px; left: 2px; height: calc(100% - 4px); }
+      .surface-btn { padding: 5px 6px; gap: 0; }
+      .surface-btn .surface-label { display: none; }
+      .btn-copy-label { display: none; }
+      .btn-pill--primary { width: 30px; height: 30px; padding: 0; }
+
+      .stage {
+        width: calc(100% - 24px);
+        padding: var(--s-4) 0 32px;
+      }
+
+      .lead-strip {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: var(--s-3);
+        margin-bottom: var(--s-4);
+      }
+
+      .lead-meta { justify-content: flex-start; }
+
+      .grid-kpi { grid-template-columns: 1fr; }
+      .ban-grid, .slider-group, .dialog-tokens { grid-template-columns: 1fr; }
+
+      .deck-viewport { height: 290px; }
+      .deck-card { width: 100%; }
+      .deck-card[data-pos="1"] { transform: translateY(14px) scale(0.95); }
+      .deck-card[data-pos="2"] { transform: translateY(26px) scale(0.90); }
+    }
+
+    @media (max-width: 350px) {
+      .brand { display: none; }
+    }
+
+    @media (prefers-reduced-transparency: reduce) {
+      .site-header, .card, dialog.inspector {
+        backdrop-filter: none;
+        -webkit-backdrop-filter: none;
+        background: var(--card-solid);
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      html { scroll-behavior: auto; }
+      .marquee-track { animation: none; }
+      *, *::before, *::after {
+        transition-duration: 0.08s !important;
+      }
+      dialog.inspector {
+        transition-duration: 0.1s !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <a href="#main-stage" class="skip-link">跳至主内容</a>
+
+  <div class="backdrop" aria-hidden="true">
+    <div class="refract-ribbon refract-ribbon--a"></div>
+    <div class="refract-ribbon refract-ribbon--b"></div>
+    <div class="paper-grain"></div>
+  </div>
+
+  <!-- Full-Width Sticky Header -->
+  <header class="site-header">
+    <div class="header-inner">
+      <a href="#top" class="brand" aria-label="Missher 审美坐标">
+        <span class="brand-mark" aria-hidden="true">M</span>
+        <span class="brand-name">Missher</span>
+        <span class="brand-sub">个人审美坐标</span>
+      </a>
+
+      <nav class="nav-seg" role="tablist" aria-label="视图切换" id="navSeg">
+        <span class="nav-lens" id="navLens" aria-hidden="true"></span>
+        <button class="nav-btn" role="tab" aria-selected="true" data-view="overview">总览看板</button>
+        <button class="nav-btn" role="tab" aria-selected="false" data-view="dna">审美图谱</button>
+        <button class="nav-btn" role="tab" aria-selected="false" data-view="tactile">组件手感</button>
+      </nav>
+
+      <div class="header-actions">
+        <div class="surface-seg" role="group" aria-label="表面材质切换" id="surfaceSeg">
+          <span class="surface-lens" id="surfaceLens" aria-hidden="true"></span>
+          <button class="surface-btn" data-surface-target="glass" aria-pressed="true" title="冰雾液态玻璃">
+            <span class="surface-dot surface-dot--glass" aria-hidden="true"></span>
+            <span class="surface-label">冰雾玻璃</span>
+          </button>
+          <button class="surface-btn" data-surface-target="paper" aria-pressed="false" title="暖纸圆滑触感">
+            <span class="surface-dot surface-dot--paper" aria-hidden="true"></span>
+            <span class="surface-label">暖纸触感</span>
+          </button>
+          <button class="surface-btn" data-surface-target="obsidian" aria-pressed="false" title="暗夜光学折射">
+            <span class="surface-dot surface-dot--obsidian" aria-hidden="true"></span>
+            <span class="surface-label">暗夜光学</span>
+          </button>
+        </div>
+
+        <button class="btn-pill btn-pill--primary" id="copyPromptBtn" title="复制个人审美咒语">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="3"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg>
+          <span class="btn-copy-label">复制审美咒语</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="stage" id="main-stage">
+    <!-- Quiet Editorial Statement (No redundant page-name heading) -->
+    <section class="lead-strip" aria-label="审美概要">
+      <div class="lead-copy">
+        <p class="lead-title">
+          清透材质与严格秩序，<em>外冷内暖的精致触感</em>
+        </p>
+      </div>
+      <div class="lead-meta">
+        <span class="spec-chip"><span class="live-dot" aria-hidden="true"></span>当前材质 <code id="activeSurfaceCode">冰雾液态玻璃</code></span>
+        <span class="spec-chip">同心圆角 <code>28 / 12 / 16px</code></span>
+        <span class="spec-chip">网格基准 <code>8px · 等高</code></span>
+      </div>
+    </section>
+
+    <!-- ======================================================================
+         VIEW 1: 总览看板 (Equal-Height Bento + Vibrant Data + Obsidian Anchor)
+         ====================================================================== -->
+    <section class="view-panel is-active" id="view-overview" role="tabpanel" aria-label="总览看板">
+      <!-- Row 1: 4 Equal-Height KPI Cards -->
+      <div class="grid-kpi">
+        <article class="card card--lift">
+          <div class="well well--blue">
+            <div class="card-head">
+              <h2 class="card-title">清透通透度</h2>
+              <span class="delta-pill delta-pill--blue">工具首选</span>
+            </div>
+            <div class="kpi-value">92%</div>
+            <div class="kpi-foot">
+              <span>光学高光 · 零发闷</span>
+              <span class="seven-dots" aria-label="七点活跃节律">
+                <span class="on"></span><span class="on"></span><span class="on"></span><span class="on"></span><span class="on"></span><span class="on"></span><span></span>
+              </span>
+            </div>
+          </div>
+        </article>
+
+        <article class="card card--lift">
+          <div class="well well--mint">
+            <div class="card-head">
+              <h2 class="card-title">几何对齐度</h2>
+              <span class="delta-pill">10px 基准</span>
+            </div>
+            <div class="kpi-value">100%</div>
+            <div class="kpi-foot">
+              <span>同心嵌套 · 严格等高</span>
+              <span>零抖动</span>
+            </div>
+          </div>
+        </article>
+
+        <article class="card card--lift">
+          <div class="well well--sand">
+            <div class="card-head">
+              <h2 class="card-title">暖纸松弛感</h2>
+              <span class="delta-pill delta-pill--blue">展厅偏好</span>
+            </div>
+            <div class="kpi-value">#F2F1EC</div>
+            <div class="kpi-foot">
+              <span>高明度暖白 · 去土黄</span>
+              <span>轻衬线</span>
+            </div>
+          </div>
+        </article>
+
+        <article class="card card--lift">
+          <div class="well well--lavender">
+            <div class="card-head">
+              <h2 class="card-title">静谧减法率</h2>
+              <span class="delta-pill">去冗杂</span>
+            </div>
+            <div class="kpi-value">0 眉标</div>
+            <div class="kpi-foot">
+              <span>删冗余标题与装饰字</span>
+              <span>直达内容</span>
+            </div>
+          </div>
+        </article>
+      </div>
+
+      <!-- Row 2: Interactive Vibrant Chart + Obsidian Anchor Card -->
+      <div class="grid-main">
+        <article class="card">
+          <div class="well">
+            <div class="card-head">
+              <div>
+                <h2 class="card-title">多场景风格倾向与语义色彩分布</h2>
+                <span class="card-sub">容器保持 90% 极净中性面，数据层用明快高纯色拉开层级</span>
+              </div>
+              <button class="icon-btn" data-inspect="chart" aria-label="拆解图表材质参数" title="查看参数">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"></circle><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33h.01a1.65 1.65 0 0 0 .99-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82v.01a1.65 1.65 0 0 0 1.51.99H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path></svg>
+              </button>
+            </div>
+
+            <div class="chart-stage">
+              <div class="chart-tooltip" id="chartTooltip" aria-live="polite">
+                <span id="ttLabel">周六 · 暖纸触感与光学玻璃融合</span>
+                <strong id="ttScore">96 分</strong>
+              </div>
+              <svg class="chart-svg" viewBox="0 0 640 200" role="img" aria-label="近七日审美契合度趋势图">
+                <defs>
+                  <linearGradient id="areaGradBlue" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="0%" stop-color="#0EA5E9" stop-opacity="0.34"/>
+                    <stop offset="100%" stop-color="#0EA5E9" stop-opacity="0.01"/>
+                  </linearGradient>
+                  <linearGradient id="lineGrad" x1="0" y1="0" x2="1" y2="0">
+                    <stop offset="0%" stop-color="#2563EB"/>
+                    <stop offset="52%" stop-color="#0EA5E9"/>
+                    <stop offset="100%" stop-color="#7C5CFA"/>
+                  </linearGradient>
+                </defs>
+                <!-- Horizontal Grid -->
+                <line class="chart-grid-line" x1="20" y1="32" x2="620" y2="32"/>
+                <line class="chart-grid-line" x1="20" y1="84" x2="620" y2="84"/>
+                <line class="chart-grid-line" x1="20" y1="136" x2="620" y2="136"/>
+                <line class="chart-grid-line" x1="20" y1="176" x2="620" y2="176"/>
+
+                <!-- Secondary Baseline (Warm Tactile) -->
+                <path d="M 40 128 C 100 118, 128 104, 136 102 C 194 90, 212 96, 232 92 C 288 80, 308 62, 328 58 C 384 48, 404 60, 424 56 C 480 44, 500 50, 520 46 C 566 38, 594 38, 616 36"
+                  fill="none" stroke="#10B981" stroke-width="2" stroke-dasharray="5 5" opacity="0.72"/>
+
+                <!-- Primary Area + Smooth Bezier Curve -->
+                <path d="M 40 112 C 92 104, 110 82, 136 80 C 188 76, 204 106, 232 100 C 284 90, 304 54, 328 48 C 380 34, 398 52, 424 44 C 476 28, 496 34, 520 28 C 568 18, 592 22, 616 18 L 616 176 L 40 176 Z"
+                  fill="url(#areaGradBlue)"/>
+                <path d="M 40 112 C 92 104, 110 82, 136 80 C 188 76, 204 106, 232 100 C 284 90, 304 54, 328 48 C 380 34, 398 52, 424 44 C 476 28, 496 34, 520 28 C 568 18, 592 22, 616 18"
+                  fill="none" stroke="url(#lineGrad)" stroke-width="3" stroke-linecap="round"/>
+
+                <!-- Interactive 7 Points -->
+                <g id="chartPoints">
+                  <circle class="chart-point" cx="40" cy="112" r="5" fill="#2563EB" stroke="#fff" stroke-width="2.5" data-label="周一 · 标准后台结构重排" data-score="74 分"/>
+                  <circle class="chart-point" cx="136" cy="80" r="5" fill="#2563EB" stroke="#fff" stroke-width="2.5" data-label="周二 · 蓝白冰透卡片初稿" data-score="83 分"/>
+                  <circle class="chart-point" cx="232" cy="100" r="5" fill="#F59E0B" stroke="#fff" stroke-width="2.5" data-label="周三 · 试探过重装饰（已淘汰）" data-score="78 分"/>
+                  <circle class="chart-point" cx="328" cy="48" r="5.5" fill="#0EA5E9" stroke="#fff" stroke-width="2.5" data-label="周四 · 冰雾液态玻璃定调" data-score="91 分"/>
+                  <circle class="chart-point" cx="424" cy="44" r="5.5" fill="#10B981" stroke="#fff" stroke-width="2.5" data-label="周五 · 暖纸圆滑全家桶落地" data-score="93 分"/>
+                  <circle class="chart-point" cx="520" cy="28" r="6" fill="#7C5CFA" stroke="#fff" stroke-width="2.5" data-label="周六 · 暗调光学折射升级" data-score="96 分"/>
+                  <circle class="chart-point" cx="616" cy="18" r="6" fill="#0A6CFF" stroke="#fff" stroke-width="2.5" data-label="今日 · 三套表面自由切换" data-score="98 分"/>
+                </g>
+
+                <!-- X Axis -->
+                <text class="chart-axis-label" x="40" y="194" text-anchor="middle">D1</text>
+                <text class="chart-axis-label" x="136" y="194" text-anchor="middle">D2</text>
+                <text class="chart-axis-label" x="232" y="194" text-anchor="middle">D3</text>
+                <text class="chart-axis-label" x="328" y="194" text-anchor="middle">D4</text>
+                <text class="chart-axis-label" x="424" y="194" text-anchor="middle">D5</text>
+                <text class="chart-axis-label" x="520" y="194" text-anchor="middle">D6</text>
+                <text class="chart-axis-label" x="616" y="194" text-anchor="middle">D7</text>
+              </svg>
+            </div>
+
+            <!-- Single-row multi-color composition bar -->
+            <div class="comp-wrap">
+              <div class="comp-bar" aria-label="审美基因构成比例">
+                <span class="comp-seg" style="flex: 42; background: var(--data-blue);" title="蓝白液态玻璃 42%"></span>
+                <span class="comp-seg" style="flex: 31; background: var(--data-emerald);" title="暖纸圆滑触感 31%"></span>
+                <span class="comp-seg" style="flex: 15; background: var(--data-violet);" title="暗夜光学锚点 15%"></span>
+                <span class="comp-seg" style="flex: 8; background: var(--data-amber);" title="电影浪漫氛围 8%"></span>
+                <span class="comp-seg" style="flex: 4; background: var(--data-coral);" title="二次元潮酷点缀 4%"></span>
+              </div>
+              <div class="comp-legend">
+                <span class="comp-item"><span class="dot" style="background: var(--data-blue)"></span>蓝白玻璃 <b>42%</b></span>
+                <span class="comp-item"><span class="dot" style="background: var(--data-emerald)"></span>暖纸触感 <b>31%</b></span>
+                <span class="comp-item"><span class="dot" style="background: var(--data-violet)"></span>暗夜光学 <b>15%</b></span>
+                <span class="comp-item"><span class="dot" style="background: var(--data-amber)"></span>电影氛围 <b>8%</b></span>
+                <span class="comp-item"><span class="dot" style="background: var(--data-coral)"></span>次元点缀 <b>4%</b></span>
+              </div>
+            </div>
+          </div>
+        </article>
+
+        <!-- Deep Obsidian Anchor Card (High-contrast visual anchor) -->
+        <article class="card">
+          <div class="well well--obsidian">
+            <div class="card-head">
+              <div>
+                <h2 class="card-title">黑曜石对比锚点</h2>
+                <span class="card-sub">浅色画布里压住视觉重心的深海卡片</span>
+              </div>
+              <button class="icon-btn" data-inspect="anchor" aria-label="查看黑曜石锚点参数" title="查看参数">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3v18M3 12h18"/></svg>
+              </button>
+            </div>
+
+            <div class="anchor-clock" id="gzClock">--:--:--</div>
+            <p class="anchor-poem" id="dreamNote">
+              广州 · 午后光线正好，把复杂的工程收进玻璃与纸面，只留下顺手、透亮与安静。
+            </p>
+
+            <div class="anchor-list">
+              <div class="anchor-row">
+                <span>系统默认外观</span>
+                <strong>macOS Light</strong>
+              </div>
+              <div class="anchor-row">
+                <span>字体主配搭</span>
+                <strong>Serif + SF / PingFang</strong>
+              </div>
+              <div class="anchor-row">
+                <span>屏幕利用率</span>
+                <strong>88vw · 左右留白 6%</strong>
+              </div>
+              <div class="anchor-row">
+                <span>动效物理曲线</span>
+                <strong>Spring · 0 闪烁</strong>
+              </div>
+            </div>
+          </div>
+        </article>
+      </div>
+
+      <!-- Row 3: 3 Equal-Height Scenario Archetype Cards -->
+      <div class="grid-tri">
+        <article class="card card--lift">
+          <div class="well">
+            <div class="card-head">
+              <h2 class="card-title">工具与中台 · 冰雾液态玻璃</h2>
+              <span class="tag-soft">高频首选</span>
+            </div>
+            <div class="scene-swatch-row">
+              <button class="swatch-pill" data-hex="#F8FBFF"><span class="swatch-circle" style="background:#F8FBFF"></span>#F8FBFF</button>
+              <button class="swatch-pill" data-hex="#E3F1FD"><span class="swatch-circle" style="background:#E3F1FD"></span>#E3F1FD</button>
+              <button class="swatch-pill" data-hex="#75ADF6"><span class="swatch-circle" style="background:#75ADF6"></span>#75ADF6</button>
+              <button class="swatch-pill" data-hex="#0A6CFF"><span class="swatch-circle" style="background:#0A6CFF"></span>#0A6CFF</button>
+            </div>
+            <p class="scene-desc">
+              顶栏满宽通透，玻璃卡片顶部微奶白保证文字锐利，底部渐变清透并带一缕冰蓝折射高光，透而不脏、绝不发闷。
+            </p>
+            <div class="scene-footer">
+              <span class="card-sub">适用：DSH / 后台 / Mac 工具</span>
+              <button class="link-action" data-apply-surface="glass">切到此材质 →</button>
+            </div>
+          </div>
+        </article>
+
+        <article class="card card--lift">
+          <div class="well">
+            <div class="card-head">
+              <h2 class="card-title">展厅与个人站 · 暖纸圆滑触感</h2>
+              <span class="tag-soft">最放松</span>
+            </div>
+            <div class="scene-swatch-row">
+              <button class="swatch-pill" data-hex="#F2F1EC"><span class="swatch-circle" style="background:#F2F1EC"></span>#F2F1EC</button>
+              <button class="swatch-pill" data-hex="#DCE5F4"><span class="swatch-circle" style="background:#DCE5F4"></span>#DCE5F4</button>
+              <button class="swatch-pill" data-hex="#E1ECE6"><span class="swatch-circle" style="background:#E1ECE6"></span>#E1ECE6</button>
+              <button class="swatch-pill" data-hex="#0D1220"><span class="swatch-circle" style="background:#0D1220"></span>#0D1220</button>
+            </div>
+            <p class="scene-desc">
+              美术馆暖白纸底配三团柔光极光雾，外圆内圆严格同心，辅以浅莫兰迪内窗和一块深海黑曜石稳住画面的重量。
+            </p>
+            <div class="scene-footer">
+              <span class="card-sub">适用：个人主页 / 作品集 / 卡片库</span>
+              <button class="link-action" data-apply-surface="paper">切到此材质 →</button>
+            </div>
+          </div>
+        </article>
+
+        <article class="card card--lift">
+          <div class="well">
+            <div class="card-head">
+              <h2 class="card-title">沉浸与灵感 · 暗夜光学折射</h2>
+              <span class="tag-soft">夜间高级感</span>
+            </div>
+            <div class="scene-swatch-row">
+              <button class="swatch-pill" data-hex="#070B14"><span class="swatch-circle" style="background:#070B14"></span>#070B14</button>
+              <button class="swatch-pill" data-hex="#121A2C"><span class="swatch-circle" style="background:#121A2C"></span>#121A2C</button>
+              <button class="swatch-pill" data-hex="#60A5FA"><span class="swatch-circle" style="background:#60A5FA"></span>#60A5FA</button>
+              <button class="swatch-pill" data-hex="#7C5CFA"><span class="swatch-circle" style="background:#7C5CFA"></span>#7C5CFA</button>
+            </div>
+            <p class="scene-desc">
+              拒绝死黑纯块，用斜向光学折射光带穿过黑曜深空，让卡片边缘浮出冷蓝与星紫焦散细线，兼顾电影感与工具清晰度。
+            </p>
+            <div class="scene-footer">
+              <span class="card-sub">适用：设计母版库 / 导演台 / 夜间</span>
+              <button class="link-action" data-apply-surface="obsidian">切到此材质 →</button>
+            </div>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <!-- ======================================================================
+         VIEW 2: 审美图谱 (Interactive Concentric Math + Noise Cleaner + Iron Laws)
+         ====================================================================== -->
+    <section class="view-panel" id="view-dna" role="tabpanel" aria-label="审美图谱">
+      <div class="grid-lab">
+        <!-- Live Concentric Curvature Calculator -->
+        <article class="card">
+          <div class="well">
+            <div class="card-head">
+              <div>
+                <h2 class="card-title">同心圆角实时验算器</h2>
+                <span class="card-sub">拖动滑块，感受「内圆角 = 外圆角 − 内边距」为什么顺眼</span>
+              </div>
+              <button class="btn-pill btn-pill--ghost" id="resetRadiusBtn">复位 28/12</button>
+            </div>
+
+            <div class="concentric-stage">
+              <div class="demo-outer" id="demoOuter" style="border-radius: 28px; padding: 12px;">
+                <div class="demo-inner" id="demoInner" style="border-radius: 16px;">
+                  <span>同心内窗贴合预览</span>
+                  <code id="radiusFormula">28 − 12 = 16px</code>
+                </div>
+              </div>
+            </div>
+
+            <div class="slider-group">
+              <label class="slider-row">
+                <header><span>外圆角半径</span><code id="outerVal">28px</code></header>
+                <input type="range" id="outerRange" min="16" max="40" step="2" value="28">
+              </label>
+              <label class="slider-row">
+                <header><span>卡片内边距</span><code id="padVal">12px</code></header>
+                <input type="range" id="padRange" min="6" max="20" step="2" value="12">
+              </label>
+            </div>
+          </div>
+        </article>
+
+        <!-- Quiet Copy vs Eyebrow Noise Toggle -->
+        <article class="card">
+          <div class="well">
+            <div class="card-head">
+              <div>
+                <h2 class="card-title">静谧文案对比器</h2>
+                <span class="card-sub">一秒看出你为什么最烦装腔作势的大写英文眉标</span>
+              </div>
+              <span class="tag-soft" id="noiseBadge">当前：纯净静谧</span>
+            </div>
+
+            <div class="noise-preview is-clean" id="noisePreview">
+              <div class="noise-eyebrow" aria-hidden="true">
+                <span>01 · THROUGHPUT CURVE · SYSTEM METRICS</span>
+                <span>3/3 HEALTHY</span>
+              </div>
+              <h3 class="noise-heading">模型调用趋势</h3>
+              <p class="noise-body">
+                去掉无意义的编号和全大写英文眉标后，视线直接落到中文主标题与核心数据，整张卡片立刻安静且高级。
+              </p>
+            </div>
+
+            <div class="switch-row">
+              <span>开启「去掉装饰性英文眉标与冗余大标题」</span>
+              <button class="ios-switch" id="cleanCopySwitch" role="switch" aria-checked="true" aria-label="切换静谧文案模式"></button>
+            </div>
+          </div>
+        </article>
+      </div>
+
+      <div class="grid-lab">
+        <!-- 5 Iron Laws -->
+        <article class="card">
+          <div class="well">
+            <div class="card-head">
+              <h2 class="card-title">跨越一切风格的 5 条审美铁律</h2>
+              <span class="card-sub">你的真实判丑标准</span>
+            </div>
+            <div class="law-list">
+              <div class="law-item">
+                <span class="law-num">01</span>
+                <div><strong>绝对对齐与等高秩序</strong><small>4/8/10px 统一间距，同排卡片底边齐平，绝不参差</small></div>
+                <span class="law-metric">align: stretch</span>
+              </div>
+              <div class="law-item">
+                <span class="law-num">02</span>
+                <div><strong>大圆角与实体物件触感</strong><small>超椭圆 Bento、胶囊导航、弹簧微缩回弹</small></div>
+                <span class="law-metric">28 / 12 / 16</span>
+              </div>
+              <div class="law-item">
+                <span class="law-num">03</span>
+                <div><strong>零装饰废话的减法洁癖</strong><small>导航已说明位置时删大标题，去掉第三方拼接感</small></div>
+                <span class="law-metric">0 冗余</span>
+              </div>
+              <div class="law-item">
+                <span class="law-num">04</span>
+                <div><strong>容器极净，数据鲜活</strong><small>90% 高明度底色 + 清晰明快的图表语义色</small></div>
+                <span class="law-metric">90 / 10 原则</span>
+              </div>
+              <div class="law-item">
+                <span class="law-num">05</span>
+                <div><strong>动效必须亲眼验丝滑</strong><small>跟手过渡、无跳位、尊重减少动态偏好</small></div>
+                <span class="law-metric">60fps 实测</span>
+              </div>
+            </div>
+          </div>
+        </article>
+
+        <!-- One-Second Rejection List -->
+        <article class="card">
+          <div class="well">
+            <div class="card-head">
+              <h2 class="card-title">一秒劝退黑名单</h2>
+              <span class="card-sub">踩中任意一条直接出局</span>
+            </div>
+            <div class="ban-grid">
+              <div class="ban-tile">
+                <strong><span class="dot" style="background:#B59410"></span>发黄发闷的脏色</strong>
+                <p>土气屎黄色、死灰低饱和图表、透不出层次的“白得发闷”。</p>
+              </div>
+              <div class="ban-tile">
+                <strong><span class="dot" style="background:#64748B"></span>笨重老派后台感</strong>
+                <p>粗灰边框、横线表格、大白表单框、厚重纯黑死块按钮。</p>
+              </div>
+              <div class="ban-tile">
+                <strong><span class="dot" style="background:#F43F5E"></span>几何与布局失控</strong>
+                <p>卡片一高一低、顶栏穿模、切按钮左右抖动、窄屏挤成团。</p>
+              </div>
+              <div class="ban-tile">
+                <strong><span class="dot" style="background:#7C5CFA"></span>脱离场景的假高级</strong>
+                <p>严肃后台硬塞二次元皮肤、满屏无用英文标签、糊掉可读性的假折射。</p>
+              </div>
+            </div>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <!-- ======================================================================
+         VIEW 3: 组件手感 (Interactive Stacked Deck + Tactile Controls + Dialog)
+         ====================================================================== -->
+    <section class="view-panel" id="view-tactile" role="tabpanel" aria-label="组件手感">
+      <div class="grid-deck">
+        <!-- Spring-Damped Stacked Card Deck -->
+        <article class="card">
+          <div class="well">
+            <div class="card-head">
+              <div>
+                <h2 class="card-title">弹簧堆叠卡片组</h2>
+                <span class="card-sub">点卡片或用键盘左右键切换，体验阻尼弹性层叠</span>
+              </div>
+              <span class="tag-soft" id="deckCounter">1 / 3</span>
+            </div>
+
+            <div class="deck-viewport" id="deckViewport" tabindex="0" aria-label="可交互堆叠卡片，按左右方向键切换">
+              <div class="deck-card" data-idx="0" data-pos="0">
+                <div class="deck-card-inner well--blue">
+                  <div>
+                    <h3>冰雾液态玻璃 · Liquid Pearl</h3>
+                    <p>清透晴蓝折射底纹配合纵向羽化玻璃壳体，保留文字高对比清晰度，同时让边缘浮出柔和光学焦散。</p>
+                  </div>
+                  <div class="kpi-foot">
+                    <span>适用：工作台与桌面工具</span>
+                    <button class="link-action" data-inspect="glass">参数拆解 ↗</button>
+                  </div>
+                </div>
+              </div>
+
+              <div class="deck-card" data-idx="1" data-pos="1">
+                <div class="deck-card-inner well--sand">
+                  <div>
+                    <h3>暖纸圆滑触感 · Editorial Tactile</h3>
+                    <p>温暖美术馆纸白底、三层柔光扩散影与严格同心圆角，读起来像抚摸实体卡片一样轻松顺滑。</p>
+                  </div>
+                  <div class="kpi-foot">
+                    <span>适用：个人品牌与内容展厅</span>
+                    <button class="link-action" data-inspect="paper">参数拆解 ↗</button>
+                  </div>
+                </div>
+              </div>
+
+              <div class="deck-card" data-idx="2" data-pos="2">
+                <div class="deck-card-inner well--obsidian">
+                  <div>
+                    <h3>暗夜光学折射 · Dark Optical</h3>
+                    <p>深邃黑曜夜空叠加冷蓝光带，玻璃内缘呈现微弱天青反光，兼顾 35mm 电影氛围与专业控制室的冷静。</p>
+                  </div>
+                  <div class="kpi-foot">
+                    <span>适用：夜间专注与母版图库</span>
+                    <button class="link-action" data-inspect="obsidian" style="color:#93C5FD">参数拆解 ↗</button>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div class="deck-controls">
+              <div class="deck-nav-group">
+                <button class="deck-nav-btn" id="deckPrev">← 上一张</button>
+                <button class="deck-nav-btn" id="deckNext">下一张 →</button>
+              </div>
+              <button class="btn-pill btn-pill--ghost" id="openInspectorBtn">打开玻璃拆解弹窗</button>
+            </div>
+          </div>
+        </article>
+
+        <!-- Interactive Micro-Controls Playground -->
+        <article class="card">
+          <div class="well">
+            <div class="card-head">
+              <div>
+                <h2 class="card-title">iOS 级微交互与质感控制</h2>
+                <span class="card-sub">真实响应当前页面的背景光带、卡片圆角与动效节奏</span>
+              </div>
+            </div>
+
+            <div class="controls-stack">
+              <div class="control-tile">
+                <div>
+                  <strong>背景光学折射光带</strong>
+                  <span>在液态玻璃与暗夜模式下透出柔和斜向光影</span>
+                </div>
+                <button class="ios-switch" id="toggleRibbon" role="switch" aria-checked="true" aria-label="切换背景光学光带"></button>
+              </div>
+
+              <div class="control-tile">
+                <div>
+                  <strong>超圆角卡片模式（28px ↔ 18px）</strong>
+                  <span>保持内外严格同心，快速感受更圆润或更紧凑的比例</span>
+                </div>
+                <button class="ios-switch" id="toggleSuperRound" role="switch" aria-checked="true" aria-label="切换超圆角卡片模式"></button>
+              </div>
+
+              <div class="control-tile">
+                <div>
+                  <strong>底部灵感跑马灯</strong>
+                  <span>极度克制的缓动饰带，悬停自动停驻</span>
+                </div>
+                <button class="ios-switch" id="toggleMarquee" role="switch" aria-checked="true" aria-label="切换底部灵感跑马灯"></button>
+              </div>
+
+              <div class="control-tile">
+                <div>
+                  <strong>一键带走整套个人审美咒语</strong>
+                  <span>直接粘贴给 Codex / Antigravity 复用这套视觉标准</span>
+                </div>
+                <button class="btn-pill btn-pill--primary" id="copyPromptBtn2">复制提示词</button>
+              </div>
+            </div>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <!-- Restrained Glass Marquee Strip (Pauses on hover) -->
+    <footer class="marquee-shell" id="marqueeShell" aria-label="个人审美关键词">
+      <div class="marquee-track">
+        <span class="marquee-item"><span class="dot" style="background:var(--data-blue)"></span>冰雾液态玻璃 <code>#F8FBFF → #75ADF6</code></span>
+        <span class="marquee-item"><span class="dot" style="background:var(--data-emerald)"></span>暖纸圆滑触感 <code>#F2F1EC</code></span>
+        <span class="marquee-item"><span class="dot" style="background:var(--data-violet)"></span>暗夜光学折射 <code>#070B14</code></span>
+        <span class="marquee-item"><span class="dot" style="background:var(--data-amber)"></span>严格同心圆角 <code>R_in = R_out − pad</code></span>
+        <span class="marquee-item"><span class="dot" style="background:var(--data-sky)"></span>高利用率等高网格 <code>88vw · stretch</code></span>
+        <span class="marquee-item"><span class="dot" style="background:var(--data-coral)"></span>零冗余标题与装饰眉标 <code>Quiet UI</code></span>
+        <!-- Seamless duplicate -->
+        <span class="marquee-item" aria-hidden="true"><span class="dot" style="background:var(--data-blue)"></span>冰雾液态玻璃 <code>#F8FBFF → #75ADF6</code></span>
+        <span class="marquee-item" aria-hidden="true"><span class="dot" style="background:var(--data-emerald)"></span>暖纸圆滑触感 <code>#F2F1EC</code></span>
+        <span class="marquee-item" aria-hidden="true"><span class="dot" style="background:var(--data-violet)"></span>暗夜光学折射 <code>#070B14</code></span>
+        <span class="marquee-item" aria-hidden="true"><span class="dot" style="background:var(--data-amber)"></span>严格同心圆角 <code>R_in = R_out − pad</code></span>
+        <span class="marquee-item" aria-hidden="true"><span class="dot" style="background:var(--data-sky)"></span>高利用率等高网格 <code>88vw · stretch</code></span>
+        <span class="marquee-item" aria-hidden="true"><span class="dot" style="background:var(--data-coral)"></span>零冗余标题与装饰眉标 <code>Quiet UI</code></span>
+      </div>
+    </footer>
+  </main>
+
+  <!-- Native Modal Dialog with Light-Dismiss (closedby="any") + Smooth Top-Layer Transition -->
+  <dialog class="inspector" id="inspectorDialog" closedby="any" aria-labelledby="inspectorTitle">
+    <div class="dialog-box">
+      <div class="dialog-well">
+        <div class="card-head" style="margin-bottom:0">
+          <div>
+            <h2 class="card-title" id="inspectorTitle">表面材质物理参数</h2>
+            <span class="card-sub" id="inspectorSub">点击弹窗外部、按 Esc 或右上角按钮均可丝滑关闭</span>
+          </div>
+          <button class="icon-btn" id="closeDialogBtn" aria-label="关闭弹窗">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg>
+          </button>
+        </div>
+
+        <p class="scene-desc" id="inspectorDesc">
+          采用纵向 smoothstep 羽化透明玻璃、同心圆角物理公式与三层扩散软影，确保既有光学通透度，又不牺牲文字对比度。
+        </p>
+
+        <div class="dialog-tokens" id="inspectorTokens">
+          <div class="token-box"><span>外圆角 / 内边距 / 内圆角</span><code>28px / 12px / 16px</code></div>
+          <div class="token-box"><span>毛玻璃光学滤镜</span><code>blur(24px) saturate(185%)</code></div>
+          <div class="token-box"><span>主画布基调</span><code>#F8FBFF → #E3EFFD</code></div>
+          <div class="token-box"><span>弹簧物理曲线</span><code>linear() spring + 0.36s</code></div>
+        </div>
+
+        <div class="scene-footer" style="padding-top:4px">
+          <span class="card-sub">原生 &lt;dialog&gt; 顶层渲染</span>
+          <button class="btn-pill btn-pill--primary" id="dialogCopyBtn">复制这套参数</button>
+        </div>
+      </div>
+    </div>
+  </dialog>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    (function () {
+      const root = document.documentElement;
+      const colorSchemeMeta = document.querySelector('meta[name="color-scheme"]');
+      const toastEl = document.getElementById('toast');
+      let toastTimer = null;
+
+      function showToast(msg) {
+        toastEl.textContent = msg;
+        toastEl.classList.add('is-visible');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => toastEl.classList.remove('is-visible'), 2200);
+      }
+
+      /* ------------------------------------------------------------------
+         Sliding Optical Pill Helper (Zero Jitter on Font Load & Resize)
+         ------------------------------------------------------------------ */
+      function positionLens(container, lens, activeEl) {
+        if (!container || !lens || !activeEl) return;
+        const cRect = container.getBoundingClientRect();
+        const aRect = activeEl.getBoundingClientRect();
+        const padLeft = parseFloat(getComputedStyle(container).paddingLeft) || 0;
+        const x = aRect.left - cRect.left - padLeft;
+        lens.style.width = aRect.width + 'px';
+        lens.style.transform = `translateX(${x}px)`;
+      }
+
+      /* ------------------------------------------------------------------
+         1. View Switching (总览看板 / 审美图谱 / 组件手感)
+         ------------------------------------------------------------------ */
+      const navSeg = document.getElementById('navSeg');
+      const navLens = document.getElementById('navLens');
+      const navBtns = Array.from(navSeg.querySelectorAll('.nav-btn'));
+      const panels = {
+        overview: document.getElementById('view-overview'),
+        dna: document.getElementById('view-dna'),
+        tactile: document.getElementById('view-tactile')
+      };
+
+      function switchView(viewId) {
+        navBtns.forEach(btn => {
+          const on = btn.dataset.view === viewId;
+          btn.setAttribute('aria-selected', String(on));
+          if (on) positionLens(navSeg, navLens, btn);
+        });
+        Object.entries(panels).forEach(([id, el]) => {
+          el.classList.toggle('is-active', id === viewId);
+        });
+      }
+
+      navBtns.forEach(btn => btn.addEventListener('click', () => switchView(btn.dataset.view)));
+
+      /* ------------------------------------------------------------------
+         2. Three-Surface Switcher (冰雾玻璃 / 暖纸触感 / 暗夜光学)
+         ------------------------------------------------------------------ */
+      const surfaceNames = {
+        glass: '冰雾液态玻璃',
+        paper: '暖纸圆滑触感',
+        obsidian: '暗夜光学折射'
+      };
+      const surfaceSeg = document.getElementById('surfaceSeg');
+      const surfaceLens = document.getElementById('surfaceLens');
+      const surfaceBtns = Array.from(surfaceSeg.querySelectorAll('.surface-btn'));
+      const activeSurfaceCode = document.getElementById('activeSurfaceCode');
+
+      function applySurface(surface, persist) {
+        if (!surfaceNames[surface]) surface = 'glass';
+        root.setAttribute('data-surface', surface);
+        if (colorSchemeMeta) {
+          colorSchemeMeta.content = surface === 'obsidian' ? 'dark' : 'light';
+        }
+        activeSurfaceCode.textContent = surfaceNames[surface];
+        surfaceBtns.forEach(btn => {
+          const on = btn.dataset.surfaceTarget === surface;
+          btn.setAttribute('aria-pressed', String(on));
+          if (on) positionLens(surfaceSeg, surfaceLens, btn);
+        });
+        if (persist) {
+          try { localStorage.setItem('missher-dna-surface', surface); } catch (e) {}
+        }
+      }
+
+      surfaceBtns.forEach(btn => {
+        btn.addEventListener('click', () => {
+          const s = btn.dataset.surfaceTarget;
+          applySurface(s, true);
+          showToast('已切换至「' + surfaceNames[s] + '」');
+        });
+      });
+
+      document.querySelectorAll('[data-apply-surface]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const s = btn.dataset.applySurface;
+          applySurface(s, true);
+          showToast('已切换至「' + surfaceNames[s] + '」');
+        });
+      });
+
+      // Sync across tabs
+      window.addEventListener('storage', (e) => {
+        if (e.key === 'missher-dna-surface' && e.newValue) {
+          applySurface(e.newValue, false);
+        }
+      });
+
+      /* ------------------------------------------------------------------
+         3. Interactive Chart Points + Live Guangzhou Clock
+         ------------------------------------------------------------------ */
+      const ttLabel = document.getElementById('ttLabel');
+      const ttScore = document.getElementById('ttScore');
+      document.querySelectorAll('.chart-point').forEach(pt => {
+        const activate = () => {
+          ttLabel.textContent = pt.dataset.label;
+          ttScore.textContent = pt.dataset.score;
+          document.querySelectorAll('.chart-point').forEach(p => p.setAttribute('r', '5'));
+          pt.setAttribute('r', '7.5');
+        };
+        pt.addEventListener('mouseenter', activate);
+        pt.addEventListener('click', activate);
+      });
+
+      const gzClock = document.getElementById('gzClock');
+      function updateClock() {
+        try {
+          const fmt = new Intl.DateTimeFormat('zh-CN', {
+            timeZone: 'Asia/Shanghai',
+            hour: '2-digit',
+            minute: '2-digit',
+            second: '2-digit',
+            hour12: false
+          });
+          gzClock.textContent = fmt.format(new Date());
+        } catch (e) {
+          gzClock.textContent = new Date().toTimeString().slice(0, 8);
+        }
+      }
+      updateClock();
+      setInterval(updateClock, 1000);
+
+      /* ------------------------------------------------------------------
+         4. Swatch Copy & Aesthetic DNA Prompt Copy
+         ------------------------------------------------------------------ */
+      const aestheticPrompt = [
+        '【Missher 个人视觉设计基准】',
+        '1. 表面基调：浅色清透优先——工具/后台走「冰雾蓝白光学液态玻璃（#F8FBFF→#E3EFFD + #75ADF6/#0A6CFF + 顶部高光/底部折射细线）」；展示/个人页走「暖纸圆滑触感（#F2F1EC + 柔光极光雾 + 浅彩内窗 + 深海黑曜石 #0D1220 锚点）」；暗色走「暗夜光学折射玻璃（#070B14）」。',
+        '2. 几何秩序：满宽吸顶清爽顶栏 + 高利用率宽屏容器（左右留白 ≤10%）+ 严格等高大圆角 Bento 卡片；恪守同心圆角（内圆角 = 外圆角 - 内边距，如 28/12/16px）与 4/8px 统一间距，零穿模、零抖动。',
+        '3. 静谧排版：导航已说明位置时去掉重复页面大标题；严禁堆砌装饰性全大写英文眉标与编号；中文标题用轻盈字重（500–600）配克制衬线点缀，等宽字体只给真实数字/色值/代码。',
+        '4. 色彩与动效：容器 90% 极净中性面，图表数据区用明快清晰语义色拉开层次；交互对齐最新 iOS 弹簧手感与按压微缩，并完整尊重 prefers-reduced-motion。'
+      ].join('\n');
+
+      function copyText(text, successMsg) {
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(text).then(() => showToast(successMsg)).catch(() => fallbackCopy(text, successMsg));
+        } else {
+          fallbackCopy(text, successMsg);
+        }
+      }
+
+      function fallbackCopy(text, successMsg) {
+        const ta = document.createElement('textarea');
+        ta.value = text;
+        ta.style.position = 'fixed';
+        ta.style.opacity = '0';
+        document.body.appendChild(ta);
+        ta.select();
+        try { document.execCommand('copy'); showToast(successMsg); } catch (e) { showToast('复制失败，请手动复制'); }
+        ta.remove();
+      }
+
+      document.getElementById('copyPromptBtn').addEventListener('click', () => copyText(aestheticPrompt, '已复制你的个人审美咒语'));
+      document.getElementById('copyPromptBtn2').addEventListener('click', () => copyText(aestheticPrompt, '已复制你的个人审美咒语'));
+
+      document.querySelectorAll('.swatch-pill').forEach(pill => {
+        pill.addEventListener('click', () => copyText(pill.dataset.hex, '已复制色值 ' + pill.dataset.hex));
+      });
+
+      /* ------------------------------------------------------------------
+         5. DNA Lab Interactive Controls (Concentric Math & Quiet Copy)
+         ------------------------------------------------------------------ */
+      const outerRange = document.getElementById('outerRange');
+      const padRange = document.getElementById('padRange');
+      const outerVal = document.getElementById('outerVal');
+      const padVal = document.getElementById('padVal');
+      const demoOuter = document.getElementById('demoOuter');
+      const demoInner = document.getElementById('demoInner');
+      const radiusFormula = document.getElementById('radiusFormula');
+
+      function syncConcentric() {
+        const rOut = Number(outerRange.value);
+        const pad = Number(padRange.value);
+        const rIn = Math.max(0, rOut - pad);
+        outerVal.textContent = rOut + 'px';
+        padVal.textContent = pad + 'px';
+        demoOuter.style.borderRadius = rOut + 'px';
+        demoOuter.style.padding = pad + 'px';
+        demoInner.style.borderRadius = rIn + 'px';
+        radiusFormula.textContent = `${rOut} − ${pad} = ${rIn}px`;
+      }
+
+      outerRange.addEventListener('input', syncConcentric);
+      padRange.addEventListener('input', syncConcentric);
+      document.getElementById('resetRadiusBtn').addEventListener('click', () => {
+        outerRange.value = 28;
+        padRange.value = 12;
+        syncConcentric();
+      });
+
+      const cleanCopySwitch = document.getElementById('cleanCopySwitch');
+      const noisePreview = document.getElementById('noisePreview');
+      const noiseBadge = document.getElementById('noiseBadge');
+      cleanCopySwitch.addEventListener('click', () => {
+        const next = cleanCopySwitch.getAttribute('aria-checked') !== 'true';
+        cleanCopySwitch.setAttribute('aria-checked', String(next));
+        noisePreview.classList.toggle('is-clean', next);
+        noiseBadge.textContent = next ? '当前：纯净静谧' : '当前：多余眉标（劝退）';
+      });
+
+      /* ------------------------------------------------------------------
+         6. Stacked Tactile Card Deck + Tactile Playground Switches
+         ------------------------------------------------------------------ */
+      const deckCards = Array.from(document.querySelectorAll('.deck-card'));
+      const deckCounter = document.getElementById('deckCounter');
+      let deckHead = 0;
+
+      function renderDeck() {
+        const n = deckCards.length;
+        deckCards.forEach((card, i) => {
+          const pos = (i - deckHead + n) % n;
+          card.dataset.pos = String(pos);
+        });
+        deckCounter.textContent = `${deckHead + 1} / ${n}`;
+      }
+
+      function stepDeck(delta) {
+        deckHead = (deckHead + delta + deckCards.length) % deckCards.length;
+        renderDeck();
+      }
+
+      document.getElementById('deckPrev').addEventListener('click', () => stepDeck(-1));
+      document.getElementById('deckNext').addEventListener('click', () => stepDeck(1));
+      deckCards.forEach(card => {
+        card.addEventListener('click', (e) => {
+          if (e.target.closest('button')) return;
+          if (card.dataset.pos === '0') stepDeck(1);
+          else {
+            deckHead = Number(card.dataset.idx);
+            renderDeck();
+          }
+        });
+      });
+
+      document.getElementById('deckViewport').addEventListener('keydown', (e) => {
+        if (e.key === 'ArrowRight') { e.preventDefault(); stepDeck(1); }
+        if (e.key === 'ArrowLeft') { e.preventDefault(); stepDeck(-1); }
+      });
+
+      // Live visual tweaks
+      const toggleRibbon = document.getElementById('toggleRibbon');
+      toggleRibbon.addEventListener('click', () => {
+        const next = toggleRibbon.getAttribute('aria-checked') !== 'true';
+        toggleRibbon.setAttribute('aria-checked', String(next));
+        document.querySelectorAll('.refract-ribbon').forEach(el => {
+          el.style.display = next ? '' : 'none';
+        });
+      });
+
+      const toggleSuperRound = document.getElementById('toggleSuperRound');
+      toggleSuperRound.addEventListener('click', () => {
+        const next = toggleSuperRound.getAttribute('aria-checked') !== 'true';
+        toggleSuperRound.setAttribute('aria-checked', String(next));
+        root.style.setProperty('--r-outer', next ? '28px' : '18px');
+        root.style.setProperty('--card-pad', next ? '12px' : '8px');
+        showToast(next ? '超圆角 28/12/16px' : '紧凑同心 18/8/10px');
+      });
+
+      const toggleMarquee = document.getElementById('toggleMarquee');
+      const marqueeShell = document.getElementById('marqueeShell');
+      toggleMarquee.addEventListener('click', () => {
+        const next = toggleMarquee.getAttribute('aria-checked') !== 'true';
+        toggleMarquee.setAttribute('aria-checked', String(next));
+        marqueeShell.style.display = next ? '' : 'none';
+      });
+
+      /* ------------------------------------------------------------------
+         7. Native <dialog> Inspector with Top-Layer Exit Fallback + Light Dismiss
+         ------------------------------------------------------------------ */
+      const dialog = document.getElementById('inspectorDialog');
+      const inspectorTitle = document.getElementById('inspectorTitle');
+      const inspectorDesc = document.getElementById('inspectorDesc');
+      const inspectorTokens = document.getElementById('inspectorTokens');
+
+      const inspectPresets = {
+        glass: {
+          title: '冰雾液态玻璃 · 物理参数',
+          desc: '顶部 92% 乳白保证文字清晰锐利，底部羽化至 62% 冰透并叠加天青焦散底缘，透出底层斜向折射光带。',
+          tokens: [
+            ['画布基调', '#F8FBFF → #E3EFFD'],
+            ['强调晴蓝', '#75ADF6 / #0A6CFF'],
+            ['同心圆角', '28px / 12px / 16px'],
+            ['光学滤镜', 'blur(24px) saturate(185%)']
+          ]
+        },
+        paper: {
+          title: '暖纸圆滑触感 · 物理参数',
+          desc: '美术馆级高明度暖白纸底配三团柔光极光，零冷白发灰、零土气发黄，用三层扩散软影和黑曜石卡片立住质感。',
+          tokens: [
+            ['纸面画布', '#F2F1EC + 2.6% 纸纹'],
+            ['浅彩内窗', '#DCE5F4 / #E1ECE6'],
+            ['对比锚点', '#0D1220 深海黑曜'],
+            ['阴影体系', 'Inset Rim + 3-Layer Soft']
+          ]
+        },
+        obsidian: {
+          title: '暗夜光学折射 · 物理参数',
+          desc: '深海黑曜画布叠加斜向冷蓝紫光带，卡片边缘带细腻天青焦散高光，暗而不闷、长时间看也不费眼。',
+          tokens: [
+            ['深空画布', '#070B14 → #0A101E'],
+            ['玻璃壳体', 'rgba(24,34,56,0.80→0.56)'],
+            ['焦散高光', '#60A5FA / #38BDF8'],
+            ['正文对比', '#F3F7FF (AAA 级)']
+          ]
+        },
+        chart: {
+          title: '容器克制 × 数据鲜活 · 色彩策略',
+          desc: '90% 界面保持冷静清透，把高纯度晴蓝、翠绿、琥珀、暮紫集中投放到曲线与组成条，扫一眼立刻读懂结构。',
+          tokens: [
+            ['晴蓝主线', '#2563EB → #0EA5E9'],
+            ['语义翠绿', '#10B981'],
+            ['语义暮紫', '#7C5CFA'],
+            ['容器占比', '90% 中性面 / 10% 色彩']
+          ]
+        },
+        anchor: {
+          title: '黑曜石对比锚点 · 视觉平衡原理',
+          desc: '在浅色液态玻璃或暖纸页面里放一张深海黑曜卡片，可以像压纸石一样稳住整屏层次，让浅色显得更干净。',
+          tokens: [
+            ['径向光源', '#1D2B4B → #080D19'],
+            ['顶部高光', 'rgba(148,197,255,0.16)'],
+            ['内行微层', 'rgba(255,255,255,0.065)'],
+            ['正文色值', '#F5F8FF']
+          ]
+        }
+      };
+
+      let currentPresetKey = 'glass';
+
+      function openInspector(key) {
+        currentPresetKey = inspectPresets[key] ? key : root.getAttribute('data-surface') || 'glass';
+        const data = inspectPresets[currentPresetKey];
+        inspectorTitle.textContent = data.title;
+        inspectorDesc.textContent = data.desc;
+        inspectorTokens.innerHTML = data.tokens
+          .map(([k, v]) => `<div class="token-box"><span>${k}</span><code>${v}</code></div>`)
+          .join('');
+        dialog.removeAttribute('data-closing');
+        dialog.showModal();
+      }
+
+      // Feature-detect discrete display transition for top-layer exit fallback
+      let supportsDisplayTransition;
+      function canTransitionDisplay() {
+        if (supportsDisplayTransition !== undefined) return supportsDisplayTransition;
+        if (!window.CSS || !CSS.supports || !CSS.supports('transition-behavior', 'allow-discrete') || !document.body) {
+          return false;
+        }
+        const probe = document.createElement('div');
+        probe.style.cssText = 'transition: display 1s allow-discrete !important; display: block;';
+        document.body.appendChild(probe);
+        getComputedStyle(probe).display;
+        probe.style.display = 'none';
+        supportsDisplayTransition = getComputedStyle(probe).display === 'block';
+        probe.remove();
+        return supportsDisplayTransition;
+      }
+
+      function supportsTopLayerExit() {
+        return Boolean(window.CSS && CSS.supports && CSS.supports('overlay', 'auto') && canTransitionDisplay());
+      }
+
+      async function closeTopLayer(el) {
+        if (!el.open) return;
+        if (!supportsTopLayerExit()) {
+          el.setAttribute('data-closing', '');
+          const anims = el.getAnimations ? el.getAnimations({ subtree: true }) : [];
+          if (anims.length > 0) {
+            await Promise.race([
+              Promise.allSettled(anims.map(a => a.finished)),
+              new Promise(r => setTimeout(r, 400))
+            ]);
+          }
+          if (!el.hasAttribute('data-closing')) return;
+          el.removeAttribute('data-closing');
+        }
+        el.close();
+      }
+
+      dialog.addEventListener('cancel', (e) => {
+        e.preventDefault();
+        closeTopLayer(dialog);
+      });
+
+      // Fallback light-dismiss for Safari / browsers without closedby="any"
+      if (!('closedBy' in HTMLDialogElement.prototype)) {
+        dialog.addEventListener('click', (e) => {
+          if (e.target !== dialog) return;
+          const rect = dialog.getBoundingClientRect();
+          const inside = rect.top <= e.clientY && e.clientY <= rect.top + rect.height &&
+                         rect.left <= e.clientX && e.clientX <= rect.left + rect.width;
+          if (!inside) closeTopLayer(dialog);
+        });
+      }
+
+      document.getElementById('closeDialogBtn').addEventListener('click', () => closeTopLayer(dialog));
+      document.getElementById('openInspectorBtn').addEventListener('click', () => openInspector(root.getAttribute('data-surface')));
+      document.querySelectorAll('[data-inspect]').forEach(btn => {
+        btn.addEventListener('click', () => openInspector(btn.dataset.inspect));
+      });
+      document.getElementById('dialogCopyBtn').addEventListener('click', () => {
+        const d = inspectPresets[currentPresetKey];
+        const summary = `${d.title}\n` + d.tokens.map(([k, v]) => `- ${k}: ${v}`).join('\n');
+        copyText(summary, '已复制当前材质参数');
+      });
+
+      /* ------------------------------------------------------------------
+         Initial Layout Sync (Immediate + Fonts Ready + Resize)
+         ------------------------------------------------------------------ */
+      function syncAllLenses() {
+        const activeNav = navSeg.querySelector('[aria-selected="true"]');
+        const activeSurf = surfaceSeg.querySelector('[aria-pressed="true"]');
+        positionLens(navSeg, navLens, activeNav);
+        positionLens(surfaceSeg, surfaceLens, activeSurf);
+      }
+
+      applySurface(root.getAttribute('data-surface') || 'glass', false);
+      switchView('overview');
+      renderDeck();
+      requestAnimationFrame(syncAllLenses);
+      if (document.fonts && document.fonts.ready) {
+        document.fonts.ready.then(syncAllLenses);
+      }
+      window.addEventListener('resize', syncAllLenses);
+    })();
+  </script>
+</body>
+</html>

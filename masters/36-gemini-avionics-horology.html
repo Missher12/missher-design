@@ -1,0 +1,223 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>精密航空仪表与机械表盘 · Avionics & Horology HUD</title>
+<style>
+:root {
+  --bg: #0A0C0F;
+  --bezel: #14181E;
+  --dial: #0D1014;
+  --ink: #EEF2F7;
+  --muted: #7F8B9C;
+  --amber: #FFB020;
+  --emerald: #2CE684;
+  --crimson: #FF4D4F;
+  --line: rgba(255, 255, 255, 0.10);
+  --mono: ui-monospace, "SF Mono", "JetBrains Mono", Menlo, monospace;
+  --sans: -apple-system, BlinkMacSystemFont, "SF Pro Text", "PingFang SC", sans-serif;
+}
+* { box-sizing: border-box; margin: 0; }
+body {
+  font-family: var(--sans);
+  background: radial-gradient(60% 45% at 50% 0%, rgba(44, 230, 132, 0.08), transparent 60%), var(--bg);
+  color: var(--ink);
+  min-height: 100vh;
+  overflow-x: clip;
+  -webkit-font-smoothing: antialiased;
+  font-variant-numeric: tabular-nums;
+}
+button { font: inherit; color: inherit; border: 0; background: none; cursor: pointer; }
+
+.cockpit { max-width: 1220px; margin: 0 auto; padding: 22px clamp(16px, 3vw, 34px) 52px; display: grid; gap: 18px; }
+
+.inst-bar {
+  background: var(--bezel);
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  padding: 12px 18px;
+  display: flex; align-items: center; justify-content: space-between; gap: 14px; flex-wrap: wrap;
+  box-shadow: inset 0 1px 0 rgba(255,255,255,0.08);
+}
+.callsign { display: flex; align-items: center; gap: 12px; }
+.led-ok { width: 10px; height: 10px; border-radius: 50%; background: var(--emerald); box-shadow: 0 0 10px var(--emerald); }
+.callsign h1 { font-family: var(--mono); font-size: 15px; font-weight: 800; letter-spacing: 0.06em; }
+.callsign small { display: block; font-size: 11.5px; color: var(--muted); }
+
+.bus-seg { display: inline-flex; padding: 3px; border-radius: 10px; background: var(--dial); border: 1px solid var(--line); gap: 3px; }
+.bus-seg button { height: 30px; padding: 0 12px; border-radius: 7px; font-family: var(--mono); font-size: 11.5px; font-weight: 700; color: var(--muted); }
+.bus-seg button.active { background: var(--amber); color: #0A0C0F; }
+
+/* 3 Precision Swiss Mechanical / Avionics Dials */
+.dials-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px; }
+.dial-card {
+  background: var(--bezel);
+  border: 1px solid var(--line);
+  border-radius: 22px;
+  padding: 20px;
+  display: flex; flex-direction: column; align-items: center; gap: 14px;
+  box-shadow: inset 0 1px 0 rgba(255,255,255,0.07), 0 18px 40px -24px rgba(0,0,0,0.75);
+}
+.dial-head { width: 100%; display: flex; justify-content: space-between; font-family: var(--mono); font-size: 11px; color: var(--muted); }
+.gauge-face {
+  width: 176px; height: 176px; border-radius: 50%;
+  background:
+    repeating-conic-gradient(from -135deg, rgba(255,255,255,0.22) 0deg 1.5deg, transparent 1.5deg 15deg),
+    radial-gradient(circle, #14181F 0%, #0A0C10 72%);
+  border: 2px solid rgba(255,255,255,0.14);
+  padding: 12px;
+  display: grid; place-items: center;
+  position: relative;
+}
+.gauge-core {
+  width: 100%; height: 100%; border-radius: 50%;
+  background: var(--dial);
+  border: 1px solid rgba(255,255,255,0.08);
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  position: relative;
+}
+.needle {
+  position: absolute; bottom: 50%; left: 50%;
+  width: 2.5px; height: 54px; margin-left: -1.25px;
+  transform-origin: bottom center;
+  background: linear-gradient(180deg, var(--c, var(--emerald)), transparent);
+  border-radius: 99px;
+  transition: transform 320ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+.gauge-core strong { font-family: var(--mono); font-size: 26px; font-weight: 800; position: relative; z-index: 2; }
+.gauge-core small { font-family: var(--mono); font-size: 10.5px; color: var(--muted); position: relative; z-index: 2; }
+.dial-foot { width: 100%; display: flex; justify-content: space-between; font-size: 12px; color: var(--muted); padding-top: 8px; border-top: 1px solid var(--line); }
+.dial-foot strong { font-family: var(--mono); color: var(--ink); }
+
+/* Lower Avionics Horizon & Telemetry Strip */
+.lower-grid { display: grid; grid-template-columns: minmax(0, 1.35fr) minmax(0, 0.85fr); gap: 18px; }
+.panel {
+  background: var(--bezel); border: 1px solid var(--line); border-radius: 20px; padding: 18px 20px;
+  display: grid; gap: 14px;
+}
+.telem-rows { display: grid; gap: 8px; }
+.t-row {
+  display: grid; grid-template-columns: 120px 1fr 72px; align-items: center; gap: 12px;
+  font-family: var(--mono); font-size: 12px;
+}
+.t-track { height: 7px; border-radius: 99px; background: var(--dial); border: 1px solid var(--line); overflow: hidden; }
+.t-track i { display: block; height: 100%; background: var(--emerald); transition: width 260ms ease; }
+.t-track i.amber { background: var(--amber); }
+
+.check-pills { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.chk {
+  padding: 10px 12px; border-radius: 12px; background: var(--dial); border: 1px solid var(--line);
+  display: flex; justify-content: space-between; align-items: center; font-family: var(--mono); font-size: 11.5px;
+}
+.chk span { color: var(--emerald); font-weight: 700; }
+
+@media (max-width: 960px) { .dials-3, .lower-grid { grid-template-columns: 1fr; } }
+@media (max-width: 560px) { .check-pills { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body>
+<main class="cockpit">
+  <header class="inst-bar">
+    <div class="callsign">
+      <span class="led-ok"></span>
+      <div>
+        <h1>AVIONICS · 精密航空与机械遥测仪</h1>
+        <small>哑光航电炭黑 × 瑞士微刻度表盘 × 琥珀/翡翠双色指针</small>
+      </div>
+    </div>
+    <div class="bus-seg" id="busSeg">
+      <button type="button" class="active" data-m="cruise">巡航常态</button>
+      <button type="button" data-m="boost">峰值满载</button>
+      <button type="button" data-m="eco">静默低功耗</button>
+    </div>
+  </header>
+
+  <section class="dials-3">
+    <article class="dial-card">
+      <div class="dial-head"><span>INST 01 · CPU LOAD</span><span style="color:var(--emerald);">NOMINAL</span></div>
+      <div class="gauge-face">
+        <div class="gauge-core">
+          <span class="needle" id="nCpu" style="transform:rotate(-24deg);--c:var(--emerald);"></span>
+          <strong id="vCpu">42%</strong><small>12-CORE M4</small>
+        </div>
+      </div>
+      <div class="dial-foot"><span>核心温度</span><strong id="tCpu">46.2 °C</strong></div>
+    </article>
+
+    <article class="dial-card">
+      <div class="dial-head"><span>INST 02 · POWER BUS</span><span style="color:var(--amber);">96W PD</span></div>
+      <div class="gauge-face">
+        <div class="gauge-core">
+          <span class="needle" id="nPwr" style="transform:rotate(18deg);--c:var(--amber);"></span>
+          <strong id="vPwr">24.8W</strong><small>SYSTEM DRAW</small>
+        </div>
+      </div>
+      <div class="dial-foot"><span>充电上限保护</span><strong>80% LOCK</strong></div>
+    </article>
+
+    <article class="dial-card">
+      <div class="dial-head"><span>INST 03 · UPLINK</span><span style="color:var(--emerald);">WI-FI 6E</span></div>
+      <div class="gauge-face">
+        <div class="gauge-core">
+          <span class="needle" id="nNet" style="transform:rotate(36deg);--c:var(--emerald);"></span>
+          <strong id="vNet">148</strong><small>MB / SEC</small>
+        </div>
+      </div>
+      <div class="dial-foot"><span>端到端抖动</span><strong id="tNet">2.4 ms</strong></div>
+    </article>
+  </section>
+
+  <section class="lower-grid">
+    <article class="panel">
+      <div class="dial-head"><span>SUBSYSTEM TELEMETRY MATRIX</span><span>1000Hz POLL</span></div>
+      <div class="telem-rows">
+        <div class="t-row"><span>GPU SHADER</span><div class="t-track"><i id="bGpu" style="width:38%"></i></div><strong id="pGpu" style="text-align:right;">38%</strong></div>
+        <div class="t-row"><span>UNIFIED RAM</span><div class="t-track"><i class="amber" id="bRam" style="width:64%"></i></div><strong id="pRam" style="text-align:right;">64%</strong></div>
+        <div class="t-row"><span>NVME I/O</span><div class="t-track"><i id="bIo" style="width:28%"></i></div><strong id="pIo" style="text-align:right;">28%</strong></div>
+        <div class="t-row"><span>FAN RPM</span><div class="t-track"><i class="amber" id="bFan" style="width:32%"></i></div><strong id="pFan" style="text-align:right;">1,420</strong></div>
+      </div>
+    </article>
+
+    <aside class="panel">
+      <div class="dial-head"><span>PRE-FLIGHT CHECKLIST</span><span style="color:var(--emerald);">ALL PASS</span></div>
+      <div class="check-pills">
+        <div class="chk"><strong>THERMAL</strong><span>OK</span></div>
+        <div class="chk"><strong>BATTERY</strong><span>98.6%</span></div>
+        <div class="chk"><strong>SMC BUS</strong><span>SYNC</span></div>
+        <div class="chk"><strong>DAEMON</strong><span>LIVE</span></div>
+      </div>
+    </aside>
+  </section>
+</main>
+
+<script>
+const presets = {
+  cruise: { cpu: ['42%', -24, '46.2 °C'], pwr: ['24.8W', 18], net: ['148', 36, '2.4 ms'], bars: [38, 64, 28, 32, '1,420'] },
+  boost: { cpu: ['88%', 74, '76.8 °C'], pwr: ['78.4W', 82], net: ['412', 92, '1.8 ms'], bars: [91, 84, 72, 78, '3,860'] },
+  eco: { cpu: ['14%', -78, '34.5 °C'], pwr: ['8.2W', -64], net: ['28', -58, '4.1 ms'], bars: [12, 42, 9, 10, '0 RPM'] }
+};
+document.getElementById('busSeg').addEventListener('click', e => {
+  const b = e.target.closest('button[data-m]'); if (!b) return;
+  document.querySelectorAll('#busSeg button').forEach(x => x.classList.toggle('active', x === b));
+  const d = presets[b.dataset.m];
+  document.getElementById('vCpu').textContent = d.cpu[0];
+  document.getElementById('nCpu').style.transform = `rotate(${d.cpu[1]}deg)`;
+  document.getElementById('tCpu').textContent = d.cpu[2];
+  document.getElementById('vPwr').textContent = d.pwr[0];
+  document.getElementById('nPwr').style.transform = `rotate(${d.pwr[1]}deg)`;
+  document.getElementById('vNet').textContent = d.net[0];
+  document.getElementById('nNet').style.transform = `rotate(${d.net[1]}deg)`;
+  document.getElementById('tNet').textContent = d.net[2];
+  document.getElementById('bGpu').style.width = d.bars[0] + '%';
+  document.getElementById('pGpu').textContent = d.bars[0] + '%';
+  document.getElementById('bRam').style.width = d.bars[1] + '%';
+  document.getElementById('pRam').textContent = d.bars[1] + '%';
+  document.getElementById('bIo').style.width = d.bars[2] + '%';
+  document.getElementById('pIo').textContent = d.bars[2] + '%';
+  document.getElementById('bFan').style.width = d.bars[3] + '%';
+  document.getElementById('pFan').textContent = d.bars[4];
+});
+</script>
+</body>
+</html>

@@ -1,0 +1,227 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Oil UI · 艺术纸感与动效全分类交互展台</title>
+<style>
+:root {
+  --canvas: #FAF8F1; --surface: #FFFFFF; --well: #F3F0E6;
+  --ink-1: #1F1E1B; --ink-2: #6A675E; --ink-3: #969287;
+  --charcoal: #242422; --sage: #3D5A47; --sage-soft: #E5EFE8;
+  --line: rgba(31,30,27,0.08);
+  --ease: cubic-bezier(0.22, 1, 0.36, 1);
+  --serif: "Songti SC", "STSong", Georgia, serif;
+  --sans: -apple-system, BlinkMacSystemFont, "PingFang SC", sans-serif;
+  --mono: ui-monospace, "SF Mono", Menlo, monospace;
+}
+* { box-sizing: border-box; margin: 0; }
+body { font-family: var(--sans); background: var(--canvas); color: var(--ink-1); padding: 26px clamp(16px,3vw,36px) 56px; overflow-x: hidden; font-variant-numeric: tabular-nums; }
+button { font: inherit; color: inherit; border: 0; background: none; cursor: pointer; }
+.wrap { max-width: 1120px; margin: 0 auto; display: grid; grid-template-columns: minmax(0, 1fr); gap: 22px; }
+header { display: flex; justify-content: space-between; align-items: center; gap: 14px; flex-wrap: wrap; border-bottom: 1px solid var(--line); padding-bottom: 16px; }
+h1 { font-family: var(--serif); font-size: clamp(22px,2.8vw,30px); font-weight: 700; letter-spacing: -0.02em; }
+.sub { font-size: 13px; color: var(--ink-2); margin-top: 4px; }
+.ext { height: 36px; padding: 0 16px; border-radius: 9999px; background: var(--charcoal); color: #FAF8F1; text-decoration: none; display: inline-flex; align-items: center; font-size: 13px; font-weight: 500; }
+
+.grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; }
+.box { background: var(--surface); border: 1px solid var(--line); border-radius: 24px; padding: 18px; display: grid; gap: 14px; align-content: start; box-shadow: 0 10px 26px -18px rgba(31,30,27,0.12); }
+.box-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+.box-title { font-size: 14px; font-weight: 600; }
+.tag { font-size: 11px; padding: 3px 9px; border-radius: 9999px; background: var(--sage-soft); color: var(--sage); font-weight: 600; }
+
+/* 1. Painterly Frame + CLI */
+.oil-frame { padding: 14px; border-radius: 20px; background: linear-gradient(135deg, #B5C5D6 0%, #D9C4B4 52%, #7D9589 100%); }
+.oil-inner { background: #FFF; border-radius: 14px; padding: 18px; display: grid; gap: 10px; box-shadow: 0 14px 30px -16px rgba(24,24,20,0.22); }
+.cli { display: flex; justify-content: space-between; align-items: center; gap: 10px; background: var(--well); border-radius: 10px; padding: 8px 10px 8px 12px; font-family: var(--mono); font-size: 12px; }
+.cli button { background: #FFF; border: 1px solid var(--line); border-radius: 7px; padding: 4px 10px; font-family: var(--sans); font-size: 12px; font-weight: 600; }
+
+/* 2. Fan Spread Deck (扇形展开) */
+.fan-stage { height: 152px; background: var(--well); border-radius: 16px; display: grid; place-items: center; position: relative; overflow: hidden; cursor: pointer; }
+.fan-card {
+  position: absolute; width: 108px; height: 124px; border-radius: 14px;
+  padding: 12px; display: flex; flex-direction: column; justify-content: space-between;
+  font-size: 12px; font-weight: 600; color: #FFF;
+  box-shadow: 0 12px 24px -10px rgba(31,30,27,0.28);
+  transition: transform 420ms var(--ease);
+  transform-origin: bottom center;
+}
+.fan-card:nth-child(1) { background: linear-gradient(155deg,#5F7B8E,#3C5161); transform: rotate(-6deg) translateX(-14px); }
+.fan-card:nth-child(2) { background: linear-gradient(155deg,#5A7562,#364D3E); transform: rotate(0deg); }
+.fan-card:nth-child(3) { background: linear-gradient(155deg,#A47E68,#765643); transform: rotate(6deg) translateX(14px); }
+.fan-stage.spread .fan-card:nth-child(1) { transform: rotate(-18deg) translate(-72px, -6px); }
+.fan-stage.spread .fan-card:nth-child(2) { transform: rotate(0deg) translateY(-14px) scale(1.04); }
+.fan-stage.spread .fan-card:nth-child(3) { transform: rotate(18deg) translate(72px, -6px); }
+
+/* 3. 3D Flip Collector Card (翻转卡片) */
+.flip-wrap { perspective: 900px; height: 152px; cursor: pointer; }
+.flip-inner { position: relative; width: 100%; height: 100%; transition: transform 560ms var(--ease); transform-style: preserve-3d; }
+.flip-wrap.flipped .flip-inner { transform: rotateY(180deg); }
+.flip-face {
+  position: absolute; inset: 0; backface-visibility: hidden; border-radius: 16px; padding: 18px;
+  display: flex; flex-direction: column; justify-content: space-between;
+}
+.flip-front { background: linear-gradient(135deg, #242422 0%, #3A3832 60%, #242422 100%); color: #FAF8F1; }
+.flip-back { background: var(--well); border: 1px solid var(--line); color: var(--ink-1); transform: rotateY(180deg); }
+
+/* 4. Swipe Card Stack (叠卡滑走) & Seamless Bag */
+.swipe-card {
+  background: var(--well); border-radius: 16px; padding: 16px;
+  display: flex; justify-content: space-between; align-items: center; gap: 12px;
+  transition: transform 320ms var(--ease), opacity 260ms ease;
+}
+.swipe-card.fly-left { transform: translateX(-80px) rotate(-8deg); opacity: 0; }
+.swipe-card.fly-right { transform: translateX(80px) rotate(8deg); opacity: 0; }
+.btn-row { display: flex; gap: 8px; flex-wrap: wrap; }
+.btn-dark { height: 34px; padding: 0 14px; border-radius: 10px; background: var(--charcoal); color: #FAF8F1; font-size: 12.5px; font-weight: 500; transition: transform 180ms var(--ease); }
+.btn-sage { height: 34px; padding: 0 14px; border-radius: 9999px; background: var(--sage); color: #FFF; font-size: 12.5px; font-weight: 500; }
+.btn-soft { height: 34px; padding: 0 14px; border-radius: 10px; background: var(--well); color: var(--ink-1); border: 1px solid var(--line); font-size: 12.5px; }
+.btn-dark:active, .btn-sage:active { transform: scale(0.96); }
+
+/* 5. Underline Filter Tabs + Revenue Morph */
+.tabs { display: flex; gap: 18px; border-bottom: 1px solid var(--line); overflow-x: auto; }
+.tabs button { padding: 8px 0 10px; font-size: 13px; color: var(--ink-2); border-bottom: 2px solid transparent; white-space: nowrap; }
+.tabs button.on { color: var(--ink-1); font-weight: 600; border-bottom-color: var(--ink-1); }
+.mini-bars { display: grid; grid-template-columns: repeat(6, minmax(0,1fr)); gap: 8px; height: 84px; align-items: end; background: var(--well); padding: 10px; border-radius: 12px; }
+.mini-bars i { display: block; border-radius: 6px; background: #C2D0C7; transition: height 320ms var(--ease), background 200ms ease; }
+.mini-bars i.hi { background: var(--sage); }
+
+@media (max-width: 780px) { .grid { grid-template-columns: minmax(0, 1fr); } }
+@media (prefers-reduced-motion: reduce) { * { transition-duration: 0.01ms !important; } }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div>
+      <h1>东方纸感与卡片编排动效实验室</h1>
+      <p class="sub">暖调米白画纸体系、油画外框内卡容器、六大卡片编排与一镜到底转场实景</p>
+    </div>
+    <span class="tag" style="padding:7px 14px;border-radius:9999px;background:#242422;color:#FAF8F1;font-size:12.5px;font-weight:600;">25 项交互动效</span>
+  </header>
+
+  <section class="grid">
+    <div class="box">
+      <div class="box-head"><span class="box-title">油画渐变外框内卡 &amp; 指令复制条</span><span class="tag">核心画纸样式</span></div>
+      <div class="oil-frame">
+        <div class="oil-inner">
+          <div style="font-family:var(--serif);font-size:21px;font-weight:700;">让界面更有设计感。</div>
+          <p style="font-size:12.5px;color:var(--ink-2);">26px 低饱和油画框包裹 18px 纯白圆角卡，告别塑料感。</p>
+          <div class="cli"><code>design-kit --style paper-motion</code><button type="button" id="copyCli">复制</button></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="box">
+      <div class="box-head"><span class="box-title">扇形展开（Fan Spread Deck）</span><span class="tag">点画布展开</span></div>
+      <div class="fan-stage" id="fanStage" title="点击展开或收起扇形卡组">
+        <div class="fan-card"><span>01</span><span>晨雾池塘</span></div>
+        <div class="fan-card"><span>02</span><span>青瓷执壶</span></div>
+        <div class="fan-card"><span>03</span><span>暮色水岸</span></div>
+      </div>
+      <p style="font-size:12px;color:var(--ink-2);" id="fanHint">点击上方卡片组，体验折扇式弹簧展开与收拢。</p>
+    </div>
+
+    <div class="box">
+      <div class="box-head"><span class="box-title">3D 翻转藏家卡（Flip & Sheen）</span><span class="tag">点击翻转</span></div>
+      <div class="flip-wrap" id="flipCard">
+        <div class="flip-inner">
+          <div class="flip-face flip-front">
+            <div style="display:flex;justify-content:space-between;font-size:12px;opacity:.75;"><span>暮色器物 · 藏家卡</span><span>NO. 8842</span></div>
+            <div><strong style="font-family:var(--serif);font-size:18px;">周予安 · 常客席位</strong><div style="font-size:11.5px;opacity:.68;margin-top:3px;">点击卡片 3D 翻面查看近期消费</div></div>
+          </div>
+          <div class="flip-face flip-back">
+            <strong style="font-size:13px;">近期器物与茶席消费</strong>
+            <div style="display:grid;gap:6px;font-size:12px;color:var(--ink-2);">
+              <div style="display:flex;justify-content:space-between;"><span>松风茶室 · 雅集茶席</span><strong>-¥168</strong></div>
+              <div style="display:flex;justify-content:space-between;"><span>雾青执壶 · 480ml</span><strong>-¥268</strong></div>
+              <div style="display:flex;justify-content:space-between;"><span>池畔书店 · 器物志年刊</span><strong>-¥128</strong></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="box">
+      <div class="box-head"><span class="box-title">叠卡滑走 & 一镜到底购物袋</span><span class="tag" id="bagCount">购物袋 1</span></div>
+      <div class="swipe-card" id="swipeCard">
+        <div>
+          <strong id="spotName" style="font-size:14px;">松风茶室 · 西湖畔</strong>
+          <div id="spotSub" style="font-size:12px;color:var(--ink-2);margin-top:2px;">步行 6 分钟 · 推荐秋季器皿雅集</div>
+        </div>
+        <button type="button" class="btn-sage" id="bagBtn">+ 加入</button>
+      </div>
+      <div class="btn-row">
+        <button type="button" class="btn-soft" id="swipeSkip">✕ 跳过飞走</button>
+        <button type="button" class="btn-dark" id="swipeLike">♥ 想再去（下一张）</button>
+      </div>
+    </div>
+
+    <div class="box" style="grid-column:1/-1;">
+      <div class="box-head"><span class="box-title">底线筛选条 & 收入看板平滑形变（日 / 周 / 月）</span><span class="tag" id="tabReadout">本周 · ¥42,800</span></div>
+      <div class="tabs" id="oilTabs">
+        <button type="button" class="on" data-k="week">本周趋势</button>
+        <button type="button" data-k="month">月度归档</button>
+        <button type="button" data-k="art">艺术官网画风</button>
+        <button type="button" data-k="motion">25 项动效清单</button>
+      </div>
+      <div class="mini-bars" id="oilBars">
+        <i style="height:44%"></i><i style="height:68%"></i><i style="height:56%"></i><i class="hi" style="height:92%"></i><i style="height:74%"></i><i style="height:62%"></i>
+      </div>
+    </div>
+  </section>
+</div>
+<script>
+document.getElementById('copyCli').addEventListener('click', function () {
+  navigator.clipboard?.writeText('请采用东方暖纸画框与弹簧卡片编排动效来构建页面，保留同心圆角、柔和纸感层次与顺滑入场微交互。').catch(() => {});
+  this.textContent = '已复制 ✓';
+  setTimeout(() => { this.textContent = '复制'; }, 1400);
+});
+const fan = document.getElementById('fanStage');
+fan.addEventListener('click', () => {
+  const on = fan.classList.toggle('spread');
+  document.getElementById('fanHint').textContent = on ? '已折扇展开（再次点击平滑收拢）' : '点击上方卡片组，体验折扇式弹簧展开与收拢。';
+});
+document.getElementById('flipCard').addEventListener('click', function () { this.classList.toggle('flipped'); });
+
+const spots = [
+  ['松风茶室 · 西湖畔', '步行 6 分钟 · 推荐秋季器皿雅集'],
+  ['南山器室 · 老街区', '步行 9 分钟 · 手拉坯青瓷特展'],
+  ['暮色渡口 · 水岸线', '步行 12 分钟 · 傍晚写生与咖啡']
+];
+let si = 0, bag = 1;
+function swipe(dir) {
+  const card = document.getElementById('swipeCard');
+  card.classList.add(dir === 'left' ? 'fly-left' : 'fly-right');
+  setTimeout(() => {
+    si = (si + 1) % spots.length;
+    document.getElementById('spotName').textContent = spots[si][0];
+    document.getElementById('spotSub').textContent = spots[si][1];
+    card.classList.remove('fly-left', 'fly-right');
+  }, 240);
+}
+document.getElementById('swipeSkip').addEventListener('click', () => swipe('left'));
+document.getElementById('swipeLike').addEventListener('click', () => swipe('right'));
+document.getElementById('bagBtn').addEventListener('click', function () {
+  bag += 1;
+  document.getElementById('bagCount').textContent = `购物袋 ${bag}`;
+  this.textContent = '已加入 ✓';
+  setTimeout(() => { this.textContent = '+ 加入'; }, 900);
+});
+
+const barSets = {
+  week: { label: '本周 · ¥42,800', h: [44, 68, 56, 92, 74, 62] },
+  month: { label: '月度 · ¥186,400', h: [62, 54, 80, 72, 95, 84] },
+  art: { label: '冰川 / 暗房 / 晴空 3 大画风', h: [78, 86, 64, 90, 70, 82] },
+  motion: { label: '6 卡片物理 + 19 场景微交互', h: [58, 74, 88, 96, 80, 92] }
+};
+document.getElementById('oilTabs').addEventListener('click', e => {
+  const b = e.target.closest('button[data-k]'); if (!b) return;
+  document.querySelectorAll('#oilTabs button').forEach(x => x.classList.toggle('on', x === b));
+  const d = barSets[b.dataset.k];
+  document.getElementById('tabReadout').textContent = d.label;
+  document.querySelectorAll('#oilBars i').forEach((bar, i) => { bar.style.height = d.h[i] + '%'; });
+});
+</script>
+</body>
+</html>

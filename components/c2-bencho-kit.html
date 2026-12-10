@@ -1,0 +1,212 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Bencho · 43 项 AI Agent 微交互块实景展台</title>
+<style>
+:root {
+  --canvas: #FFFFFF; --well: #F4F4F6; --ink: #111113; --ink-2: #666670;
+  --ok: #10B981; --accent: #4F46E5; --line: rgba(17,17,19,0.08);
+  --ease: cubic-bezier(0.22, 1, 0.36, 1);
+  --font: -apple-system, BlinkMacSystemFont, "SF Pro Display", "PingFang SC", sans-serif;
+  --mono: ui-monospace, "SF Mono", Menlo, monospace;
+}
+* { box-sizing: border-box; margin: 0; }
+body {
+  font-family: var(--font);
+  background-color: var(--canvas);
+  background-image: radial-gradient(rgba(17,17,19,0.07) 1px, transparent 1px);
+  background-size: 20px 20px;
+  color: var(--ink);
+  padding: 26px clamp(16px,3vw,36px) 56px;
+  overflow-x: hidden;
+  font-variant-numeric: tabular-nums;
+}
+button, input { font: inherit; color: inherit; border: 0; background: none; }
+button { cursor: pointer; }
+.wrap { max-width: 1120px; margin: 0 auto; display: grid; grid-template-columns: minmax(0,1fr); gap: 20px; }
+header { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; }
+h1 { font-size: clamp(22px,2.8vw,28px); font-weight: 800; letter-spacing: -0.03em; }
+.ext { height: 36px; padding: 0 16px; border-radius: 9999px; background: var(--ink); color: #FFF; text-decoration: none; display: inline-flex; align-items: center; font-size: 13px; font-weight: 600; }
+
+.grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+.well { background: var(--well); border-radius: 26px; padding: 10px; border: 1px solid rgba(17,17,19,0.05); }
+.card { background: #FFF; border-radius: 18px; padding: 18px; border: 1px solid var(--line); display: grid; gap: 12px; height: 100%; align-content: start; }
+.head { display: flex; justify-content: space-between; align-items: center; font-size: 13px; font-weight: 600; }
+.sub { font-size: 11.5px; color: var(--ink-2); font-weight: 500; font-family: var(--mono); }
+
+/* Huddle */
+.huddle { background: var(--ink); color: #FFF; border-radius: 9999px; padding: 8px 10px 8px 12px; display: flex; justify-content: space-between; align-items: center; gap: 10px; }
+.avs { display: flex; }
+.avs i { width: 24px; height: 24px; border-radius: 50%; border: 2px solid var(--ink); margin-left: -6px; display: grid; place-items: center; font-size: 10px; font-style: normal; font-weight: 700; }
+.avs i:first-child { margin-left: 0; background: #6366F1; }
+.avs i:nth-child(2) { background: #10B981; }
+.avs i:nth-child(3) { background: #F59E0B; }
+.join { height: 30px; padding: 0 14px; border-radius: 9999px; background: var(--ok); color: #FFF; font-size: 12px; font-weight: 600; transition: transform 180ms var(--ease); }
+.join:active { transform: scale(0.95); }
+
+/* Context Meter */
+.meter-bar { height: 12px; border-radius: 9999px; background: var(--well); overflow: hidden; display: flex; gap: 2px; padding: 2px; }
+.meter-bar span { height: 100%; border-radius: 9999px; transition: width 320ms var(--ease); }
+.meter-legend { display: flex; flex-wrap: wrap; gap: 8px; font-size: 11.5px; color: var(--ink-2); }
+.meter-legend b { display: inline-flex; align-items: center; gap: 5px; font-weight: 500; }
+.meter-legend i { width: 8px; height: 8px; border-radius: 50%; display: block; }
+
+/* Rolling Counter + Emoji Reactions */
+.counter-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.big-num { font-family: var(--mono); font-size: 30px; font-weight: 800; letter-spacing: -0.03em; }
+.pill-btn { height: 32px; padding: 0 12px; border-radius: 9999px; background: var(--well); border: 1px solid var(--line); font-size: 12.5px; font-weight: 600; transition: transform 160ms var(--ease), background 160ms ease; }
+.pill-btn:active { transform: scale(0.94); }
+.pill-btn.on { background: var(--ink); color: #FFF; border-color: transparent; }
+
+/* Liquid Toggle & Wake Slider */
+.sw-row { display: flex; justify-content: space-between; align-items: center; padding: 9px 12px; border-radius: 12px; background: var(--well); font-size: 13px; font-weight: 500; }
+.sw { width: 44px; height: 24px; border-radius: 9999px; background: #D4D4DC; padding: 2px; display: flex; align-items: center; transition: background 200ms ease; }
+.sw[aria-checked="true"] { background: var(--ink); }
+.sw i { width: 20px; height: 20px; border-radius: 9999px; background: #FFF; transition: transform 260ms var(--ease), width 160ms ease; display: block; }
+.sw[aria-checked="true"] i { transform: translateX(20px); }
+.sw:active i { width: 24px; }
+
+.wake-ticks { display: flex; align-items: flex-end; gap: 4px; height: 42px; padding: 6px 10px; background: var(--well); border-radius: 12px; }
+.wake-ticks span { flex: 1; border-radius: 9999px; background: #C8C8D2; transition: height 180ms var(--ease), background 180ms ease; }
+
+/* Slide to Confirm */
+.slide-track { position: relative; height: 44px; border-radius: 9999px; background: var(--well); border: 1px solid var(--line); padding: 4px; display: flex; align-items: center; justify-content: center; font-size: 12.5px; font-weight: 600; color: var(--ink-2); overflow: hidden; }
+.slide-knob { position: absolute; left: 4px; top: 4px; height: 34px; width: 64px; border-radius: 9999px; background: var(--ink); color: #FFF; display: grid; place-items: center; font-size: 12px; transition: left 380ms var(--ease), background 240ms ease; }
+.slide-track.done { background: #E9FAF3; color: #065F46; border-color: rgba(16,185,129,0.28); }
+.slide-track.done .slide-knob { left: calc(100% - 68px); background: var(--ok); }
+
+/* Signature Pad */
+canvas#sig { width: 100%; height: 96px; background: var(--well); border-radius: 12px; cursor: crosshair; touch-action: none; display: block; }
+
+@media (max-width: 780px) { .grid { grid-template-columns: minmax(0,1fr); } }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div>
+      <h1>AI 灵动微交互实验室</h1>
+      <p style="font-size:13px;color:var(--ink-2);margin-top:3px;">覆盖实时协作语音条、上下文用量刻度、弹簧滑块、翻滚计数、液态开关、滑动确认与手写签名板</p>
+    </div>
+    <span style="padding:7px 14px;border-radius:9999px;background:#111318;color:#FFF;font-size:12.5px;font-weight:600;">43 项微交互块</span>
+  </header>
+
+  <section class="grid">
+    <div class="well"><div class="card">
+      <div class="head"><span>Huddle 实时协作 & Emoji 回应</span><span class="sub" style="color:var(--ok);">● Live</span></div>
+      <div class="huddle">
+        <div style="display:flex;align-items:center;gap:10px;"><div class="avs"><i>I</i><i>T</i><i>M</i></div><span style="font-size:12.5px;font-weight:600;">Design Sync</span></div>
+        <button type="button" class="join" id="joinBtn">Join huddle</button>
+      </div>
+      <div style="display:flex;gap:6px;flex-wrap:wrap;" id="emojiRow">
+        <button type="button" class="pill-btn" data-e="🔥">🔥 <span>12</span></button>
+        <button type="button" class="pill-btn on" data-e="⚡">⚡ <span>28</span></button>
+        <button type="button" class="pill-btn" data-e="👏">👏 <span>9</span></button>
+      </div>
+    </div></div>
+
+    <div class="well"><div class="card">
+      <div class="head"><span>Context Meter · AI 上下文占用仪</span><span class="sub" id="ctxTxt">175.6K / 200K</span></div>
+      <div class="meter-bar" id="meterBar">
+        <span style="width:36%;background:#111113;"></span>
+        <span style="width:24%;background:#4F46E5;"></span>
+        <span style="width:16%;background:#10B981;"></span>
+        <span style="width:12%;background:#F59E0B;"></span>
+      </div>
+      <div class="meter-legend">
+        <b><i style="background:#111113;"></i>Chat</b>
+        <b><i style="background:#4F46E5;"></i>Files</b>
+        <b><i style="background:#10B981;"></i>Tools</b>
+        <b><i style="background:#F59E0B;"></i>Memory</b>
+      </div>
+      <button type="button" class="pill-btn" id="compactBtn" style="justify-self:start;">一键 Compact 压缩上下文</button>
+    </div></div>
+
+    <div class="well"><div class="card">
+      <div class="head"><span>Wake Slider 波浪刻度 & Liquid Toggle</span><span class="sub" id="wakeVal">68%</span></div>
+      <div class="wake-ticks" id="wakeTicks"></div>
+      <input type="range" id="wakeRange" min="0" max="100" value="68" style="width:100%;accent-color:#111113;">
+      <div class="sw-row"><span>Liquid Toggle 液态粘滞开关</span><button type="button" class="sw" role="switch" aria-checked="true"><i></i></button></div>
+    </div></div>
+
+    <div class="well"><div class="card">
+      <div class="head"><span>Rolling Counter & Slide to Confirm</span><span class="sub">€150.00</span></div>
+      <div class="counter-row">
+        <div class="big-num" id="rollNum">€ 2,436</div>
+        <div style="display:flex;gap:6px;"><button type="button" class="pill-btn" id="decNum">−150</button><button type="button" class="pill-btn on" id="incNum">+150</button></div>
+      </div>
+      <button type="button" class="slide-track" id="slideBtn">
+        <span class="slide-knob">→</span>
+        <span id="slideLbl">点击触发滑动确认支付 €150</span>
+      </button>
+    </div></div>
+
+    <div class="well" style="grid-column:1/-1;"><div class="card">
+      <div class="head"><span>Signature Pad · 丝滑手写签名板（在灰框内画一笔）</span><button type="button" class="pill-btn" id="clearSig">清空画布</button></div>
+      <canvas id="sig" width="900" height="192"></canvas>
+    </div></div>
+  </section>
+</div>
+<script>
+document.getElementById('joinBtn').addEventListener('click', function () {
+  const on = this.dataset.on === '1';
+  this.dataset.on = on ? '0' : '1';
+  this.textContent = on ? 'Join huddle' : 'Connected ✓';
+  this.style.background = on ? '#10B981' : '#4F46E5';
+});
+document.getElementById('emojiRow').addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b) return;
+  const s = b.querySelector('span');
+  const on = b.classList.toggle('on');
+  s.textContent = Number(s.textContent) + (on ? 1 : -1);
+});
+let compacted = false;
+document.getElementById('compactBtn').addEventListener('click', function () {
+  compacted = !compacted;
+  const widths = compacted ? ['18%', '12%', '10%', '8%'] : ['36%', '24%', '16%', '12%'];
+  document.querySelectorAll('#meterBar span').forEach((el, i) => { el.style.width = widths[i]; });
+  document.getElementById('ctxTxt').textContent = compacted ? '96.0K / 200K' : '175.6K / 200K';
+  this.textContent = compacted ? '已压缩 45% · 恢复原占比' : '一键 Compact 压缩上下文';
+});
+const ticksEl = document.getElementById('wakeTicks');
+for (let i = 0; i < 24; i++) ticksEl.appendChild(document.createElement('span'));
+function drawWake(val) {
+  document.getElementById('wakeVal').textContent = val + '%';
+  const idx = (val / 100) * 23;
+  [...ticksEl.children].forEach((bar, i) => {
+    const d = Math.abs(i - idx);
+    const h = Math.max(18, Math.round(100 - d * 18));
+    bar.style.height = h + '%';
+    bar.style.background = d < 2.2 ? '#111113' : '#C8C8D2';
+  });
+}
+drawWake(68);
+document.getElementById('wakeRange').addEventListener('input', e => drawWake(Number(e.target.value)));
+document.querySelectorAll('.sw').forEach(s => s.addEventListener('click', () => s.setAttribute('aria-checked', String(s.getAttribute('aria-checked') !== 'true'))));
+
+let val = 2436;
+function setVal(next) { val = Math.max(0, next); document.getElementById('rollNum').textContent = '€ ' + val.toLocaleString('en-US'); }
+document.getElementById('incNum').addEventListener('click', () => setVal(val + 150));
+document.getElementById('decNum').addEventListener('click', () => setVal(val - 150));
+document.getElementById('slideBtn').addEventListener('click', function () {
+  const done = this.classList.toggle('done');
+  document.getElementById('slideLbl').textContent = done ? '已安全确认发送 €150 ✓' : '点击触发滑动确认支付 €150';
+});
+
+const cv = document.getElementById('sig');
+const ctx = cv.getContext('2d');
+ctx.lineWidth = 4; ctx.lineCap = 'round'; ctx.strokeStyle = '#111113';
+let drawing = false;
+function pt(e) {
+  const r = cv.getBoundingClientRect();
+  return [(e.clientX - r.left) * (cv.width / r.width), (e.clientY - r.top) * (cv.height / r.height)];
+}
+cv.addEventListener('pointerdown', e => { drawing = true; ctx.beginPath(); ctx.moveTo(...pt(e)); });
+cv.addEventListener('pointermove', e => { if (!drawing) return; ctx.lineTo(...pt(e)); ctx.stroke(); });
+window.addEventListener('pointerup', () => { drawing = false; });
+document.getElementById('clearSig').addEventListener('click', () => ctx.clearRect(0, 0, cv.width, cv.height));
+</script>
+</body>
+</html>

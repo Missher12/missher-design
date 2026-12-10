@@ -1,0 +1,221 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>瑞士建筑蓝图工程 · Architectural Blueprint</title>
+<style>
+:root {
+  --bg: #0A2A66;
+  --panel: rgba(8, 34, 84, 0.84);
+  --well: rgba(255, 255, 255, 0.05);
+  --ink: #F2F8FF;
+  --muted: #9DC1F5;
+  --cyan: #67E8F9;
+  --line: rgba(164, 212, 255, 0.28);
+  --grid-minor: rgba(164, 212, 255, 0.08);
+  --grid-major: rgba(164, 212, 255, 0.20);
+  --mono: ui-monospace, "SF Mono", "JetBrains Mono", Menlo, monospace;
+  --sans: -apple-system, BlinkMacSystemFont, "SF Pro Text", "PingFang SC", sans-serif;
+}
+body[data-paper="whiteprint"] {
+  --bg: #F3F7FC;
+  --panel: rgba(255, 255, 255, 0.92);
+  --well: rgba(11, 44, 107, 0.045);
+  --ink: #0C2555;
+  --muted: #4C6B9E;
+  --cyan: #1D4ED8;
+  --line: rgba(12, 37, 85, 0.22);
+  --grid-minor: rgba(12, 37, 85, 0.055);
+  --grid-major: rgba(12, 37, 85, 0.14);
+}
+* { box-sizing: border-box; margin: 0; }
+body {
+  font-family: var(--sans);
+  background-color: var(--bg);
+  background-image:
+    linear-gradient(var(--grid-major) 1px, transparent 1px),
+    linear-gradient(90deg, var(--grid-major) 1px, transparent 1px),
+    linear-gradient(var(--grid-minor) 1px, transparent 1px),
+    linear-gradient(90deg, var(--grid-minor) 1px, transparent 1px);
+  background-size: 96px 96px, 96px 96px, 24px 24px, 24px 24px;
+  color: var(--ink);
+  min-height: 100vh;
+  overflow-x: clip;
+  -webkit-font-smoothing: antialiased;
+  font-variant-numeric: tabular-nums;
+  transition: background-color 260ms ease, color 220ms ease;
+}
+button { font: inherit; color: inherit; border: 0; background: none; cursor: pointer; }
+
+.sheet { max-width: 1220px; margin: 0 auto; padding: 24px clamp(16px, 3vw, 34px) 56px; display: grid; gap: 18px; }
+
+.frame-head {
+  background: var(--panel);
+  border: 1px solid var(--line);
+  padding: 14px 18px;
+  display: flex; align-items: center; justify-content: space-between; gap: 14px; flex-wrap: wrap;
+  position: relative;
+}
+.frame-head::before, .frame-head::after {
+  content: "+";
+  position: absolute; font-family: var(--mono); font-size: 12px; color: var(--cyan); line-height: 1;
+}
+.frame-head::before { top: -7px; left: -5px; }
+.frame-head::after { bottom: -7px; right: -5px; }
+
+.title-block { display: flex; align-items: center; gap: 14px; }
+.stamp {
+  border: 1.5px solid var(--cyan); padding: 5px 9px;
+  font-family: var(--mono); font-size: 11.5px; font-weight: 800; color: var(--cyan);
+}
+.title-block h1 { font-size: 17px; font-weight: 700; letter-spacing: 0.02em; }
+.title-block small { display: block; font-family: var(--mono); font-size: 11px; color: var(--muted); }
+
+.mode-toggle {
+  display: inline-flex; border: 1px solid var(--line); background: var(--well);
+}
+.mode-toggle button {
+  height: 34px; padding: 0 14px; font-family: var(--mono); font-size: 12px; font-weight: 700; color: var(--muted);
+}
+.mode-toggle button.active { background: var(--cyan); color: #06183D; }
+body[data-paper="whiteprint"] .mode-toggle button.active { color: #FFFFFF; }
+
+.bp-grid { display: grid; grid-template-columns: minmax(0, 1.35fr) minmax(0, 0.85fr); gap: 18px; }
+.bp-box {
+  background: var(--panel);
+  border: 1px solid var(--line);
+  padding: 20px;
+  display: flex; flex-direction: column; justify-content: space-between; gap: 16px;
+  position: relative;
+}
+.dim-bar {
+  display: flex; align-items: center; gap: 10px;
+  font-family: var(--mono); font-size: 11px; color: var(--cyan);
+}
+.dim-bar i { flex: 1; height: 1px; background: var(--line); display: block; }
+
+.topo-stage {
+  border: 1px dashed var(--line);
+  background: var(--well);
+  padding: 18px;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+}
+.node-btn {
+  border: 1px solid var(--line);
+  background: var(--panel);
+  padding: 14px 12px;
+  text-align: left;
+  display: grid; gap: 6px;
+  transition: border-color 160ms ease, transform 160ms ease;
+}
+.node-btn:hover, .node-btn.active { border-color: var(--cyan); transform: translateY(-2px); }
+.node-btn code { font-family: var(--mono); font-size: 10.5px; color: var(--cyan); }
+.node-btn strong { font-size: 13.5px; }
+.node-btn small { font-family: var(--mono); font-size: 11px; color: var(--muted); }
+
+.ruler-kpis { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); border: 1px solid var(--line); }
+.rk { padding: 12px 14px; border-right: 1px solid var(--line); }
+.rk:last-child { border-right: 0; }
+.rk small { display: block; font-family: var(--mono); font-size: 10.5px; color: var(--muted); }
+.rk strong { display: block; margin-top: 4px; font-family: var(--mono); font-size: 20px; }
+
+.spec-table { width: 100%; border-collapse: collapse; font-family: var(--mono); font-size: 12px; }
+.spec-table td { padding: 9px 6px; border-bottom: 1px solid var(--line); }
+.spec-table td:first-child { color: var(--muted); }
+.spec-table td:last-child { text-align: right; font-weight: 700; }
+
+@media (max-width: 920px) { .bp-grid { grid-template-columns: 1fr; } .ruler-kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 580px) { .topo-stage { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body data-paper="blueprint">
+<main class="sheet">
+  <header class="frame-head">
+    <div class="title-block">
+      <span class="stamp">DWG · A-04</span>
+      <div>
+        <h1>瑞士建筑蓝图与架构拓扑台</h1>
+        <small>SCALE 1:100 · 0.5PX DRAFTING HAIRLINES · ZERO SHADOW BLOAT</small>
+      </div>
+    </div>
+    <div class="mode-toggle" id="paperToggle">
+      <button type="button" class="active" data-p="blueprint">深蓝晒图</button>
+      <button type="button" data-p="whiteprint">白纸工程图</button>
+    </div>
+  </header>
+
+  <section class="bp-grid">
+    <article class="bp-box">
+      <div class="dim-bar"><span>← 1220mm</span><i></i><span>SECTION 01 · SYSTEM TOPOLOGY</span><i></i><span>R=0 / HAIRLINE →</span></div>
+      <div>
+        <h2 style="font-size:clamp(24px,3vw,34px);line-height:1.22;letter-spacing:-0.015em;">零模糊、零冗余装饰，<br>纯靠尺寸标尺与精确网格建立工程信赖感。</h2>
+      </div>
+      <div class="topo-stage" id="topoStage">
+        <button type="button" class="node-btn active" data-n="edge">
+          <code>NODE-01 · EDGE</code><strong>边缘接入网关</strong><small>SLA 99.995% · 12ms</small>
+        </button>
+        <button type="button" class="node-btn" data-n="mesh">
+          <code>NODE-02 · MESH</code><strong>分布式调度内核</strong><small>128 节点 · 48k RPS</small>
+        </button>
+        <button type="button" class="node-btn" data-n="vault">
+          <code>NODE-03 · VAULT</code><strong>只读审计与归档库</strong><small>SHA-256 · 0 丢包</small>
+        </button>
+      </div>
+      <div class="ruler-kpis">
+        <div class="rk"><small>P99 延迟</small><strong id="mLat">12.4ms</strong></div>
+        <div class="rk"><small>吞吐峰值</small><strong id="mRps">48.2k</strong></div>
+        <div class="rk"><small>网格精度</small><strong>24 / 96px</strong></div>
+        <div class="rk"><small>架构健康</small><strong style="color:var(--cyan);">PASS</strong></div>
+      </div>
+    </article>
+
+    <aside class="bp-box">
+      <div class="dim-bar"><span>INSPECTOR</span><i></i><span id="inspCode">NODE-01</span></div>
+      <div>
+        <h3 style="font-size:17px;margin-bottom:6px;" id="inspName">边缘接入网关</h3>
+        <p style="font-size:13px;color:var(--muted);line-height:1.6;" id="inspDesc">负责全球 28 个可用区 TLS 1.3 终止、智能限流与零停机蓝绿切流。</p>
+      </div>
+      <table class="spec-table">
+        <tr><td>协议标准</td><td id="tProto">HTTP/3 · QUIC</td></tr>
+        <tr><td>当前副本</td><td id="tRep">24 / 24 ACTIVE</td></tr>
+        <tr><td>内存占用</td><td id="tMem">41.2%</td></tr>
+        <tr><td>容灾等级</td><td>TIER-4 MULTI-AZ</td></tr>
+      </table>
+      <div style="font-family:var(--mono);font-size:11px;color:var(--muted);border-top:1px solid var(--line);padding-top:10px;">
+        REV 2026.12 · ARCHITECTURAL BLUEPRINT SPEC
+      </div>
+    </aside>
+  </section>
+</main>
+
+<script>
+document.getElementById('paperToggle').addEventListener('click', e => {
+  const b = e.target.closest('button[data-p]'); if (!b) return;
+  document.body.dataset.paper = b.dataset.p;
+  document.querySelectorAll('#paperToggle button').forEach(x => x.classList.toggle('active', x === b));
+});
+
+const nodes = {
+  edge: { code: 'NODE-01', name: '边缘接入网关', desc: '负责全球 28 个可用区 TLS 1.3 终止、智能限流与零停机蓝绿切流。', proto: 'HTTP/3 · QUIC', rep: '24 / 24 ACTIVE', mem: '41.2%', lat: '12.4ms', rps: '48.2k' },
+  mesh: { code: 'NODE-02', name: '分布式调度内核', desc: '基于拓扑感知与队列水位自动编排推理任务，支持毫秒级故障隔离。', proto: 'gRPC · mTLS', rep: '128 / 128 ACTIVE', mem: '64.8%', lat: '18.6ms', rps: '92.0k' },
+  vault: { code: 'NODE-03', name: '只读审计与归档库', desc: '全链路不可篡改哈希校验与冷热分层归档，满足金融与合规审计要求。', proto: 'RAFT · WORM', rep: '12 / 12 ACTIVE', mem: '28.5%', lat: '6.1ms', rps: '14.6k' }
+};
+document.getElementById('topoStage').addEventListener('click', e => {
+  const b = e.target.closest('button[data-n]'); if (!b) return;
+  document.querySelectorAll('.node-btn').forEach(x => x.classList.toggle('active', x === b));
+  const d = nodes[b.dataset.n];
+  document.getElementById('inspCode').textContent = d.code;
+  document.getElementById('inspName').textContent = d.name;
+  document.getElementById('inspDesc').textContent = d.desc;
+  document.getElementById('tProto').textContent = d.proto;
+  document.getElementById('tRep').textContent = d.rep;
+  document.getElementById('tMem').textContent = d.mem;
+  document.getElementById('mLat').textContent = d.lat;
+  document.getElementById('mRps').textContent = d.rps;
+});
+</script>
+</body>
+</html>

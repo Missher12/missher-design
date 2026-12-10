@@ -1,0 +1,303 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>08 · 极简微交互画布看板（Bencho Cloud Tactile Dashboard）</title>
+<style>
+:root {
+  --canvas: #FFFFFF;
+  --well: #F4F4F6;
+  --well-2: #EAEAEF;
+  --surface: #FFFFFF;
+  --ink-1: #111113;
+  --ink-2: #666670;
+  --ink-3: #9999A4;
+  --black: #111113;
+  --accent: #4F46E5;
+  --accent-soft: #EEF2FF;
+  --ok: #10B981;
+  --ok-soft: #ECFDF5;
+  --border: rgba(17, 17, 19, 0.075);
+  --shadow-card: 0 12px 30px -16px rgba(17, 17, 19, 0.10), 0 1px 3px rgba(17, 17, 19, 0.04);
+  --r-well: 28px;
+  --r-card: 18px;
+  --ease: cubic-bezier(0.22, 1, 0.36, 1);
+  --font: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Inter", "PingFang SC", sans-serif;
+  --font-mono: ui-monospace, "SF Mono", Menlo, monospace;
+}
+
+* { box-sizing: border-box; margin: 0; }
+body {
+  font-family: var(--font);
+  background-color: var(--canvas);
+  background-image: radial-gradient(rgba(17, 17, 19, 0.09) 1px, transparent 1px);
+  background-size: 22px 22px;
+  color: var(--ink-1);
+  min-height: 100vh;
+  font-size: 14px;
+  line-height: 1.55;
+  overflow-x: hidden;
+  -webkit-font-smoothing: antialiased;
+  font-variant-numeric: tabular-nums;
+}
+button, input { font: inherit; color: inherit; border: 0; background: none; }
+button { cursor: pointer; }
+
+.wrap {
+  max-width: 1240px;
+  margin: 0 auto;
+  padding: 18px clamp(16px, 3vw, 36px) 60px;
+  display: grid;
+  gap: 22px;
+}
+
+/* Bencho-style ultra-clean white top bar with centered Search ⌘K pill */
+.nav {
+  background: rgba(255, 255, 255, 0.90);
+  backdrop-filter: blur(18px);
+  border: 1px solid var(--border);
+  border-radius: 9999px;
+  padding: 8px 10px 8px 16px;
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  gap: 12px;
+  box-shadow: var(--shadow-card);
+}
+.brand { display: flex; align-items: center; gap: 10px; font-weight: 800; }
+.mark {
+  width: 30px;
+  height: 30px;
+  border-radius: 9px;
+  background: var(--black);
+  color: #FFFFFF;
+  display: grid;
+  place-items: center;
+  font-family: var(--font-mono);
+  font-size: 12px;
+  font-weight: 800;
+}
+.search-pill {
+  height: 38px;
+  width: min(320px, 100%);
+  padding: 0 14px;
+  border-radius: 9999px;
+  background: var(--well);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.search-pill input { flex: 1; min-width: 0; outline: 0; font-size: 13px; }
+.kbd { font-family: var(--font-mono); font-size: 11px; color: var(--ink-3); background: #FFFFFF; padding: 2px 6px; border-radius: 6px; border: 1px solid var(--border); }
+.nav-r { display: flex; justify-content: flex-end; gap: 8px; }
+.black-pill {
+  height: 36px;
+  padding: 0 16px;
+  border-radius: 9999px;
+  background: var(--black);
+  color: #FFFFFF;
+  font-size: 13px;
+  font-weight: 600;
+  transition: transform 140ms var(--ease);
+}
+.black-pill:active { transform: scale(0.97); }
+
+/* Recessed Soft-Gray Bencho Component Wells */
+.grid-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px; }
+.well-shell {
+  background: var(--well);
+  border-radius: var(--r-well);
+  padding: 12px;
+  border: 1px solid var(--border);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.well-shell.span-2 { grid-column: span 2; }
+.inner-card {
+  background: var(--surface);
+  border-radius: var(--r-card);
+  padding: 18px 20px;
+  border: 1px solid var(--border);
+  box-shadow: var(--shadow-card);
+  display: grid;
+  gap: 12px;
+  flex: 1;
+}
+.card-head { display: flex; justify-content: space-between; align-items: center; }
+.card-head h2 { font-size: 15px; font-weight: 700; }
+.stat-num { font-size: 34px; font-weight: 800; letter-spacing: -0.03em; line-height: 1.1; }
+.chip-ok { font-size: 11px; font-weight: 700; padding: 3px 9px; border-radius: 9999px; background: var(--ok-soft); color: #059669; }
+.chip-ind { font-size: 11px; font-weight: 700; padding: 3px 9px; border-radius: 9999px; background: var(--accent-soft); color: var(--accent); }
+
+/* Interactive Huddle Presence Bar (Bencho signature micro-interaction) */
+.huddle-pill {
+  background: var(--black);
+  color: #FFFFFF;
+  border-radius: 9999px;
+  padding: 8px 10px 8px 14px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+.avatars { display: flex; }
+.avatars span {
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  border: 2px solid var(--black);
+  margin-left: -6px;
+  display: grid;
+  place-items: center;
+  font-size: 10px;
+  font-weight: 700;
+}
+.avatars span:first-child { margin-left: 0; background: #6366F1; }
+.avatars span:nth-child(2) { background: #10B981; }
+.avatars span:nth-child(3) { background: #F59E0B; }
+.join-mini {
+  height: 28px;
+  padding: 0 12px;
+  border-radius: 9999px;
+  background: var(--ok);
+  color: #FFFFFF;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+/* Interactive Bars */
+.bars { display: grid; grid-template-columns: repeat(7, 1fr); gap: 10px; height: 168px; align-items: end; padding-top: 8px; }
+.b-col { height: 100%; display: flex; flex-direction: column; justify-content: flex-end; align-items: center; gap: 6px; }
+.b-t { flex: 1; width: 100%; display: flex; align-items: flex-end; background: var(--well); border-radius: 10px; overflow: hidden; }
+.b-f { width: 100%; border-radius: 10px; background: #D8D9E2; transition: height 260ms var(--ease), background 160ms ease; }
+.b-col.on .b-f { background: var(--black); }
+.b-l { font-size: 11px; color: var(--ink-3); }
+
+/* Spring Toggle Rows */
+.sw-row { display: flex; justify-content: space-between; align-items: center; padding: 10px 12px; border-radius: 12px; background: var(--well); }
+.sw {
+  width: 44px;
+  height: 26px;
+  padding: 3px;
+  border-radius: 9999px;
+  background: #D4D4DC;
+  display: flex;
+  align-items: center;
+  transition: background 180ms ease;
+}
+.sw.on { background: var(--black); justify-content: flex-end; }
+.sw i { width: 20px; height: 20px; border-radius: 50%; background: #FFFFFF; display: block; box-shadow: 0 2px 6px rgba(0, 0, 0, 0.18); }
+
+@media (max-width: 960px) {
+  .nav { grid-template-columns: 1fr auto; border-radius: 22px; }
+  .search-pill { grid-column: 1 / -1; order: 3; width: 100%; }
+  .grid-3 { grid-template-columns: 1fr; }
+  .well-shell.span-2 { grid-column: span 1; }
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="nav">
+    <div class="brand"><span class="mark">08</span><span>Cloud Micro-UI</span></div>
+    <label class="search-pill">
+      <input type="search" id="qInput" placeholder="搜索组件或指标…">
+      <span class="kbd">⌘K</span>
+    </label>
+    <div class="nav-r">
+      <button type="button" class="black-pill" id="pulseBtn">触发交互反馈</button>
+    </div>
+  </header>
+
+  <section class="grid-3">
+    <div class="well-shell">
+      <article class="inner-card">
+        <div class="card-head"><h2>实时协作频道</h2><span class="chip-ok">3 人在线</span></div>
+        <div class="stat-num" id="actCount">16,814</div>
+        <div class="huddle-pill">
+          <div style="display:flex;align-items:center;gap:10px;">
+            <div class="avatars"><span>M</span><span>G</span><span>C</span></div>
+            <span style="font-size:12px;font-weight:600;">设计评审语音中</span>
+          </div>
+          <button type="button" class="join-mini" id="joinBtn">加入</button>
+        </div>
+      </article>
+    </div>
+
+    <div class="well-shell">
+      <article class="inner-card">
+        <div class="card-head"><h2>组件微交互通过率</h2><span class="chip-ind">弹簧物理</span></div>
+        <div class="stat-num">99.2%</div>
+        <p style="font-size:12.5px;color:var(--ink-2);">28px 浅灰凹槽 + 18px 纯白圆滑卡 + 极黑交互胶囊，干脆利落。</p>
+      </article>
+    </div>
+
+    <div class="well-shell">
+      <article class="inner-card">
+        <div class="card-head"><h2>即时开关控件</h2><span style="font-size:12px;color:var(--ink-3);">可点击</span></div>
+        <div style="display:grid;gap:8px;">
+          <div class="sw-row"><span style="font-size:13px;font-weight:600;">弹簧微交互</span><button type="button" class="sw on"><i></i></button></div>
+          <div class="sw-row"><span style="font-size:13px;font-weight:600;">暗色自动同步</span><button type="button" class="sw"><i></i></button></div>
+        </div>
+      </article>
+    </div>
+
+    <div class="well-shell span-2">
+      <article class="inner-card">
+        <div class="card-head">
+          <h2>每周组件复制与复用趋势</h2>
+          <span class="chip-ind" id="barTag">周四 · 4,860 次</span>
+        </div>
+        <div class="bars" id="bars"></div>
+      </article>
+    </div>
+
+    <div class="well-shell">
+      <article class="inner-card">
+        <div class="card-head"><h2>高频精选组件</h2><span style="font-size:12px;color:var(--ink-3);">即插即用</span></div>
+        <div style="display:grid;gap:8px;" id="compList">
+          <div class="sw-row"><span>⌘K 悬浮指令搜索</span><span class="chip-ok">已就绪</span></div>
+          <div class="sw-row"><span>Huddle 实时语音条</span><span class="chip-ind">微交互</span></div>
+          <div class="sw-row"><span>同心凹槽数据卡</span><span class="chip-ok">已就绪</span></div>
+        </div>
+      </article>
+    </div>
+  </section>
+</div>
+
+<script>
+const DAYS = [['周一', 2840, 58], ['周二', 3420, 70], ['周三', 3180, 65], ['周四', 4860, 96], ['周五', 4120, 84], ['周六', 3290, 68], ['周日', 3640, 74]];
+let activeBar = 3;
+
+function renderBars() {
+  const box = document.getElementById('bars');
+  box.innerHTML = DAYS.map(([l, v, p], i) => `
+    <button type="button" class="b-col ${i === activeBar ? 'on' : ''}" data-i="${i}">
+      <span class="b-t"><span class="b-f" style="height:${p}%"></span></span>
+      <span class="b-l">${l}</span>
+    </button>
+  `).join('');
+  document.getElementById('barTag').textContent = `${DAYS[activeBar][0]} · ${DAYS[activeBar][1].toLocaleString()} 次`;
+  box.querySelectorAll('.b-col').forEach(b => b.addEventListener('click', () => { activeBar = Number(b.dataset.i); renderBars(); }));
+}
+
+document.querySelectorAll('.sw').forEach(s => s.addEventListener('click', () => s.classList.toggle('on')));
+document.getElementById('joinBtn').addEventListener('click', (e) => {
+  const joined = e.target.textContent === '已加入';
+  e.target.textContent = joined ? '加入' : '已加入';
+  e.target.style.background = joined ? 'var(--ok)' : '#6366F1';
+});
+document.getElementById('pulseBtn').addEventListener('click', () => {
+  activeBar = (activeBar + 1) % DAYS.length;
+  renderBars();
+});
+document.getElementById('qInput').addEventListener('input', (e) => {
+  const q = e.target.value.trim();
+  document.querySelectorAll('#compList .sw-row').forEach(r => { r.style.display = !q || r.textContent.includes(q) ? 'flex' : 'none'; });
+});
+renderBars();
+</script>
+</body>
+</html>

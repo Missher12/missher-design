@@ -1,0 +1,698 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<title>01 · Editorial Tactile 暖纸圆滑触感母版</title>
+<style>
+:root {
+  --canvas: #F2F1EC;
+  --surface: #FFFFFF;
+  --surface-frosted: rgba(253, 253, 253, 0.84);
+  --well: #F7F6F1;
+  --ink-1: #1C1C1A;
+  --ink-2: #62605A;
+  --ink-3: #8F8D86;
+  --pill-bg: #111111;
+  --pill-ink: #FFFFFF;
+  --accent: #2B6CE4;
+  --border: rgba(17, 17, 17, 0.06);
+  --rim: rgba(255, 255, 255, 0.96);
+  --shadow-card:
+    inset 0 1px 0 var(--rim),
+    0 1px 2px rgba(24, 24, 22, 0.04),
+    0 10px 24px -12px rgba(24, 24, 22, 0.08),
+    0 28px 56px -24px rgba(24, 24, 22, 0.11);
+  --shadow-float:
+    inset 0 1px 0 var(--rim),
+    0 4px 12px -4px rgba(24, 24, 22, 0.06),
+    0 20px 44px -18px rgba(24, 24, 22, 0.12);
+  --tile-blue: #DCE5F4;
+  --tile-lav: #E8E6F5;
+  --tile-sage: #E1ECE6;
+  --tile-sand: #EFEAE0;
+  --tile-dark: #0D1220;
+  --r-outer: 30px;
+  --pad-card: 12px;
+  --r-inner: max(0px, calc(var(--r-outer) - var(--pad-card)));
+  --ease-spring: cubic-bezier(0.22, 1, 0.36, 1);
+  --font-serif: "Instrument Serif", "Songti SC", "STSong", Georgia, serif;
+  --font-sans: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, "PingFang SC", system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, "SF Mono", Menlo, monospace;
+}
+
+[data-theme="dark"] {
+  --canvas: #090D16;
+  --surface: #121826;
+  --surface-frosted: rgba(18, 24, 38, 0.84);
+  --well: #171F31;
+  --ink-1: #F3F6FC;
+  --ink-2: #A2AEC4;
+  --ink-3: #6F7C94;
+  --pill-bg: #F3F6FC;
+  --pill-ink: #0B0F19;
+  --accent: #609BFF;
+  --border: rgba(255, 255, 255, 0.08);
+  --rim: rgba(255, 255, 255, 0.10);
+  --shadow-card:
+    inset 0 1px 0 var(--rim),
+    0 2px 4px rgba(0, 0, 0, 0.25),
+    0 18px 38px -16px rgba(0, 0, 0, 0.48),
+    0 32px 64px -24px rgba(0, 0, 0, 0.56);
+  --shadow-float:
+    inset 0 1px 0 var(--rim),
+    0 14px 34px -12px rgba(0, 0, 0, 0.54);
+  --tile-blue: #182338;
+  --tile-lav: #1E1D33;
+  --tile-sage: #152624;
+  --tile-sand: #22201C;
+  --tile-dark: #070B13;
+}
+
+* { box-sizing: border-box; margin: 0; }
+body {
+  font-family: var(--font-sans);
+  background: var(--canvas);
+  color: var(--ink-1);
+  min-height: 100vh;
+  overflow-x: hidden;
+  -webkit-font-smoothing: antialiased;
+  transition: background 280ms var(--ease-spring), color 280ms var(--ease-spring);
+}
+
+/* Soft corner auras */
+.aura-layer {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 0;
+  overflow: hidden;
+}
+.aura {
+  position: absolute;
+  border-radius: 50%;
+  filter: blur(88px);
+  opacity: 0.9;
+  transition: opacity 320ms ease;
+}
+.aura-1 { width: 520px; height: 520px; top: -180px; left: -140px; background: radial-gradient(circle, rgba(195,213,244,0.72), transparent 72%); }
+.aura-2 { width: 460px; height: 460px; top: -140px; right: -120px; background: radial-gradient(circle, rgba(244,206,198,0.62), transparent 72%); }
+.aura-3 { width: 500px; height: 500px; bottom: -200px; left: -100px; background: radial-gradient(circle, rgba(238,229,196,0.62), transparent 72%); }
+[data-theme="dark"] .aura-1 { background: radial-gradient(circle, rgba(64,116,220,0.24), transparent 72%); }
+[data-theme="dark"] .aura-2 { background: radial-gradient(circle, rgba(154,108,214,0.18), transparent 72%); }
+[data-theme="dark"] .aura-3 { background: radial-gradient(circle, rgba(56,160,148,0.16), transparent 72%); }
+
+.shell {
+  position: relative;
+  z-index: 1;
+  max-width: 1180px;
+  margin: 0 auto;
+  padding: 24px clamp(16px, 3vw, 36px) 116px;
+}
+
+/* Top bar */
+.topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin-bottom: 32px;
+}
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-weight: 600;
+  font-size: 15px;
+  letter-spacing: -0.01em;
+}
+.brand-dot {
+  width: 28px;
+  height: 28px;
+  border-radius: 9999px;
+  background: var(--pill-bg);
+  color: var(--pill-ink);
+  display: grid;
+  place-items: center;
+  font-family: var(--font-mono);
+  font-size: 12px;
+  font-weight: 600;
+}
+.top-controls {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.pill-group {
+  display: inline-flex;
+  padding: 4px;
+  border-radius: 9999px;
+  background: var(--surface-frosted);
+  border: 1px solid var(--border);
+  box-shadow: var(--shadow-float);
+  backdrop-filter: blur(16px);
+}
+.pill-btn {
+  border: 0;
+  background: transparent;
+  color: var(--ink-2);
+  font: inherit;
+  font-size: 13px;
+  font-weight: 500;
+  height: 32px;
+  padding: 0 14px;
+  border-radius: 9999px;
+  cursor: pointer;
+  transition: background 220ms var(--ease-spring), color 220ms var(--ease-spring), transform 140ms ease;
+}
+.pill-btn:active { transform: scale(0.97); }
+.pill-btn.active {
+  background: var(--pill-bg);
+  color: var(--pill-ink);
+}
+.icon-pill {
+  border: 1px solid var(--border);
+  background: var(--surface-frosted);
+  color: var(--ink-1);
+  height: 40px;
+  padding: 0 14px;
+  border-radius: 9999px;
+  font: inherit;
+  font-size: 13px;
+  font-weight: 500;
+  cursor: pointer;
+  box-shadow: var(--shadow-float);
+  backdrop-filter: blur(16px);
+  transition: transform 160ms var(--ease-spring);
+}
+.icon-pill:hover { transform: translateY(-1px); }
+
+/* Hero */
+.hero {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 24px;
+  flex-wrap: wrap;
+  margin-bottom: 32px;
+}
+.hero h1 {
+  font-family: var(--font-serif);
+  font-weight: 400;
+  font-size: clamp(36px, 5vw, 56px);
+  line-height: 1.02;
+  letter-spacing: -0.02em;
+}
+.hero h1 em {
+  display: block;
+  font-style: italic;
+  color: var(--ink-3);
+}
+.hero-meta {
+  max-width: 360px;
+  font-size: 14px;
+  line-height: 1.65;
+  color: var(--ink-2);
+}
+.mono-tag {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+  font-size: 12px;
+  color: var(--accent);
+}
+
+/* Dual-stage Deck layout */
+.deck-stage {
+  display: grid;
+  grid-template-columns: minmax(0, 1.16fr) minmax(0, 0.84fr);
+  gap: 28px;
+  align-items: center;
+}
+.deck-stack {
+  position: relative;
+  height: 430px;
+  perspective: 1200px;
+}
+.tactile-card {
+  position: absolute;
+  inset: 0;
+  background: var(--surface);
+  border-radius: var(--r-outer);
+  padding: var(--pad-card);
+  border: 1px solid var(--border);
+  box-shadow: var(--shadow-card);
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  cursor: pointer;
+  transition: transform 420ms var(--ease-spring), opacity 340ms ease, box-shadow 300ms ease;
+  user-select: none;
+}
+@supports (corner-shape: squircle) {
+  .tactile-card, .detail-panel, .bento-card { corner-shape: squircle; }
+}
+.tactile-card[data-pos="0"] { transform: translate3d(0, 0, 0) scale(1); z-index: 4; opacity: 1; }
+.tactile-card[data-pos="0"]:hover { transform: translate3d(0, -4px, 0) scale(1.005); }
+.tactile-card[data-pos="1"] { transform: translate3d(26px, 16px, 0) scale(0.955); z-index: 3; opacity: 0.92; }
+.tactile-card[data-pos="2"] { transform: translate3d(52px, 32px, 0) scale(0.91); z-index: 2; opacity: 0.72; }
+.tactile-card[data-pos="3"] { transform: translate3d(72px, 44px, 0) scale(0.87); z-index: 1; opacity: 0.45; }
+
+.inner-tile {
+  flex: 1;
+  border-radius: var(--r-inner);
+  padding: 20px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  overflow: hidden;
+  position: relative;
+}
+.tile-blue { background: var(--tile-blue); color: var(--ink-1); }
+.tile-lav { background: var(--tile-lav); color: var(--ink-1); }
+.tile-sage { background: var(--tile-sage); color: var(--ink-1); }
+.tile-obsidian { background: var(--tile-dark); color: #F4F7FF; }
+
+.card-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 4px 8px 6px;
+}
+.card-foot h2 { font-size: 17px; font-weight: 600; letter-spacing: -0.01em; }
+.card-foot span { font-family: var(--font-mono); font-size: 12px; color: var(--ink-3); font-variant-numeric: tabular-nums; }
+
+/* Mini bespoke UI artwork inside tiles */
+.mini-window {
+  background: rgba(255, 255, 255, 0.78);
+  border: 1px solid rgba(17, 17, 17, 0.06);
+  border-radius: 14px;
+  padding: 14px;
+  display: grid;
+  gap: 10px;
+}
+[data-theme="dark"] .mini-window { background: rgba(18, 24, 38, 0.75); border-color: rgba(255, 255, 255, 0.08); }
+.tile-obsidian .mini-window { background: rgba(255, 255, 255, 0.06); border-color: rgba(255, 255, 255, 0.12); color: #E8EEFF; }
+.mini-bars { display: flex; align-items: flex-end; gap: 8px; height: 92px; padding-top: 8px; }
+.mini-bars i {
+  flex: 1;
+  border-radius: 8px;
+  background: rgba(43, 108, 228, 0.24);
+  display: block;
+}
+.mini-bars i.hi { background: var(--accent); }
+.tile-obsidian .mini-bars i { background: rgba(255, 255, 255, 0.14); }
+.tile-obsidian .mini-bars i.hi { background: #609BFF; }
+
+.mini-pills { display: flex; gap: 8px; flex-wrap: wrap; }
+.mini-pill {
+  height: 26px;
+  padding: 0 10px;
+  border-radius: 9999px;
+  font-size: 12px;
+  font-family: var(--font-mono);
+  display: inline-flex;
+  align-items: center;
+  background: rgba(255, 255, 255, 0.75);
+  color: var(--ink-1);
+}
+[data-theme="dark"] .mini-pill { background: rgba(255,255,255,0.08); color: #E8EEFF; }
+.tile-obsidian .mini-pill { background: rgba(255, 255, 255, 0.10); color: #DCE6FF; }
+
+/* Right detail floating card */
+.detail-panel {
+  background: var(--surface);
+  border-radius: 26px;
+  padding: 28px;
+  border: 1px solid var(--border);
+  box-shadow: var(--shadow-float);
+  display: grid;
+  gap: 18px;
+}
+.detail-index {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-family: var(--font-mono);
+  font-size: 12px;
+  color: var(--ink-3);
+  font-variant-numeric: tabular-nums;
+}
+.detail-panel h3 { font-size: 24px; font-weight: 600; letter-spacing: -0.02em; }
+.detail-desc { font-size: 14px; line-height: 1.7; color: var(--ink-2); }
+.metric-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
+.metric-box {
+  background: var(--well);
+  border-radius: 14px;
+  padding: 12px 14px;
+}
+.metric-box small { display: block; font-size: 12px; color: var(--ink-3); margin-bottom: 4px; }
+.metric-box strong { font-family: var(--font-mono); font-size: 16px; font-variant-numeric: tabular-nums; }
+.detail-actions { display: flex; gap: 10px; flex-wrap: wrap; }
+.btn-primary {
+  height: 40px;
+  padding: 0 20px;
+  border-radius: 9999px;
+  border: 0;
+  background: var(--pill-bg);
+  color: var(--pill-ink);
+  font: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: transform 160ms var(--ease-spring), opacity 160ms ease;
+}
+.btn-primary:hover { transform: translateY(-1px); }
+.btn-secondary {
+  height: 40px;
+  padding: 0 18px;
+  border-radius: 9999px;
+  border: 1px solid var(--border);
+  background: var(--well);
+  color: var(--ink-1);
+  font: inherit;
+  font-size: 13px;
+  font-weight: 500;
+  cursor: pointer;
+}
+
+/* Bento view */
+.bento-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 20px;
+}
+.bento-card {
+  background: var(--surface);
+  border-radius: 26px;
+  padding: 10px;
+  border: 1px solid var(--border);
+  box-shadow: var(--shadow-card);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  cursor: pointer;
+  transition: transform 240ms var(--ease-spring);
+}
+.bento-card:hover { transform: translateY(-4px); }
+.bento-card .inner-tile { border-radius: 16px; min-height: 170px; }
+.bento-card.selected { outline: 2px solid var(--accent); outline-offset: 2px; }
+[hidden] { display: none !important; }
+
+/* Frosted bottom sliding pill dock */
+.dock-wrap {
+  position: fixed;
+  left: 50%;
+  bottom: 20px;
+  transform: translateX(-50%);
+  z-index: 20;
+}
+.dock {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 6px;
+  border-radius: 9999px;
+  background: var(--surface-frosted);
+  border: 1px solid var(--border);
+  box-shadow: var(--shadow-float);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+}
+.dock-slider {
+  position: absolute;
+  top: 6px;
+  left: 6px;
+  height: 36px;
+  border-radius: 9999px;
+  background: var(--pill-bg);
+  transition: transform 320ms var(--ease-spring), width 320ms var(--ease-spring);
+  z-index: 0;
+}
+.dock button {
+  position: relative;
+  z-index: 1;
+  border: 0;
+  background: transparent;
+  height: 36px;
+  padding: 0 16px;
+  border-radius: 9999px;
+  font: inherit;
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--ink-2);
+  cursor: pointer;
+  white-space: nowrap;
+  transition: color 220ms ease;
+}
+.dock button.active { color: var(--pill-ink); }
+
+@media (max-width: 860px) {
+  .deck-stage { grid-template-columns: 1fr; gap: 36px; }
+  .deck-stack { height: 340px; margin-right: 36px; }
+  .bento-grid { grid-template-columns: 1fr; }
+  .dock { max-width: calc(100vw - 24px); overflow-x: auto; scrollbar-width: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { transition-duration: 0.01ms !important; animation-duration: 0.01ms !important; }
+}
+</style>
+</head>
+<body>
+<div class="aura-layer" aria-hidden="true">
+  <div class="aura aura-1"></div>
+  <div class="aura aura-2"></div>
+  <div class="aura aura-3"></div>
+</div>
+
+<main class="shell">
+  <header class="topbar">
+    <div class="brand">
+      <span class="brand-dot">01</span>
+      <span>Atelier Tactile · 暖纸触感组件库</span>
+    </div>
+    <div class="top-controls">
+      <div class="pill-group" role="tablist" aria-label="视图切换">
+        <button class="pill-btn active" type="button" data-mode="deck" role="tab" aria-selected="true">堆叠卡组</button>
+        <button class="pill-btn" type="button" data-mode="bento" role="tab" aria-selected="false">网格总览</button>
+      </div>
+      <button class="icon-pill" id="themeBtn" type="button">切换暗夜玻璃</button>
+    </div>
+  </header>
+
+  <section class="hero">
+    <h1>Tactile Systems<em>Quiet depth &amp; warmth</em></h1>
+    <div class="hero-meta">
+      <div class="mono-tag">R_outer 30px − pad 12px = R_inner 18px</div>
+      <p style="margin-top:6px;">暖画廊纸底叠加柔和三角极光，用三层扩散投影与明暗交替的定制内窗建立轻盈触感。点击卡片或底部滑块切换焦点。</p>
+    </div>
+  </section>
+
+  <section id="deckView" class="deck-stage">
+    <div class="deck-stack" id="deckStack" aria-label="可点击切换的堆叠卡片"></div>
+    <aside class="detail-panel" id="detailPanel"></aside>
+  </section>
+
+  <section id="bentoView" class="bento-grid" hidden></section>
+</main>
+
+<div class="dock-wrap">
+  <nav class="dock" id="dock" aria-label="卡片快速导航">
+    <span class="dock-slider" id="dockSlider" aria-hidden="true"></span>
+  </nav>
+</div>
+
+<script>
+const CARDS = [
+  {
+    id: 'canvas',
+    index: '01 / 04',
+    title: '暖画廊纸底与极光',
+    short: '纸底极光',
+    tileClass: 'tile-blue',
+    desc: '拒绝刺眼纯白与政务冷蓝。用 #F2F1EC 温润纸底承托纯白卡壳，四角 88px 柔焦浅彩形成呼吸感。',
+    metrics: [['画布色值', '#F2F1EC'], ['中性占比', '90%']],
+    bars: [42, 66, 54, 88, 72, 94],
+    tags: ['blur(88px)', '90/7/3']
+  },
+  {
+    id: 'obsidian',
+    index: '02 / 04',
+    title: '深海黑对比内窗',
+    short: '深海内窗',
+    tileClass: 'tile-obsidian',
+    desc: '在浅莫兰迪色块之间穿插 #0D1220 深海黑内窗，瞬间拉出杂志画册般的明暗节律，避免全屏惨白。',
+    metrics: [['深海色值', '#0D1220'], ['内圆角', '18px']],
+    bars: [58, 74, 96, 62, 84, 78],
+    tags: ['Obsidian', 'High Contrast']
+  },
+  {
+    id: 'concentric',
+    index: '03 / 04',
+    title: '同心曲率与三层投影',
+    short: '同心投影',
+    tileClass: 'tile-sage',
+    desc: '严格遵守内圆角等于外圆角减内边距，搭配 1px 极细微边与三层柔光扩散影，让卡片如实物悬浮。',
+    metrics: [['外卡圆角', '30px'], ['内边距', '12px']],
+    bars: [35, 52, 76, 68, 90, 82],
+    tags: ['30 − 12 = 18', '3-Layer']
+  },
+  {
+    id: 'dock',
+    index: '04 / 04',
+    title: '弹簧阻尼悬浮底栏',
+    short: '磨砂底栏',
+    tileClass: 'tile-lav',
+    desc: '底部磨砂药丸导航配合 cubic-bezier(0.22, 1, 0.36, 1) 滑动黑胶囊，切页如物理按键般顺滑跟手。',
+    metrics: [['缓动曲线', '0.22,1,0.36,1'], ['安全留白', '116px']],
+    bars: [64, 48, 82, 74, 92, 68],
+    tags: ['blur(20px)', 'Spring']
+  }
+];
+
+let activeIdx = 0;
+let mode = 'deck';
+
+const deckStack = document.getElementById('deckStack');
+const detailPanel = document.getElementById('detailPanel');
+const bentoView = document.getElementById('bentoView');
+const dock = document.getElementById('dock');
+const dockSlider = document.getElementById('dockSlider');
+
+function buildTileInner(card) {
+  const barsHtml = card.bars.map((v, i) => `<i style="height:${v}%" class="${i === 3 || i === 5 ? 'hi' : ''}"></i>`).join('');
+  const pillsHtml = card.tags.map(t => `<span class="mini-pill">${t}</span>`).join('');
+  return `
+    <div class="inner-tile ${card.tileClass}">
+      <div class="mini-pills">${pillsHtml}</div>
+      <div class="mini-window">
+        <div style="display:flex;justify-content:space-between;font-size:12px;opacity:0.75;">
+          <span>实时视觉节律</span>
+          <span style="font-family:var(--font-mono);font-variant-numeric:tabular-nums;">${card.metrics[0][1]}</span>
+        </div>
+        <div class="mini-bars">${barsHtml}</div>
+      </div>
+    </div>
+  `;
+}
+
+function renderDeck() {
+  deckStack.innerHTML = CARDS.map((card, idx) => {
+    const pos = (idx - activeIdx + CARDS.length) % CARDS.length;
+    return `
+      <article class="tactile-card" data-idx="${idx}" data-pos="${pos}">
+        ${buildTileInner(card)}
+        <div class="card-foot">
+          <h2>${card.title}</h2>
+          <span>${card.index}</span>
+        </div>
+      </article>
+    `;
+  }).join('');
+
+  deckStack.querySelectorAll('.tactile-card').forEach(el => {
+    el.addEventListener('click', () => {
+      const idx = Number(el.dataset.idx);
+      activeIdx = idx === activeIdx ? (activeIdx + 1) % CARDS.length : idx;
+      syncAll();
+    });
+  });
+}
+
+function renderDetail() {
+  const c = CARDS[activeIdx];
+  detailPanel.innerHTML = `
+    <div class="detail-index">
+      <span>当前焦点卡</span>
+      <span>${c.index}</span>
+    </div>
+    <h3>${c.title}</h3>
+    <p class="detail-desc">${c.desc}</p>
+    <div class="metric-grid">
+      ${c.metrics.map(([k, v]) => `<div class="metric-box"><small>${k}</small><strong>${v}</strong></div>`).join('')}
+    </div>
+    <div class="detail-actions">
+      <button class="btn-primary" type="button" id="nextBtn">切换下一张</button>
+      <button class="btn-secondary" type="button" id="flipModeBtn">${mode === 'deck' ? '查看网格总览' : '回到堆叠卡组'}</button>
+    </div>
+  `;
+  document.getElementById('nextBtn').onclick = () => { activeIdx = (activeIdx + 1) % CARDS.length; syncAll(); };
+  document.getElementById('flipModeBtn').onclick = () => setMode(mode === 'deck' ? 'bento' : 'deck');
+}
+
+function renderBento() {
+  bentoView.innerHTML = CARDS.map((c, idx) => `
+    <article class="bento-card ${idx === activeIdx ? 'selected' : ''}" data-idx="${idx}">
+      ${buildTileInner(c)}
+      <div class="card-foot">
+        <h2>${c.title}</h2>
+        <span>${c.index}</span>
+      </div>
+    </article>
+  `).join('');
+  bentoView.querySelectorAll('.bento-card').forEach(el => {
+    el.addEventListener('click', () => {
+      activeIdx = Number(el.dataset.idx);
+      syncAll();
+    });
+  });
+}
+
+function initDock() {
+  CARDS.forEach((c, idx) => {
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.textContent = c.short;
+    btn.dataset.idx = idx;
+    btn.addEventListener('click', () => { activeIdx = idx; syncAll(); });
+    dock.appendChild(btn);
+  });
+}
+
+function syncDock() {
+  const btns = [...dock.querySelectorAll('button')];
+  btns.forEach((b, i) => b.classList.toggle('active', i === activeIdx));
+  const target = btns[activeIdx];
+  if (target) {
+    dockSlider.style.width = target.offsetWidth + 'px';
+    dockSlider.style.transform = `translateX(${target.offsetLeft - 6}px)`;
+  }
+}
+
+function setMode(next) {
+  mode = next;
+  document.getElementById('deckView').hidden = mode !== 'deck';
+  bentoView.hidden = mode !== 'bento';
+  document.querySelectorAll('.pill-btn').forEach(b => {
+    const on = b.dataset.mode === mode;
+    b.classList.toggle('active', on);
+    b.setAttribute('aria-selected', String(on));
+  });
+  renderDetail();
+}
+
+function syncAll() {
+  renderDeck();
+  renderDetail();
+  renderBento();
+  syncDock();
+}
+
+document.querySelectorAll('.pill-btn').forEach(b => b.addEventListener('click', () => setMode(b.dataset.mode)));
+
+const themeBtn = document.getElementById('themeBtn');
+themeBtn.addEventListener('click', () => {
+  const dark = document.documentElement.dataset.theme === 'dark';
+  document.documentElement.dataset.theme = dark ? 'light' : 'dark';
+  themeBtn.textContent = dark ? '切换暗夜玻璃' : '切回暖纸浅色';
+});
+
+initDock();
+syncAll();
+window.addEventListener('resize', syncDock);
+</script>
+</body>
+</html>

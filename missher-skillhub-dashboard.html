@@ -1,0 +1,1948 @@
+<!doctype html>
+<html lang="zh-CN" data-tone="ice">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="color-scheme" content="light">
+  <title>Missher · 极简淡蓝白 Dashboard</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    /* ========================================================================
+       SkillHub-Spirit Dashboard — Pure White × Whisper Ice-Blue × Charcoal
+       - Pure #FFFFFF canvas (zero background gradients, zero fog)
+       - Flat borderless #F3F7FD pale ice-blue containers (toggleable to #F5F5F5)
+       - Single #131722 micro-dot-matrix anchor card for crisp contrast
+       - Borderless hairline lists where color lives strictly in icons & data
+       ======================================================================== */
+    :root {
+      color-scheme: light;
+
+      /* Default Tone: 淡蓝白 (Whisper Ice-Blue replacing neutral grey) */
+      --bg: #FFFFFF;
+      --surface: #F3F7FD;
+      --surface-2: #EBF2FC;
+      --surface-hover: #E7F0FC;
+      --surface-pill: #E6EFFC;
+      --tint-bg: rgba(37, 99, 235, 0.085);
+      --tint-ink: #1D4ED8;
+
+      --line: #E7EEF8;
+      --line-strong: #D7E3F4;
+
+      --dark-card:
+        radial-gradient(rgba(165, 200, 255, 0.14) 1px, transparent 1px),
+        linear-gradient(155deg, #1A2132 0%, #101521 100%);
+      --dark-btn: #181D27;
+      --dark-btn-hover: #0B0E14;
+
+      --ink: #0B1220;
+      --ink-body: #1C2434;
+      --ink-2: #5A6880;
+      --ink-3: #8391A8;
+      --ink-faint: #AAB5C6;
+
+      --accent: #2563EB;
+      --accent-light: #60A5FA;
+      --ok: #10B981;
+      --ok-bg: #E8F8F1;
+      --ok-ink: #0E7A55;
+      --amber: #F59E0B;
+      --amber-bg: #FEF6E4;
+      --amber-ink: #B45309;
+      --violet: #7C5CFA;
+      --coral: #F43F5E;
+
+      --r-sm: 12px;
+      --r-md: 16px;
+      --r-lg: 22px;
+      --r-pill: 9999px;
+
+      --ease: cubic-bezier(0.22, 1, 0.36, 1);
+      --font-sans: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, "SF Pro Text", "PingFang SC", "Hiragino Sans GB", sans-serif;
+      --font-mono: "JetBrains Mono", ui-monospace, "SF Mono", Menlo, monospace;
+
+      --max-w: 1300px;
+    }
+
+    /* Optional 1-click comparison with SkillHub pure neutral grey */
+    html[data-tone="grey"] {
+      --surface: #F5F5F5;
+      --surface-2: #EFEFEF;
+      --surface-hover: #ECECEC;
+      --surface-pill: #EEEEEE;
+      --line: #ECECEF;
+      --line-strong: #DFDFE4;
+      --dark-card:
+        radial-gradient(rgba(255, 255, 255, 0.11) 1px, transparent 1px),
+        linear-gradient(155deg, #1E1E21 0%, #0E0E10 100%);
+      --dark-btn: #202020;
+      --ink: #000000;
+      --ink-body: #1C1C1E;
+      --ink-2: #6E6E73;
+      --ink-3: #8E8E93;
+      --ink-faint: #AEAEB2;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+
+    html {
+      scroll-behavior: smooth;
+      overflow-x: clip;
+      scrollbar-gutter: stable;
+    }
+
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--ink-body);
+      font-family: var(--font-sans);
+      font-size: 14.5px;
+      line-height: 1.55;
+      -webkit-font-smoothing: antialiased;
+      text-rendering: optimizeLegibility;
+      overflow-x: clip;
+    }
+
+    button, input { font-family: inherit; }
+    a { color: inherit; text-decoration: none; }
+
+    :focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: 2px;
+    }
+
+    .container {
+      width: min(var(--max-w), calc(100% - 48px));
+      margin: 0 auto;
+    }
+
+    /* ========================================================================
+       60px Sticky Ultra-Clean Frosted White Header
+       ======================================================================== */
+    .nav-header {
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      width: 100%;
+      height: 60px;
+      background: rgba(255, 255, 255, 0.82);
+      backdrop-filter: blur(18px) saturate(1.5);
+      -webkit-backdrop-filter: blur(18px) saturate(1.5);
+      border-bottom: 1px solid var(--line);
+    }
+
+    .nav-inner {
+      width: min(var(--max-w), calc(100% - 48px));
+      height: 100%;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 20px;
+    }
+
+    .nav-left {
+      display: flex;
+      align-items: center;
+      gap: 28px;
+      min-width: 0;
+    }
+
+    .brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 9px;
+      font-size: 16.5px;
+      font-weight: 700;
+      letter-spacing: -0.03em;
+      color: var(--ink);
+      flex-shrink: 0;
+    }
+
+    .brand-icon {
+      width: 28px;
+      height: 28px;
+      border-radius: 8px;
+      background: var(--dark-btn);
+      color: #FFFFFF;
+      display: grid;
+      place-items: center;
+      position: relative;
+    }
+
+    .brand-icon::after {
+      content: "";
+      position: absolute;
+      top: -2px;
+      right: -2px;
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--accent);
+      border: 2px solid #FFFFFF;
+    }
+
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .nav-tab {
+      position: relative;
+      border: 0;
+      background: transparent;
+      color: var(--ink-2);
+      font-size: 14px;
+      font-weight: 500;
+      padding: 8px 12px;
+      border-radius: 8px;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: color 180ms ease, background 180ms ease;
+    }
+
+    .nav-tab:hover {
+      color: var(--ink);
+      background: var(--surface);
+    }
+
+    .nav-tab[aria-selected="true"] {
+      color: var(--ink);
+      font-weight: 600;
+    }
+
+    .nav-tab[aria-selected="true"]::after {
+      content: "";
+      position: absolute;
+      left: 12px;
+      right: 12px;
+      bottom: -11px;
+      height: 2px;
+      background: var(--ink);
+      border-radius: 2px;
+    }
+
+    .nav-right {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-shrink: 0;
+    }
+
+    /* Compact Tone Switcher (淡蓝白 / 灰白) */
+    .tone-seg {
+      display: inline-flex;
+      align-items: center;
+      padding: 3px;
+      border-radius: var(--r-pill);
+      background: var(--surface);
+      gap: 2px;
+    }
+
+    .tone-btn {
+      border: 0;
+      background: transparent;
+      color: var(--ink-2);
+      font-size: 12.5px;
+      font-weight: 500;
+      padding: 5px 11px;
+      border-radius: var(--r-pill);
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      white-space: nowrap;
+      transition: background 180ms ease, color 180ms ease, box-shadow 180ms ease;
+    }
+
+    .tone-btn[aria-pressed="true"] {
+      background: #FFFFFF;
+      color: var(--ink);
+      box-shadow: 0 1px 3px rgba(15, 36, 84, 0.08);
+    }
+
+    .swatch-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+    }
+
+    .pill-black {
+      height: 36px;
+      padding: 0 16px;
+      border: 0;
+      border-radius: var(--r-pill);
+      background: var(--dark-btn);
+      color: #FFFFFF;
+      font-size: 13.5px;
+      font-weight: 500;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: background 180ms ease, transform 180ms var(--ease);
+    }
+
+    .pill-black:hover { background: var(--dark-btn-hover); }
+
+    .pill-white {
+      height: 36px;
+      padding: 0 14px;
+      border: 1px solid var(--line-strong);
+      border-radius: var(--r-pill);
+      background: #FFFFFF;
+      color: var(--ink-body);
+      font-size: 13.5px;
+      font-weight: 500;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: background 180ms ease, border-color 180ms ease, transform 180ms var(--ease);
+    }
+
+    .pill-white:hover { background: var(--surface); }
+
+    @media (prefers-reduced-motion: no-preference) {
+      .pill-black:active, .pill-white:active, .range-btn:active {
+        transform: scale(0.96);
+      }
+    }
+
+    /* ========================================================================
+       Main Stage — Direct Actionable Context (No Redundant "Dashboard" H1!)
+       ======================================================================== */
+    .stage {
+      padding: 28px 0 56px;
+    }
+
+    .view-panel {
+      display: none;
+      flex-direction: column;
+      gap: 24px;
+    }
+
+    .view-panel.is-active { display: flex; }
+
+    /* Context Strip */
+    .context-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+
+    .context-left {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .status-pulse {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--ok);
+      box-shadow: 0 0 0 4px rgba(16, 185, 129, 0.16);
+      flex-shrink: 0;
+    }
+
+    .context-headline {
+      margin: 0;
+      font-size: 20px;
+      font-weight: 500;
+      letter-spacing: -0.025em;
+      color: var(--ink);
+    }
+
+    .context-meta {
+      font-size: 13px;
+      color: var(--ink-3);
+    }
+
+    /* Range Segmented Pill */
+    .range-seg {
+      display: inline-flex;
+      align-items: center;
+      padding: 3px;
+      border-radius: var(--r-pill);
+      background: var(--surface);
+      gap: 2px;
+    }
+
+    .range-btn {
+      border: 0;
+      background: transparent;
+      color: var(--ink-2);
+      font-size: 13px;
+      font-weight: 500;
+      padding: 6px 14px;
+      border-radius: var(--r-pill);
+      cursor: pointer;
+      transition: background 180ms ease, color 180ms ease, transform 160ms var(--ease);
+    }
+
+    .range-btn[aria-pressed="true"] {
+      background: #FFFFFF;
+      color: var(--ink);
+      box-shadow: 0 1px 3px rgba(15, 36, 84, 0.08);
+    }
+
+    /* ========================================================================
+       Row 1: 4 Equal-Height Flat Pale-Blue KPI Cards (Zero Border, Zero Shadow)
+       ======================================================================== */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 16px;
+      align-items: stretch;
+    }
+
+    .kpi-card {
+      background: var(--surface);
+      border-radius: var(--r-md);
+      padding: 20px 22px;
+      display: flex;
+      flex-direction: column;
+      min-height: 148px;
+      transition: background 180ms ease;
+    }
+
+    .kpi-card:hover { background: var(--surface-hover); }
+
+    .kpi-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .kpi-label {
+      font-size: 13.5px;
+      font-weight: 500;
+      color: var(--ink-2);
+    }
+
+    .pill-tag {
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+      font-weight: 500;
+      padding: 2px 9px;
+      border-radius: var(--r-pill);
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+    }
+
+    .pill-tag--ok { background: var(--ok-bg); color: var(--ok-ink); }
+    .pill-tag--blue { background: var(--tint-bg); color: var(--tint-ink); }
+    .pill-tag--amber { background: var(--amber-bg); color: var(--amber-ink); }
+
+    .kpi-value {
+      margin: 14px 0 0;
+      font-family: var(--font-mono);
+      font-size: clamp(26px, 2.2vw, 31px);
+      font-weight: 500;
+      letter-spacing: -0.03em;
+      font-variant-numeric: tabular-nums;
+      color: var(--ink);
+      line-height: 1.15;
+    }
+
+    .kpi-foot {
+      margin-top: auto;
+      padding-top: 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 12.5px;
+      color: var(--ink-3);
+    }
+
+    .seven-dots {
+      display: inline-flex;
+      gap: 4px;
+      align-items: center;
+    }
+
+    .seven-dots span {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--line-strong);
+    }
+
+    .seven-dots span.on { background: var(--accent); }
+
+    .mini-track {
+      width: 72px;
+      height: 5px;
+      border-radius: 99px;
+      background: var(--line-strong);
+      overflow: hidden;
+    }
+
+    .mini-track i {
+      display: block;
+      height: 100%;
+      border-radius: 99px;
+      background: var(--ok);
+    }
+
+    /* ========================================================================
+       Row 2: Asymmetric 8fr Pale-Blue Analytics Stage + 4fr Dark Anchor Card
+       ======================================================================== */
+    .hero-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 8fr) minmax(0, 4fr);
+      gap: 16px;
+      align-items: stretch;
+    }
+
+    .chart-stage-card {
+      background: var(--surface);
+      border-radius: var(--r-lg);
+      padding: 24px;
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+
+    .card-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .card-title {
+      margin: 0;
+      font-size: 16px;
+      font-weight: 600;
+      letter-spacing: -0.015em;
+      color: var(--ink);
+    }
+
+    .card-sub {
+      font-size: 12.5px;
+      color: var(--ink-3);
+      margin-top: 2px;
+    }
+
+    .chart-head-right {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .readout-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 5px 12px;
+      border-radius: var(--r-pill);
+      background: #FFFFFF;
+      font-size: 12.5px;
+      color: var(--ink-2);
+    }
+
+    .readout-pill strong {
+      font-family: var(--font-mono);
+      font-weight: 600;
+      color: var(--ink);
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Elevated Pure-White Inner Chart Window (Just like SkillHub inner cards) */
+    .chart-white-box {
+      background: #FFFFFF;
+      border-radius: var(--r-md);
+      padding: 20px 20px 14px;
+      border: 1px solid rgba(20, 56, 120, 0.05);
+      box-shadow: 0 12px 32px -20px rgba(15, 42, 96, 0.12);
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-end;
+    }
+
+    .chart-svg {
+      width: 100%;
+      height: 196px;
+      display: block;
+      overflow: visible;
+    }
+
+    .grid-line {
+      stroke: var(--line);
+      stroke-width: 1;
+    }
+
+    .axis-txt {
+      fill: var(--ink-3);
+      font-family: var(--font-mono);
+      font-size: 11px;
+    }
+
+    .pt-dot {
+      cursor: pointer;
+      transition: r 180ms var(--ease);
+    }
+
+    /* Single-Row Multi-Color Composition Bar (High readability) */
+    .comp-row {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .comp-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 12.5px;
+      color: var(--ink-2);
+    }
+
+    .comp-head code {
+      font-family: var(--font-mono);
+      color: var(--ink);
+      font-weight: 500;
+    }
+
+    .comp-bar {
+      height: 9px;
+      border-radius: var(--r-pill);
+      display: flex;
+      gap: 3px;
+      overflow: hidden;
+    }
+
+    .comp-bar span {
+      height: 100%;
+      border-radius: var(--r-pill);
+      transition: flex-grow 380ms var(--ease);
+    }
+
+    .comp-legend {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      font-size: 12px;
+      color: var(--ink-2);
+    }
+
+    .legend-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      white-space: nowrap;
+    }
+
+    .legend-item b {
+      font-family: var(--font-mono);
+      font-weight: 500;
+      color: var(--ink);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      flex-shrink: 0;
+    }
+
+    /* Deep Midnight-Charcoal Micro-Dot-Matrix Spotlight Card */
+    .anchor-card {
+      border-radius: var(--r-lg);
+      padding: 24px;
+      background: var(--dark-card);
+      background-size: 10px 10px, 100% 100%;
+      color: #FFFFFF;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .anchor-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 18px;
+    }
+
+    .anchor-tag {
+      font-size: 12.5px;
+      color: rgba(255, 255, 255, 0.62);
+    }
+
+    .anchor-clock {
+      font-family: var(--font-mono);
+      font-size: 12.5px;
+      color: rgba(255, 255, 255, 0.72);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .anchor-big {
+      font-family: var(--font-mono);
+      font-size: 38px;
+      font-weight: 500;
+      letter-spacing: -0.03em;
+      line-height: 1.1;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .anchor-note {
+      margin: 8px 0 22px;
+      font-size: 13.5px;
+      color: rgba(255, 255, 255, 0.66);
+      line-height: 1.6;
+    }
+
+    .anchor-rows {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin-bottom: 20px;
+    }
+
+    .anchor-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 10px 14px;
+      border-radius: 12px;
+      background: rgba(255, 255, 255, 0.06);
+      font-size: 13px;
+    }
+
+    .anchor-row span { color: rgba(255, 255, 255, 0.64); }
+    .anchor-row strong {
+      font-family: var(--font-mono);
+      font-weight: 500;
+      font-size: 12.5px;
+      color: #FFFFFF;
+    }
+
+    .anchor-cta {
+      margin-top: auto;
+      width: 100%;
+      height: 40px;
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      border-radius: var(--r-pill);
+      background: rgba(255, 255, 255, 0.09);
+      color: #FFFFFF;
+      font-size: 13.5px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: background 180ms ease;
+    }
+
+    .anchor-cta:hover { background: rgba(255, 255, 255, 0.16); }
+
+    /* ========================================================================
+       Row 3: SkillHub Signature De-Boxed Section (Hairline Tabs + Search + List)
+       ======================================================================== */
+    .board-section {
+      padding-top: 8px;
+    }
+
+    .board-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      border-bottom: 1px solid var(--line);
+      flex-wrap: wrap;
+    }
+
+    .sub-tabs {
+      display: flex;
+      align-items: center;
+      gap: 24px;
+    }
+
+    .sub-tab {
+      position: relative;
+      border: 0;
+      background: transparent;
+      padding: 0 0 12px;
+      font-size: 15px;
+      font-weight: 500;
+      color: var(--ink-3);
+      cursor: pointer;
+      transition: color 180ms ease;
+    }
+
+    .sub-tab:hover { color: var(--ink-body); }
+
+    .sub-tab[aria-selected="true"] { color: var(--ink); }
+    .sub-tab[aria-selected="true"]::after {
+      content: "";
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: -1px;
+      height: 2px;
+      background: var(--ink);
+      border-radius: 2px;
+    }
+
+    .search-box {
+      margin-bottom: 10px;
+      height: 36px;
+      width: 240px;
+      padding: 0 14px;
+      border: 0;
+      border-radius: var(--r-pill);
+      background: var(--surface);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      color: var(--ink-3);
+    }
+
+    .search-box input {
+      border: 0;
+      background: transparent;
+      width: 100%;
+      font-size: 13.5px;
+      color: var(--ink);
+      outline: none;
+    }
+
+    .search-box input::placeholder { color: var(--ink-3); }
+
+    /* Borderless 2-Column Ranked Plugin List */
+    .rank-list {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      column-gap: 40px;
+      margin-top: 6px;
+    }
+
+    .rank-row {
+      display: grid;
+      grid-template-columns: 24px 40px minmax(0, 1fr) auto;
+      align-items: center;
+      gap: 14px;
+      padding: 16px 6px;
+      border-bottom: 1px solid var(--line);
+      cursor: pointer;
+      border-radius: 10px;
+      transition: background 160ms ease;
+    }
+
+    .rank-row:hover { background: var(--surface); }
+
+    .rank-idx {
+      font-family: var(--font-mono);
+      font-size: 12px;
+      color: var(--ink-faint);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .app-icon {
+      width: 40px;
+      height: 40px;
+      border-radius: 11px;
+      display: grid;
+      place-items: center;
+      color: #FFFFFF;
+      font-size: 15px;
+      font-weight: 600;
+      flex-shrink: 0;
+    }
+
+    .row-main { min-width: 0; }
+    .row-name {
+      display: block;
+      font-size: 14.5px;
+      font-weight: 500;
+      color: var(--ink);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .row-sub {
+      display: block;
+      font-size: 12.5px;
+      color: var(--ink-3);
+      margin-top: 2px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .row-right {
+      text-align: right;
+      white-space: nowrap;
+    }
+
+    .row-metric {
+      display: block;
+      font-family: var(--font-mono);
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--ink);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .row-meta {
+      display: block;
+      font-size: 11.5px;
+      color: var(--ink-3);
+    }
+
+    /* Borderless Single-Column Trace Table (for 最近任务) */
+    .trace-table {
+      width: 100%;
+      margin-top: 6px;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .trace-row {
+      display: grid;
+      grid-template-columns: 96px minmax(0, 1.5fr) 120px 100px 90px;
+      align-items: center;
+      gap: 16px;
+      padding: 15px 10px;
+      border-bottom: 1px solid var(--line);
+      cursor: pointer;
+      border-radius: 10px;
+      transition: background 160ms ease;
+    }
+
+    .trace-row:hover { background: var(--surface); }
+
+    .trace-id {
+      font-family: var(--font-mono);
+      font-size: 12.5px;
+      color: var(--ink-3);
+    }
+
+    .trace-title {
+      font-size: 14px;
+      font-weight: 500;
+      color: var(--ink);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .trace-mono {
+      font-family: var(--font-mono);
+      font-size: 13px;
+      color: var(--ink-2);
+      text-align: right;
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* ========================================================================
+       Secondary Views: 项目矩阵 & 极简设置 (Same Pure White × Pale Blue DNA)
+       ======================================================================== */
+    .projects-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 16px;
+      align-items: stretch;
+    }
+
+    .proj-card {
+      background: var(--surface);
+      border-radius: var(--r-md);
+      padding: 22px;
+      display: flex;
+      flex-direction: column;
+      min-height: 204px;
+      cursor: pointer;
+      transition: background 180ms ease;
+    }
+
+    .proj-card:hover { background: var(--surface-hover); }
+
+    .proj-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 16px;
+    }
+
+    .proj-card h3 {
+      margin: 0 0 6px;
+      font-size: 16px;
+      font-weight: 600;
+      color: var(--ink);
+    }
+
+    .proj-card p {
+      margin: 0;
+      font-size: 13.5px;
+      color: var(--ink-2);
+      line-height: 1.6;
+    }
+
+    .proj-foot {
+      margin-top: auto;
+      padding-top: 18px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-family: var(--font-mono);
+      font-size: 12px;
+      color: var(--ink-3);
+    }
+
+    .settings-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+      gap: 16px;
+      align-items: stretch;
+    }
+
+    .settings-box {
+      background: var(--surface);
+      border-radius: var(--r-lg);
+      padding: 24px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .set-item {
+      background: #FFFFFF;
+      border-radius: var(--r-sm);
+      padding: 15px 18px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+
+    .set-item strong { display: block; font-size: 14px; font-weight: 600; color: var(--ink); }
+    .set-item span { display: block; font-size: 12.5px; color: var(--ink-3); margin-top: 2px; }
+
+    .ios-switch {
+      position: relative;
+      width: 44px;
+      height: 25px;
+      border-radius: var(--r-pill);
+      border: 0;
+      padding: 3px;
+      background: var(--line-strong);
+      cursor: pointer;
+      transition: background 220ms var(--ease);
+      flex-shrink: 0;
+    }
+
+    .ios-switch[aria-checked="true"] { background: var(--accent); }
+
+    .ios-switch::after {
+      content: "";
+      display: block;
+      width: 19px;
+      height: 19px;
+      border-radius: 50%;
+      background: #FFFFFF;
+      box-shadow: 0 2px 5px rgba(0, 0, 0, 0.16);
+      transition: transform 240ms var(--ease);
+    }
+
+    .ios-switch[aria-checked="true"]::after { transform: translateX(19px); }
+
+    /* ========================================================================
+       Native <dialog> Clean White Inspector
+       ======================================================================== */
+    dialog.sheet {
+      width: min(500px, calc(100vw - 32px));
+      padding: 26px;
+      border: 1px solid var(--line);
+      border-radius: 20px;
+      background: #FFFFFF;
+      color: var(--ink-body);
+      box-shadow: 0 28px 72px -20px rgba(10, 28, 68, 0.20);
+      opacity: 0;
+      transition-property: opacity, transform, display, overlay;
+      transition-duration: 240ms;
+      transition-timing-function: var(--ease);
+      transition-behavior: allow-discrete;
+    }
+
+    @media (prefers-reduced-motion: no-preference) {
+      dialog.sheet { transform: translateY(10px) scale(0.97); }
+    }
+
+    dialog.sheet[open]:where(:not([data-closing])) {
+      opacity: 1;
+      @starting-style { opacity: 0; }
+      @media (prefers-reduced-motion: no-preference) {
+        transform: translateY(0) scale(1);
+        @starting-style { transform: translateY(10px) scale(0.97); }
+      }
+    }
+
+    dialog.sheet::backdrop {
+      background-color: transparent;
+      transition-property: background-color, display, overlay;
+      transition-duration: 240ms;
+      transition-behavior: allow-discrete;
+    }
+
+    dialog.sheet[open]:where(:not([data-closing]))::backdrop {
+      background-color: rgba(11, 18, 32, 0.28);
+      @starting-style { background-color: transparent; }
+    }
+
+    .sheet-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .sheet-title { margin: 0; font-size: 18px; font-weight: 600; color: var(--ink); }
+
+    .sheet-close {
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      border: 0;
+      background: var(--surface);
+      color: var(--ink-2);
+      display: grid;
+      place-items: center;
+      cursor: pointer;
+    }
+
+    .sheet-close:hover { background: var(--surface-hover); color: var(--ink); }
+
+    .sheet-desc {
+      margin: 12px 0 18px;
+      font-size: 14px;
+      color: var(--ink-2);
+      line-height: 1.65;
+    }
+
+    .sheet-kv {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+      margin-bottom: 20px;
+    }
+
+    .kv-box {
+      background: var(--surface);
+      border-radius: 12px;
+      padding: 12px 14px;
+    }
+
+    .kv-box span { display: block; font-size: 11.5px; color: var(--ink-3); }
+    .kv-box code {
+      display: block;
+      margin-top: 3px;
+      font-family: var(--font-mono);
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--ink);
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 24px;
+      left: 50%;
+      transform: translate(-50%, 14px);
+      z-index: 120;
+      padding: 9px 18px;
+      border-radius: var(--r-pill);
+      background: var(--dark-btn);
+      color: #FFFFFF;
+      font-size: 13px;
+      font-weight: 500;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 200ms ease, transform 240ms var(--ease);
+    }
+
+    .toast.is-visible {
+      opacity: 1;
+      transform: translate(-50%, 0);
+    }
+
+    /* ========================================================================
+       Responsive Breakpoints (1024px & 390px / 320px Mobile)
+       ======================================================================== */
+    @media (max-width: 1040px) {
+      .kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .hero-grid, .settings-grid { grid-template-columns: 1fr; }
+      .projects-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .rank-list { grid-template-columns: 1fr; }
+    }
+
+    @media (max-width: 720px) {
+      .container, .nav-inner { width: calc(100% - 28px); }
+      .nav-header { height: 56px; }
+      .brand span:last-child { display: none; }
+      .nav-left { gap: 12px; }
+      .nav-tab { padding: 6px 8px; font-size: 13px; }
+      .nav-tab[aria-selected="true"]::after { bottom: -10px; left: 8px; right: 8px; }
+      .tone-btn .tone-txt { display: none; }
+      .tone-btn { padding: 6px 7px; }
+      .pill-black { padding: 0 12px; font-size: 12.5px; height: 32px; }
+      .kpi-grid, .projects-grid { grid-template-columns: 1fr; }
+      .search-box { width: 100%; }
+      .trace-row { grid-template-columns: 68px minmax(0, 1fr) auto; }
+      .trace-row .hide-sm { display: none; }
+      .chart-stage-card { padding: 18px; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { transition-duration: 0.08s !important; }
+    }
+  </style>
+</head>
+<body>
+  <!-- Sticky 60px Pure White Frosted Header -->
+  <header class="nav-header">
+    <div class="nav-inner">
+      <div class="nav-left">
+        <a href="#top" class="brand" aria-label="Missher 控制台">
+          <span class="brand-icon" aria-hidden="true">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 18V6l8 8 8-8v12"/></svg>
+          </span>
+          <span>Missher</span>
+        </a>
+        <nav class="nav-links" role="tablist" aria-label="控制台导航">
+          <button class="nav-tab" role="tab" aria-selected="true" data-view="overview">总览</button>
+          <button class="nav-tab" role="tab" aria-selected="false" data-view="projects">项目</button>
+          <button class="nav-tab" role="tab" aria-selected="false" data-view="settings">设置</button>
+        </nav>
+      </div>
+
+      <div class="nav-right">
+        <div class="tone-seg" role="group" aria-label="底色对比切换">
+          <button class="tone-btn" data-tone-target="ice" aria-pressed="true" title="淡蓝白 (#F3F7FD)">
+            <span class="swatch-dot" style="background:#93C5FD"></span>
+            <span class="tone-txt">淡蓝白</span>
+          </button>
+          <button class="tone-btn" data-tone-target="grey" aria-pressed="false" title="极简灰白 (#F5F5F5)">
+            <span class="swatch-dot" style="background:#D4D4D8"></span>
+            <span class="tone-txt">灰白</span>
+          </button>
+        </div>
+
+        <button class="pill-black" id="copyDashPrompt">复制规范</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="stage container" id="top">
+    <!-- ======================================================================
+         VIEW 1: 总览 Dashboard
+         ====================================================================== -->
+    <section class="view-panel is-active" id="view-overview" role="tabpanel">
+      <!-- Actionable Context Strip (Zero redundant "Dashboard" H1) -->
+      <div class="context-bar">
+        <div class="context-left">
+          <span class="status-pulse" aria-hidden="true"></span>
+          <h1 class="context-headline" id="contextHeadline">近 7 天运行平稳 · 8 个本地插件在线</h1>
+          <span class="context-meta" id="contextMeta">本机宿主实测 · 零异常阻塞</span>
+        </div>
+
+        <div class="range-seg" role="group" aria-label="统计周期">
+          <button class="range-btn" data-range="today" aria-pressed="false">今日</button>
+          <button class="range-btn" data-range="7d" aria-pressed="true">近 7 天</button>
+          <button class="range-btn" data-range="30d" aria-pressed="false">近 30 天</button>
+        </div>
+      </div>
+
+      <!-- Row 1: 4 Equal-Height Flat Pale-Blue KPI Cards -->
+      <div class="kpi-grid">
+        <article class="kpi-card">
+          <div class="kpi-top">
+            <span class="kpi-label">总调用次数</span>
+            <span class="pill-tag pill-tag--ok" id="kpiCallsDelta">+12.4%</span>
+          </div>
+          <div class="kpi-value" id="kpiCalls">48.2K</div>
+          <div class="kpi-foot">
+            <span>全部自动路由完成</span>
+            <span class="seven-dots" id="kpiDots" aria-hidden="true">
+              <span class="on"></span><span class="on"></span><span class="on"></span><span class="on"></span><span class="on"></span><span class="on"></span><span></span>
+            </span>
+          </div>
+        </article>
+
+        <article class="kpi-card">
+          <div class="kpi-top">
+            <span class="kpi-label">平均响应耗时</span>
+            <span class="pill-tag pill-tag--blue" id="kpiLatDelta">-180ms</span>
+          </div>
+          <div class="kpi-value" id="kpiLat">1.18s</div>
+          <div class="kpi-foot">
+            <span>P95 · 2.04s</span>
+            <span>流畅区间</span>
+          </div>
+        </article>
+
+        <article class="kpi-card">
+          <div class="kpi-top">
+            <span class="kpi-label">上下文压缩节省</span>
+            <span class="pill-tag pill-tag--ok" id="kpiCompTag">102K → 24K</span>
+          </div>
+          <div class="kpi-value" id="kpiSave">76.4%</div>
+          <div class="kpi-foot">
+            <span>空闲 15 分钟自动整理</span>
+            <span class="mini-track"><i id="kpiSaveBar" style="width:76%"></i></span>
+          </div>
+        </article>
+
+        <article class="kpi-card">
+          <div class="kpi-top">
+            <span class="kpi-label">日用插件健康度</span>
+            <span class="pill-tag pill-tag--ok">8 / 8 正常</span>
+          </div>
+          <div class="kpi-value" id="kpiHealth">99.9%</div>
+          <div class="kpi-foot">
+            <span>本地优先 · 零外部依赖</span>
+            <span>MacBook Pro</span>
+          </div>
+        </article>
+      </div>
+
+      <!-- Row 2: Pale-Blue Analytics Stage (8fr) + Midnight Charcoal Anchor Card (4fr) -->
+      <div class="hero-grid">
+        <article class="chart-stage-card">
+          <div class="card-head">
+            <div>
+              <h2 class="card-title">模型调用与 Token 消耗趋势</h2>
+              <div class="card-sub">鼠标滑过节点查看单日详情，底栏展示当前窗口内容组成</div>
+            </div>
+            <div class="chart-head-right">
+              <div class="readout-pill" id="chartReadout">
+                <span id="rdDay">周六</span>
+                <strong id="rdVal">8.4K 次 · 1.12s</strong>
+              </div>
+            </div>
+          </div>
+
+          <div class="chart-white-box">
+            <svg class="chart-svg" id="trendSvg" viewBox="0 0 680 196" role="img" aria-label="调用趋势折线图">
+              <defs>
+                <linearGradient id="iceArea" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0%" stop-color="#2563EB" stop-opacity="0.16"/>
+                  <stop offset="100%" stop-color="#2563EB" stop-opacity="0.00"/>
+                </linearGradient>
+              </defs>
+              <!-- Clean Hairline Horizontal Grid -->
+              <line class="grid-line" x1="16" y1="24" x2="664" y2="24"/>
+              <line class="grid-line" x1="16" y1="70" x2="664" y2="70"/>
+              <line class="grid-line" x1="16" y1="116" x2="664" y2="116"/>
+              <line class="grid-line" x1="16" y1="162" x2="664" y2="162"/>
+
+              <!-- Subtle 7-Dot Column Rhythm underneath points -->
+              <g id="dotColumns"></g>
+
+              <!-- Dynamic Area & Curve -->
+              <path id="areaPath" fill="url(#iceArea)"/>
+              <path id="linePath" fill="none" stroke="#2563EB" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+              <g id="pointGroup"></g>
+              <g id="axisGroup"></g>
+            </svg>
+          </div>
+
+          <!-- Vibrant Single-Row Composition Bar -->
+          <div class="comp-row">
+            <div class="comp-head">
+              <span>容量与内容组成</span>
+              <code id="compSummary">已用 24.1K / 128K（18.8%）</code>
+            </div>
+            <div class="comp-bar" id="compBar">
+              <span style="flex: 32; background: #2563EB" title="对话历史 32%"></span>
+              <span style="flex: 26; background: #10B981" title="工具返回 26%"></span>
+              <span style="flex: 19; background: #7C5CFA" title="长期记忆 19%"></span>
+              <span style="flex: 15; background: #F59E0B" title="系统规则 15%"></span>
+              <span style="flex: 8; background: #F43F5E" title="当前草稿 8%"></span>
+            </div>
+            <div class="comp-legend">
+              <span class="legend-item"><span class="dot" style="background:#2563EB"></span>对话历史 <b>32%</b></span>
+              <span class="legend-item"><span class="dot" style="background:#10B981"></span>工具返回 <b>26%</b></span>
+              <span class="legend-item"><span class="dot" style="background:#7C5CFA"></span>长期记忆 <b>19%</b></span>
+              <span class="legend-item"><span class="dot" style="background:#F59E0B"></span>系统规则 <b>15%</b></span>
+              <span class="legend-item"><span class="dot" style="background:#F43F5E"></span>当前草稿 <b>8%</b></span>
+            </div>
+          </div>
+        </article>
+
+        <!-- Single Grounded Dark Micro-Dot-Matrix Anchor Card -->
+        <aside class="anchor-card">
+          <div class="anchor-top">
+            <span class="anchor-tag">本机宿主状态</span>
+            <span class="anchor-clock" id="liveClock">--:--:--</span>
+          </div>
+          <div class="anchor-big">99.94%</div>
+          <p class="anchor-note">
+            浅蓝白画布里保留一块深炭黑点阵卡片稳住视觉重心，核心运行状态一眼扫清。
+          </p>
+          <div class="anchor-rows">
+            <div class="anchor-row"><span>默认路由模型</span><strong>DeepSeek-V4.1</strong></div>
+            <div class="anchor-row"><span>压缩触发阈值</span><strong>80% / 15m</strong></div>
+            <div class="anchor-row"><span>本地记忆沉淀</span><strong>1,288 条</strong></div>
+            <div class="anchor-row"><span>端口与守护状态</span><strong>正常 · 0 阻塞</strong></div>
+          </div>
+          <button class="anchor-cta" id="openHealthBtn">查看今日运行简报 →</button>
+        </aside>
+      </div>
+
+      <!-- Row 3: SkillHub De-Boxed Hairline Board (Plugins & Recent Traces) -->
+      <section class="board-section" aria-label="插件与任务明细">
+        <div class="board-bar">
+          <div class="sub-tabs" role="tablist">
+            <button class="sub-tab" role="tab" aria-selected="true" data-sub="plugins">运行中插件</button>
+            <button class="sub-tab" role="tab" aria-selected="false" data-sub="traces">最近任务记录</button>
+          </div>
+
+          <label class="search-box" aria-label="搜索插件或任务">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+            <input type="search" id="boardSearch" placeholder="搜索插件或任务…">
+          </label>
+        </div>
+
+        <div id="boardContainer"></div>
+      </section>
+    </section>
+
+    <!-- ======================================================================
+         VIEW 2: 项目矩阵 (Flat Pale-Blue Cards)
+         ====================================================================== -->
+    <section class="view-panel" id="view-projects" role="tabpanel">
+      <div class="context-bar">
+        <div class="context-left">
+          <h2 class="context-headline">本地重点项目与日用工具</h2>
+          <span class="context-meta">采用无框淡蓝卡片排布，点击任意卡片查看详情</span>
+        </div>
+      </div>
+
+      <div class="projects-grid" id="projectsGrid"></div>
+    </section>
+
+    <!-- ======================================================================
+         VIEW 3: 设置 (Clean Pale-Blue Groups + White Inner Controls)
+         ====================================================================== -->
+    <section class="view-panel" id="view-settings" role="tabpanel">
+      <div class="context-bar">
+        <div class="context-left">
+          <h2 class="context-headline">外观与工作台偏好</h2>
+          <span class="context-meta">保持淡蓝分组底 + 纯白控件项，去掉一切多余边框与噪音</span>
+        </div>
+      </div>
+
+      <div class="settings-grid">
+        <div class="settings-box">
+          <h3 class="card-title">视觉材质设置</h3>
+          <div class="set-item">
+            <div>
+              <strong>淡蓝白底色（#F3F7FD）</strong>
+              <span>把 SkillHub 的中性灰换成极淡冰蓝，更清爽通透</span>
+            </div>
+            <button class="ios-switch" id="swIceTone" role="switch" aria-checked="true" aria-label="切换淡蓝白底色"></button>
+          </div>
+          <div class="set-item">
+            <div>
+              <strong>七点柱状节奏指示</strong>
+              <span>在趋势折线下方叠入极轻的七点柱状参考，对齐数据密度</span>
+            </div>
+            <button class="ios-switch" id="swDotCols" role="switch" aria-checked="true" aria-label="切换七点柱状参考"></button>
+          </div>
+          <div class="set-item">
+            <div>
+              <strong>零冗余大标题模式</strong>
+              <span>顶栏已说明位置时，正文区直接进入状态与数据</span>
+            </div>
+            <button class="ios-switch" id="swQuietMode" role="switch" aria-checked="true" aria-label="切换零冗余标题"></button>
+          </div>
+        </div>
+
+        <div class="settings-box">
+          <h3 class="card-title">本地运行策略</h3>
+          <div class="set-item">
+            <div>
+              <strong>空闲 15 分钟自动整理上下文</strong>
+              <span>本地无感压缩历史，不打断当前对话节奏</span>
+            </div>
+            <button class="ios-switch" id="swAutoCompact" role="switch" aria-checked="true" aria-label="自动整理上下文"></button>
+          </div>
+          <div class="set-item">
+            <div>
+              <strong>任务完成即发简报</strong>
+              <span>只交付结果与验收证据，过程保持静默不打扰</span>
+            </div>
+            <button class="ios-switch" id="swDoneNotify" role="switch" aria-checked="true" aria-label="完成即通知"></button>
+          </div>
+          <div class="set-item">
+            <div>
+              <strong>一键复用本套 Dashboard 规范</strong>
+              <span>复制完整色值、间距与组件约束给 Codex / Antigravity</span>
+            </div>
+            <button class="pill-black" id="copyDashPrompt2">复制规范</button>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Native Clean White <dialog> -->
+  <dialog class="sheet" id="detailSheet" closedby="any" aria-labelledby="sheetTitle">
+    <div class="sheet-head">
+      <h3 class="sheet-title" id="sheetTitle">详情</h3>
+      <button class="sheet-close" id="sheetClose" aria-label="关闭弹窗">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg>
+      </button>
+    </div>
+    <p class="sheet-desc" id="sheetDesc"></p>
+    <div class="sheet-kv" id="sheetKv"></div>
+    <div style="display:flex; justify-content:flex-end; gap:10px;">
+      <button class="pill-white" id="sheetDismiss">关闭</button>
+      <button class="pill-black" id="sheetCopy">复制规范</button>
+    </div>
+  </dialog>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    (function () {
+      const root = document.documentElement;
+      const toastEl = document.getElementById('toast');
+      let toastTimer = null;
+
+      function showToast(msg) {
+        toastEl.textContent = msg;
+        toastEl.classList.add('is-visible');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => toastEl.classList.remove('is-visible'), 2200);
+      }
+
+      const dashPrompt = [
+        '【Missher 极简淡蓝白 Dashboard 设计规范（SkillHub 风格 × 淡冰蓝变体）】',
+        '1. 纯净色阶（95% 极净底面）：页面底色严格用纯白 #FFFFFF（禁止大面积背景渐变雾）；所有功能区块和 KPI 卡片用无边框、无阴影的极淡冰蓝 #F3F7FD（悬停 #E7F0FC，细分割线 #E7EEF8）；仅用 1 块深炭黑微点阵锚点卡 #131722 稳住对比重心，主按钮用 #181D27 实心黑胶囊。',
+        '2. 去框化与嵌套克制：高频插件榜与任务明细不套繁琐卡片壳，直接以 1px 极细线在纯白画布上排开；仅图表展示等核心画布用纯白浮层嵌套在淡蓝大区块内。',
+        '3. 色彩分工：容器、顶栏、分割线严守蓝白与炭黑中性基调；只有 App 图标、状态小胶囊和「容量与内容组成」多色条承载明快语义色。',
+        '4. 排版与几何：60px 固定白透轻磨砂顶栏；导航已表明页面时去掉冗余大标题，正文直接进入状态条与数据；500 中等字重 + 等宽数字（tabular-nums）+ 同排卡片严格等高。'
+      ].join('\n');
+
+      function copyText(text, msg) {
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(text).then(() => showToast(msg)).catch(() => fallbackCopy(text, msg));
+        } else {
+          fallbackCopy(text, msg);
+        }
+      }
+
+      function fallbackCopy(text, msg) {
+        const ta = document.createElement('textarea');
+        ta.value = text;
+        ta.style.cssText = 'position:fixed;opacity:0;';
+        document.body.appendChild(ta);
+        ta.select();
+        try { document.execCommand('copy'); showToast(msg); } catch (e) {}
+        ta.remove();
+      }
+
+      ['copyDashPrompt', 'copyDashPrompt2', 'sheetCopy'].forEach(id => {
+        document.getElementById(id).addEventListener('click', () => copyText(dashPrompt, '已复制淡蓝白 Dashboard 规范'));
+      });
+
+      /* ------------------------------------------------------------------
+         1. Tone Switcher (淡蓝白 #F3F7FD <-> 灰白 #F5F5F5)
+         ------------------------------------------------------------------ */
+      const toneBtns = Array.from(document.querySelectorAll('.tone-btn'));
+      const swIceTone = document.getElementById('swIceTone');
+
+      function setTone(tone, silent) {
+        root.setAttribute('data-tone', tone);
+        toneBtns.forEach(b => b.setAttribute('aria-pressed', String(b.dataset.toneTarget === tone)));
+        swIceTone.setAttribute('aria-checked', String(tone === 'ice'));
+        if (!silent) showToast(tone === 'ice' ? '已切到「淡蓝白 #F3F7FD」' : '已切到「极简灰白 #F5F5F5」');
+      }
+
+      toneBtns.forEach(b => b.addEventListener('click', () => setTone(b.dataset.toneTarget, false)));
+      swIceTone.addEventListener('click', () => {
+        const next = swIceTone.getAttribute('aria-checked') === 'true' ? 'grey' : 'ice';
+        setTone(next, false);
+      });
+
+      /* ------------------------------------------------------------------
+         2. Top Navigation View Switch
+         ------------------------------------------------------------------ */
+      const navTabs = Array.from(document.querySelectorAll('.nav-tab'));
+      const views = {
+        overview: document.getElementById('view-overview'),
+        projects: document.getElementById('view-projects'),
+        settings: document.getElementById('view-settings')
+      };
+
+      navTabs.forEach(tab => {
+        tab.addEventListener('click', () => {
+          const target = tab.dataset.view;
+          navTabs.forEach(t => t.setAttribute('aria-selected', String(t === tab)));
+          Object.entries(views).forEach(([k, el]) => el.classList.toggle('is-active', k === target));
+        });
+      });
+
+      /* ------------------------------------------------------------------
+         3. Interactive Range Switcher + SVG Chart + 7-Dot Columns
+         ------------------------------------------------------------------ */
+      const rangeData = {
+        today: {
+          headline: '今日运行平稳 · 8 个本地插件在线',
+          calls: '7.4K', callsDelta: '+8.2%', lat: '1.06s', latDelta: '-120ms',
+          save: '79.1%', saveTag: '68K → 14K', savePct: 79, health: '100%',
+          compSummary: '已用 14.2K / 128K（11.1%）',
+          days: ['08:00', '10:00', '12:00', '14:00', '16:00', '18:00', '20:00'],
+          vals: [36, 58, 52, 74, 86, 68, 91],
+          labels: ['0.6K 次 · 0.98s', '1.1K 次 · 1.04s', '0.9K 次 · 1.02s', '1.3K 次 · 1.08s', '1.5K 次 · 1.11s', '1.0K 次 · 1.05s', '1.4K 次 · 1.06s']
+        },
+        '7d': {
+          headline: '近 7 天运行平稳 · 8 个本地插件在线',
+          calls: '48.2K', callsDelta: '+12.4%', lat: '1.18s', latDelta: '-180ms',
+          save: '76.4%', saveTag: '102K → 24K', savePct: 76, health: '99.9%',
+          compSummary: '已用 24.1K / 128K（18.8%）',
+          days: ['周一', '周二', '周三', '周四', '周五', '周六', '周日'],
+          vals: [42, 56, 48, 72, 68, 88, 94],
+          labels: ['5.1K 次 · 1.24s', '6.4K 次 · 1.21s', '5.8K 次 · 1.19s', '7.3K 次 · 1.16s', '7.1K 次 · 1.18s', '8.4K 次 · 1.12s', '8.1K 次 · 1.14s']
+        },
+        '30d': {
+          headline: '近 30 天运行平稳 · 累计零中断交付',
+          calls: '194.6K', callsDelta: '+24.8%', lat: '1.21s', latDelta: '-240ms',
+          save: '74.8%', saveTag: '312K → 78K', savePct: 75, health: '99.9%',
+          compSummary: '日均占用 31.4K / 128K（24.5%）',
+          days: ['W1', 'W2', 'W3', 'W4', 'W5', 'W6', '本周'],
+          vals: [34, 48, 60, 58, 76, 84, 92],
+          labels: ['21.4K 次 · 1.38s', '25.8K 次 · 1.31s', '28.2K 次 · 1.26s', '27.9K 次 · 1.24s', '30.5K 次 · 1.20s', '29.8K 次 · 1.18s', '31.0K 次 · 1.16s']
+        }
+      };
+
+      let currentRange = '7d';
+      let showDotCols = true;
+
+      const rdDay = document.getElementById('rdDay');
+      const rdVal = document.getElementById('rdVal');
+
+      function renderChart(rangeKey) {
+        currentRange = rangeKey;
+        const d = rangeData[rangeKey];
+        document.getElementById('contextHeadline').textContent = d.headline;
+        document.getElementById('kpiCalls').textContent = d.calls;
+        document.getElementById('kpiCallsDelta').textContent = d.callsDelta;
+        document.getElementById('kpiLat').textContent = d.lat;
+        document.getElementById('kpiLatDelta').textContent = d.latDelta;
+        document.getElementById('kpiSave').textContent = d.save;
+        document.getElementById('kpiCompTag').textContent = d.saveTag;
+        document.getElementById('kpiSaveBar').style.width = d.savePct + '%';
+        document.getElementById('kpiHealth').textContent = d.health;
+        document.getElementById('compSummary').textContent = d.compSummary;
+
+        const xs = [46, 146, 246, 346, 446, 546, 634];
+        const pts = d.vals.map((v, i) => ({
+          x: xs[i],
+          y: Math.round(156 - (v / 100) * 124),
+          day: d.days[i],
+          label: d.labels[i],
+          dots: Math.max(1, Math.min(7, Math.round((v / 100) * 7)))
+        }));
+
+        // Build smooth Catmull-Rom-like cubic path
+        let lineD = `M ${pts[0].x} ${pts[0].y}`;
+        for (let i = 0; i < pts.length - 1; i++) {
+          const p0 = pts[i], p1 = pts[i + 1];
+          const cx = (p0.x + p1.x) / 2;
+          lineD += ` C ${cx} ${p0.y}, ${cx} ${p1.y}, ${p1.x} ${p1.y}`;
+        }
+        const areaD = `${lineD} L ${pts[pts.length - 1].x} 162 L ${pts[0].x} 162 Z`;
+        document.getElementById('linePath').setAttribute('d', lineD);
+        document.getElementById('areaPath').setAttribute('d', areaD);
+
+        // 7-dot column rhythm accents
+        const dotCols = document.getElementById('dotColumns');
+        if (showDotCols) {
+          dotCols.innerHTML = pts.map(p => {
+            let circles = '';
+            for (let k = 0; k < 7; k++) {
+              const cy = 156 - k * 14;
+              const active = k < p.dots;
+              circles += `<circle cx="${p.x}" cy="${cy}" r="2.2" fill="${active ? '#93C5FD' : '#E7EEF8'}" opacity="${active ? '0.68' : '0.45'}"/>`;
+            }
+            return circles;
+          }).join('');
+        } else {
+          dotCols.innerHTML = '';
+        }
+
+        // Interactive points + X-axis labels
+        const pg = document.getElementById('pointGroup');
+        pg.innerHTML = pts.map((p, idx) => `
+          <circle class="pt-dot" cx="${p.x}" cy="${p.y}" r="${idx === 5 ? 6 : 4.5}" fill="#2563EB" stroke="#FFFFFF" stroke-width="2.5" data-day="${p.day}" data-label="${p.label}"/>
+        `).join('');
+
+        document.getElementById('axisGroup').innerHTML = pts.map(p => `
+          <text class="axis-txt" x="${p.x}" y="184" text-anchor="middle">${p.day}</text>
+        `).join('');
+
+        rdDay.textContent = pts[5].day;
+        rdVal.textContent = pts[5].label;
+
+        pg.querySelectorAll('.pt-dot').forEach(dot => {
+          const focusPt = () => {
+            rdDay.textContent = dot.dataset.day;
+            rdVal.textContent = dot.dataset.label;
+            pg.querySelectorAll('.pt-dot').forEach(c => c.setAttribute('r', '4.5'));
+            dot.setAttribute('r', '6.5');
+          };
+          dot.addEventListener('mouseenter', focusPt);
+          dot.addEventListener('click', focusPt);
+        });
+      }
+
+      const rangeBtns = Array.from(document.querySelectorAll('.range-btn'));
+      rangeBtns.forEach(btn => {
+        btn.addEventListener('click', () => {
+          rangeBtns.forEach(b => b.setAttribute('aria-pressed', String(b === btn)));
+          renderChart(btn.dataset.range);
+        });
+      });
+
+      renderChart('7d');
+
+      /* ------------------------------------------------------------------
+         4. De-Boxed Hairline Plugins & Traces Board + Search
+         ------------------------------------------------------------------ */
+      const plugins = [
+        { n: '01', bg: '#2563EB', ch: 'S', name: 'SuperAgent 编排引擎', sub: '多角色团队调度 · 实时流程拓扑', metric: '14.2K 次', meta: 'v2.0.42 · 正常' },
+        { n: '02', bg: '#6366F1', ch: 'M', name: 'DSH Memory Native', sub: '长期记忆沉淀 · Obsidian 双向同步', metric: '1,288 条', meta: 'v1.13.3 · 正常' },
+        { n: '03', bg: '#10B981', ch: 'C', name: 'Context Manager', sub: 'Rust/WASM 上下文压缩与可视化', metric: '省 76.4%', meta: 'v1.0.14 · 正常' },
+        { n: '04', bg: '#181D27', ch: 'R', name: 'Output Renderer', sub: '单列叙事时间线 · 严格 10px 间距', metric: '10px 齐', meta: 'v1.2.4 · 正常' },
+        { n: '05', bg: '#0EA5E9', ch: 'V', name: 'FFACG Verify', sub: '展会现场证件核验与分组发证台', metric: '611 项通过', meta: 'V17.0 · 正常' },
+        { n: '06', bg: '#F59E0B', ch: 'H', name: 'MacHelper 原生版', sub: '菜单栏电池、功率与 80% 充电控制', metric: '1,018 验', meta: 'macOS · 正常' },
+        { n: '07', bg: '#EC4899', ch: 'E', name: 'Media@Missher', sub: '多平台内容采集与周边运营中枢', metric: '1,234 条', meta: 'v17.0 · 正常' },
+        { n: '08', bg: '#7C5CFA', ch: 'B', name: 'Session Bridge', sub: '跨会话上下文桥接与工作区清理', metric: '0 阻塞', meta: 'v1.1.0 · 正常' }
+      ];
+
+      const traces = [
+        { id: '#0428', title: 'Output Renderer 1.2.4 实机 10px 净空回归验收', status: '通过', tagCls: 'pill-tag--ok', dur: '1.14s', tok: '18.4K' },
+        { id: '#0427', title: 'MacHelper 原生重构包签名校验与充电服务热替换', status: '通过', tagCls: 'pill-tag--ok', dur: '0.92s', tok: '12.1K' },
+        { id: '#0426', title: 'DSH Performance 0.4.0 自动诊断端口压力巡检', status: '已优化', tagCls: 'pill-tag--blue', dur: '1.36s', tok: '9.6K' },
+        { id: '#0425', title: 'Context Manager Rust/WASM 长历史工作集压缩压测', status: '通过', tagCls: 'pill-tag--ok', dur: '0.84s', tok: '102K→24K' },
+        { id: '#0424', title: 'FFACG Verify 展商分组发证队列窄屏 320px 检查', status: '待复核', tagCls: 'pill-tag--amber', dur: '1.48s', tok: '15.2K' }
+      ];
+
+      let activeSub = 'plugins';
+      const boardContainer = document.getElementById('boardContainer');
+      const searchInput = document.getElementById('boardSearch');
+
+      function renderBoard() {
+        const q = searchInput.value.trim().toLowerCase();
+        if (activeSub === 'plugins') {
+          const list = plugins.filter(p => !q || (p.name + p.sub + p.meta).toLowerCase().includes(q));
+          boardContainer.innerHTML = list.length ? `
+            <div class="rank-list">
+              ${list.map(p => `
+                <div class="rank-row" data-inspect-plugin="${p.n}" tabindex="0" role="button">
+                  <span class="rank-idx">${p.n}</span>
+                  <span class="app-icon" style="background:${p.bg}">${p.ch}</span>
+                  <div class="row-main">
+                    <span class="row-name">${p.name}</span>
+                    <span class="row-sub">${p.sub}</span>
+                  </div>
+                  <div class="row-right">
+                    <span class="row-metric">${p.metric}</span>
+                    <span class="row-meta">${p.meta}</span>
+                  </div>
+                </div>
+              `).join('')}
+            </div>
+          ` : `<p style="padding:28px 0; color:var(--ink-3); font-size:13.5px;">未找到匹配「${q}」的插件</p>`;
+
+          boardContainer.querySelectorAll('.rank-row').forEach(row => {
+            const p = plugins.find(x => x.n === row.dataset.inspectPlugin);
+            const open = () => openSheet(p.name, `${p.sub}。采用去框化纯白细线列表排布，高识别度色彩集中在 40px 圆角图标上，主数据右对齐等宽展示。`, [
+              ['核心指标', p.metric],
+              ['版本状态', p.meta],
+              ['布局形式', '无框 1px 细线行'],
+              ['运行位置', 'MacBook Pro 本地']
+            ]);
+            row.addEventListener('click', open);
+            row.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); open(); } });
+          });
+        } else {
+          const list = traces.filter(t => !q || (t.id + t.title + t.status).toLowerCase().includes(q));
+          boardContainer.innerHTML = list.length ? `
+            <div class="trace-table">
+              ${list.map(t => `
+                <div class="trace-row" data-inspect-trace="${t.id}" tabindex="0" role="button">
+                  <span class="trace-id">${t.id}</span>
+                  <span class="trace-title">${t.title}</span>
+                  <span class="hide-sm"><span class="pill-tag ${t.tagCls}">${t.status}</span></span>
+                  <span class="trace-mono hide-sm">${t.tok}</span>
+                  <span class="trace-mono">${t.dur}</span>
+                </div>
+              `).join('')}
+            </div>
+          ` : `<p style="padding:28px 0; color:var(--ink-3); font-size:13.5px;">未找到匹配「${q}」的任务记录</p>`;
+
+          boardContainer.querySelectorAll('.trace-row').forEach(row => {
+            const t = traces.find(x => x.id === row.dataset.inspectTrace);
+            const open = () => openSheet(`${t.id} · 任务追踪`, t.title, [
+              ['当前状态', t.status],
+              ['执行耗时', t.dur],
+              ['上下文规模', t.tok],
+              ['验收方式', '实机宿主闭环']
+            ]);
+            row.addEventListener('click', open);
+            row.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); open(); } });
+          });
+        }
+      }
+
+      document.querySelectorAll('.sub-tab').forEach(btn => {
+        btn.addEventListener('click', () => {
+          activeSub = btn.dataset.sub;
+          document.querySelectorAll('.sub-tab').forEach(b => b.setAttribute('aria-selected', String(b === btn)));
+          renderBoard();
+        });
+      });
+
+      searchInput.addEventListener('input', renderBoard);
+      renderBoard();
+
+      /* Render Projects View */
+      const projectsGrid = document.getElementById('projectsGrid');
+      projectsGrid.innerHTML = plugins.slice(0, 6).map(p => `
+        <article class="proj-card" data-proj="${p.n}">
+          <div class="proj-top">
+            <span class="app-icon" style="background:${p.bg}">${p.ch}</span>
+            <span class="pill-tag pill-tag--ok">运行中</span>
+          </div>
+          <h3>${p.name}</h3>
+          <p>${p.sub}，保留淡蓝无框卡片的清爽比例与统一底边对齐。</p>
+          <div class="proj-foot"><span>${p.meta}</span><span>${p.metric}</span></div>
+        </article>
+      `).join('');
+
+      projectsGrid.querySelectorAll('.proj-card').forEach(card => {
+        card.addEventListener('click', () => {
+          const p = plugins.find(x => x.n === card.dataset.proj);
+          openSheet(p.name, p.sub, [['核心指标', p.metric], ['当前版本', p.meta], ['卡片色值', '#F3F7FD 淡冰蓝'], ['边框投影', '零边框 · 零投影']]);
+        });
+      });
+
+      /* Settings Switches */
+      document.getElementById('swDotCols').addEventListener('click', function () {
+        showDotCols = this.getAttribute('aria-checked') !== 'true';
+        this.setAttribute('aria-checked', String(showDotCols));
+        renderChart(currentRange);
+        showToast(showDotCols ? '已开启七点柱状参考' : '已切换为极简纯折线');
+      });
+
+      ['swQuietMode', 'swAutoCompact', 'swDoneNotify'].forEach(id => {
+        document.getElementById(id).addEventListener('click', function () {
+          const next = this.getAttribute('aria-checked') !== 'true';
+          this.setAttribute('aria-checked', String(next));
+          showToast(next ? '已启用该项偏好' : '已关闭该项偏好');
+        });
+      });
+
+      /* Live Guangzhou Clock */
+      const liveClock = document.getElementById('liveClock');
+      function tick() {
+        try {
+          liveClock.textContent = new Intl.DateTimeFormat('zh-CN', {
+            timeZone: 'Asia/Shanghai', hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: false
+          }).format(new Date());
+        } catch (e) {
+          liveClock.textContent = new Date().toTimeString().slice(0, 8);
+        }
+      }
+      tick();
+      setInterval(tick, 1000);
+
+      /* Native <dialog> Inspector with Top-Layer Exit Fallback + Light Dismiss */
+      const sheet = document.getElementById('detailSheet');
+      const sheetTitle = document.getElementById('sheetTitle');
+      const sheetDesc = document.getElementById('sheetDesc');
+      const sheetKv = document.getElementById('sheetKv');
+
+      function openSheet(title, desc, kvs) {
+        sheetTitle.textContent = title;
+        sheetDesc.textContent = desc;
+        sheetKv.innerHTML = kvs.map(([k, v]) => `<div class="kv-box"><span>${k}</span><code>${v}</code></div>`).join('');
+        sheet.removeAttribute('data-closing');
+        sheet.showModal();
+      }
+
+      let supportsDisp;
+      function canTransitionDisp() {
+        if (supportsDisp !== undefined) return supportsDisp;
+        if (!window.CSS || !CSS.supports || !CSS.supports('transition-behavior', 'allow-discrete') || !document.body) return false;
+        const p = document.createElement('div');
+        p.style.cssText = 'transition: display 1s allow-discrete !important; display: block;';
+        document.body.appendChild(p);
+        getComputedStyle(p).display;
+        p.style.display = 'none';
+        supportsDisp = getComputedStyle(p).display === 'block';
+        p.remove();
+        return supportsDisp;
+      }
+
+      async function closeSheet() {
+        if (!sheet.open) return;
+        if (!(window.CSS && CSS.supports && CSS.supports('overlay', 'auto') && canTransitionDisp())) {
+          sheet.setAttribute('data-closing', '');
+          const anims = sheet.getAnimations ? sheet.getAnimations({ subtree: true }) : [];
+          if (anims.length) {
+            await Promise.race([Promise.allSettled(anims.map(a => a.finished)), new Promise(r => setTimeout(r, 350))]);
+          }
+          if (!sheet.hasAttribute('data-closing')) return;
+          sheet.removeAttribute('data-closing');
+        }
+        sheet.close();
+      }
+
+      sheet.addEventListener('cancel', e => { e.preventDefault(); closeSheet(); });
+      if (!('closedBy' in HTMLDialogElement.prototype)) {
+        sheet.addEventListener('click', e => {
+          if (e.target !== sheet) return;
+          const r = sheet.getBoundingClientRect();
+          if (!(r.top <= e.clientY && e.clientY <= r.top + r.height && r.left <= e.clientX && e.clientX <= r.left + r.width)) {
+            closeSheet();
+          }
+        });
+      }
+
+      document.getElementById('sheetClose').addEventListener('click', closeSheet);
+      document.getElementById('sheetDismiss').addEventListener('click', closeSheet);
+      document.getElementById('openHealthBtn').addEventListener('click', () => {
+        openSheet('今日宿主运行简报', '8 个核心插件均处于本地激活态，上下文空闲压缩正常运行，无端口压力与异常重试。', [
+          ['可用率', '99.94%'],
+          ['平均耗时', '1.18s'],
+          ['淡蓝底色', '#F3F7FD'],
+          ['锚点黑卡', '#131722']
+        ]);
+      });
+    })();
+  </script>
+</body>
+</html>

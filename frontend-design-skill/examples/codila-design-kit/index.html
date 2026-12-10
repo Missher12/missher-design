@@ -1,0 +1,1990 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="color-scheme" content="light">
+  <title>DESIGN KIT / 00-10 · Gemini 4 Neon Design Skills</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Noto+Sans+SC:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #F3F2EE;
+      --surface: #FFFFFF;
+      --surface-soft: #F7F7F4;
+      --ink: #141518;
+      --ink-2: #525660;
+      --ink-3: #838792;
+      --line: rgba(20, 21, 24, 0.09);
+      --line-strong: rgba(20, 21, 24, 0.16);
+      --blue: #2563EB;
+      --blue-soft: #E8F0FE;
+      --dark: #141519;
+      --dark-2: #1E2027;
+      --r-card: 30px;
+      --pad-card: 14px;
+      --r-inner: max(0px, calc(var(--r-card) - var(--pad-card)));
+      --r-pill: 9999px;
+      --ease-spring: cubic-bezier(0.22, 1, 0.36, 1);
+      --shadow-card:
+        0 1px 2px rgba(20, 21, 24, 0.04),
+        0 12px 28px -10px rgba(20, 21, 24, 0.09),
+        0 30px 60px -24px rgba(20, 21, 24, 0.11);
+      --shadow-pill:
+        0 2px 6px rgba(20, 21, 24, 0.04),
+        0 14px 32px -12px rgba(20, 21, 24, 0.12);
+      --font-serif: "Instrument Serif", "Times New Roman", "Songti SC", Georgia, serif;
+      --font-sans: "Inter", "Noto Sans SC", -apple-system, BlinkMacSystemFont, "PingFang SC", sans-serif;
+      --font-mono: "JetBrains Mono", ui-monospace, "SF Mono", Menlo, monospace;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; }
+    html { overflow-x: clip; }
+    body {
+      min-height: 100vh;
+      min-height: 100dvh;
+      font-family: var(--font-sans);
+      color: var(--ink);
+      background:
+        radial-gradient(62% 40% at 8% 0%, rgba(196, 218, 255, 0.42), transparent 65%),
+        radial-gradient(50% 34% at 96% 2%, rgba(255, 223, 198, 0.38), transparent 60%),
+        var(--bg);
+      -webkit-font-smoothing: antialiased;
+      overflow-x: clip;
+      padding-bottom: 116px;
+    }
+    button, input { font: inherit; color: inherit; }
+    button { border: 0; background: none; cursor: pointer; touch-action: manipulation; }
+    a { color: inherit; text-decoration: none; }
+    .mono { font-family: var(--font-mono); font-variant-numeric: tabular-nums; }
+
+    .shell {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: clamp(14px, 2vw, 22px) clamp(16px, 3vw, 32px) 0;
+    }
+
+    /* Top Meta Bar */
+    .top-meta {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 12px;
+      flex-wrap: wrap;
+    }
+    .kit-code {
+      font-size: 13px;
+      letter-spacing: 0.06em;
+      color: var(--ink-2);
+      font-weight: 500;
+    }
+    .top-right {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .built-for {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      font-size: 13px;
+      color: var(--ink);
+      font-weight: 500;
+    }
+    .built-label {
+      color: var(--blue);
+      font-weight: 600;
+      letter-spacing: 0.04em;
+      font-size: 11.5px;
+    }
+    .spark {
+      width: 16px;
+      height: 16px;
+      display: inline-block;
+      flex-shrink: 0;
+    }
+    .neon-tag {
+      display: inline-flex;
+      align-items: center;
+      height: 24px;
+      padding: 0 10px;
+      border-radius: var(--r-pill);
+      background: var(--ink);
+      color: #FFFFFF;
+      font-size: 10.5px;
+      font-weight: 600;
+      letter-spacing: 0.08em;
+    }
+    .view-toggle {
+      display: inline-flex;
+      padding: 3px;
+      border-radius: var(--r-pill);
+      background: rgba(255, 255, 255, 0.78);
+      border: 1px solid var(--line);
+      gap: 2px;
+    }
+    .view-toggle button {
+      height: 28px;
+      padding: 0 12px;
+      border-radius: var(--r-pill);
+      font-size: 12px;
+      font-weight: 500;
+      color: var(--ink-2);
+      transition: background 180ms ease, color 180ms ease;
+    }
+    .view-toggle button[aria-pressed="true"] {
+      background: var(--ink);
+      color: #FFFFFF;
+    }
+
+    /* Full-Width Pill Search Bar */
+    .search-pill {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      height: 52px;
+      padding: 6px 14px 6px 6px;
+      border-radius: var(--r-pill);
+      background: rgba(255, 255, 255, 0.94);
+      border: 1px solid rgba(255, 255, 255, 0.95);
+      box-shadow: var(--shadow-pill);
+      transition: border-color 180ms ease, box-shadow 180ms ease;
+    }
+    .search-pill:focus-within {
+      border-color: rgba(37, 99, 235, 0.4);
+      box-shadow: 0 0 0 4px rgba(37, 99, 235, 0.1), var(--shadow-pill);
+    }
+    .kit-count-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      height: 40px;
+      padding: 0 16px;
+      border-radius: var(--r-pill);
+      background: var(--ink);
+      color: #FFFFFF;
+      font-size: 13.5px;
+      font-weight: 600;
+      flex-shrink: 0;
+    }
+    .kit-count-pill em {
+      font-style: normal;
+      font-family: var(--font-mono);
+      font-variant-numeric: tabular-nums;
+      opacity: 0.72;
+      font-size: 12.5px;
+      font-weight: 500;
+    }
+    .search-icon {
+      width: 17px;
+      height: 17px;
+      color: var(--ink-3);
+      flex-shrink: 0;
+      margin-left: 2px;
+    }
+    .search-input {
+      flex: 1;
+      min-width: 0;
+      height: 40px;
+      border: 0;
+      outline: 0;
+      background: transparent;
+      font-size: 14.5px;
+      color: var(--ink);
+    }
+    .search-input::placeholder { color: var(--ink-3); }
+    .clear-btn {
+      width: 30px;
+      height: 30px;
+      border-radius: 50%;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--ink-2);
+      background: var(--surface-soft);
+      font-size: 15px;
+      flex-shrink: 0;
+    }
+    .clear-btn:hover { background: #E9E8E2; color: var(--ink); }
+    .clear-btn[hidden] { display: none; }
+
+    /* Hero Editorial Header */
+    .hero {
+      margin-top: clamp(14px, 2vw, 22px);
+      margin-bottom: clamp(16px, 2vw, 22px);
+    }
+    .hero-kicker {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 13.5px;
+      color: var(--ink-2);
+      margin-bottom: 8px;
+      flex-wrap: wrap;
+    }
+    .hero-kicker strong {
+      color: var(--blue);
+      font-weight: 600;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      font-size: 12.5px;
+    }
+    .hero-title {
+      font-family: var(--font-serif);
+      font-weight: 400;
+      font-size: clamp(44px, 6.6vw, 74px);
+      line-height: 0.94;
+      letter-spacing: -0.025em;
+      color: var(--ink);
+    }
+    .hero-title-row {
+      display: flex;
+      align-items: center;
+      gap: clamp(10px, 1.5vw, 18px);
+      flex-wrap: wrap;
+    }
+    .hero-spark {
+      width: clamp(32px, 4.6vw, 54px);
+      height: clamp(32px, 4.6vw, 54px);
+      flex-shrink: 0;
+    }
+    .hero-title-italic {
+      display: block;
+      font-style: italic;
+      color: #82807A;
+      margin-top: 2px;
+    }
+
+    /* Main Stage: Deck Split (Signature @0xCodila Large Card + Narrow Side Detail Card) */
+    .deck-stage {
+      display: grid;
+      grid-template-columns: minmax(0, 1.28fr) minmax(300px, 0.86fr);
+      gap: clamp(20px, 3vw, 34px);
+      align-items: start;
+    }
+    .deck-stage[hidden] { display: none; }
+
+    .deck-col {
+      display: grid;
+      gap: 16px;
+    }
+    .deck-stack-wrap {
+      position: relative;
+      min-height: 416px;
+      padding: 6px 40px 18px 0;
+    }
+    .deck-card {
+      position: absolute;
+      inset: 0 40px 18px 0;
+      background: var(--surface);
+      border-radius: var(--r-card);
+      padding: var(--pad-card);
+      border: 1px solid rgba(20, 21, 24, 0.06);
+      box-shadow: var(--shadow-card);
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      text-align: left;
+      transition: transform 380ms var(--ease-spring), opacity 280ms ease, box-shadow 260ms ease;
+      transform-origin: center bottom;
+      user-select: none;
+    }
+    .deck-card[data-pos="0"] {
+      z-index: 4;
+      transform: translate3d(0, 0, 0) rotate(0deg) scale(1);
+      opacity: 1;
+      cursor: pointer;
+    }
+    .deck-card[data-pos="0"]:hover {
+      transform: translate3d(0, -4px, 0) scale(1.005);
+    }
+    .deck-card[data-pos="1"] {
+      z-index: 3;
+      transform: translate3d(28px, 14px, 0) rotate(2.4deg) scale(0.955);
+      opacity: 0.92;
+      cursor: pointer;
+    }
+    .deck-card[data-pos="2"] {
+      z-index: 2;
+      transform: translate3d(48px, 26px, 0) rotate(4.6deg) scale(0.91);
+      opacity: 0.72;
+      cursor: pointer;
+    }
+    .deck-card[data-pos="hidden"] {
+      z-index: 1;
+      transform: translate3d(56px, 30px, 0) scale(0.86);
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    .card-visual {
+      flex: 1;
+      min-height: 218px;
+      border-radius: var(--r-inner);
+      padding: 20px;
+      position: relative;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+    }
+    .card-body {
+      padding: 2px 6px 4px;
+      display: grid;
+      gap: 4px;
+    }
+    .card-name {
+      font-size: 22px;
+      font-weight: 700;
+      letter-spacing: -0.025em;
+      line-height: 1.2;
+      color: var(--ink);
+    }
+    .card-org {
+      font-size: 14px;
+      color: var(--ink-2);
+    }
+    .card-foot {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 8px 6px 2px;
+      gap: 10px;
+    }
+    .card-num-group {
+      display: inline-flex;
+      align-items: center;
+      gap: 9px;
+      font-size: 13px;
+      color: var(--ink-2);
+    }
+    .type-chip {
+      display: inline-flex;
+      align-items: center;
+      height: 26px;
+      padding: 0 11px;
+      border-radius: 8px;
+      border: 1px solid var(--line-strong);
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 500;
+      letter-spacing: 0.05em;
+      color: var(--ink-2);
+      background: var(--surface);
+    }
+
+    .deck-controls {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding-right: 40px;
+    }
+    .deck-arrows {
+      display: inline-flex;
+      gap: 8px;
+    }
+    .circle-btn {
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      background: var(--surface);
+      border: 1px solid var(--line);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--ink);
+      box-shadow: 0 4px 12px rgba(20, 21, 24, 0.05);
+      transition: background 160ms ease, transform 160ms var(--ease-spring);
+    }
+    .circle-btn:hover { background: var(--ink); color: #FFFFFF; transform: translateY(-1px); }
+    .deck-hint {
+      font-size: 12.5px;
+      color: var(--ink-3);
+    }
+
+    /* Right Narrow Detail Card */
+    .side-detail {
+      background: var(--surface);
+      border-radius: var(--r-card);
+      padding: 24px;
+      border: 1px solid rgba(20, 21, 24, 0.06);
+      box-shadow: var(--shadow-card);
+      display: grid;
+      gap: 16px;
+      position: sticky;
+      top: 20px;
+    }
+    .side-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 12.5px;
+      color: var(--ink-2);
+    }
+    .side-org {
+      color: var(--blue);
+      font-size: 13.5px;
+      font-weight: 600;
+    }
+    .side-title {
+      font-size: 26px;
+      font-weight: 700;
+      letter-spacing: -0.03em;
+      line-height: 1.15;
+      margin-top: 4px;
+      word-break: break-word;
+    }
+    .side-desc {
+      font-size: 15px;
+      line-height: 1.55;
+      color: var(--ink-2);
+    }
+    .side-use-list {
+      list-style: none;
+      padding: 0;
+      display: grid;
+      gap: 8px;
+    }
+    .side-use-list li {
+      display: flex;
+      align-items: flex-start;
+      gap: 8px;
+      font-size: 13.5px;
+      line-height: 1.5;
+      color: var(--ink-2);
+    }
+    .side-use-dot {
+      width: 16px;
+      height: 20px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      color: var(--blue);
+      font-weight: 700;
+    }
+    .side-divider {
+      height: 1px;
+      background: var(--line);
+    }
+    .side-url {
+      font-size: 12.5px;
+      line-height: 1.45;
+      color: var(--ink-2);
+      word-break: break-all;
+      display: block;
+    }
+    .side-url:hover { color: var(--blue); text-decoration: underline; }
+    .side-actions {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-top: 4px;
+    }
+    .btn-black {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      height: 40px;
+      padding: 0 18px;
+      border-radius: var(--r-pill);
+      background: var(--ink);
+      color: #FFFFFF;
+      font-size: 13.5px;
+      font-weight: 600;
+      transition: transform 180ms var(--ease-spring), opacity 160ms ease;
+    }
+    .btn-black:hover { transform: translateY(-1px); opacity: 0.92; }
+    .btn-outline {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      height: 40px;
+      padding: 0 16px;
+      border-radius: var(--r-pill);
+      border: 1px solid var(--line-strong);
+      background: var(--surface);
+      color: var(--ink);
+      font-size: 13.5px;
+      font-weight: 500;
+      transition: background 160ms ease, border-color 160ms ease;
+    }
+    .btn-outline:hover { background: var(--surface-soft); border-color: var(--ink); }
+
+    /* Grid / Bento View (All 11 Cards Visible Together) */
+    .bento-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 18px;
+    }
+    .bento-grid[hidden] { display: none; }
+    .bento-card {
+      background: var(--surface);
+      border-radius: 26px;
+      padding: 12px;
+      border: 1px solid rgba(20, 21, 24, 0.06);
+      box-shadow: 0 2px 6px rgba(20, 21, 24, 0.03), 0 14px 28px -18px rgba(20, 21, 24, 0.14);
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      text-align: left;
+      transition: transform 220ms var(--ease-spring), border-color 180ms ease;
+    }
+    .bento-card:hover {
+      transform: translateY(-3px);
+      border-color: rgba(37, 99, 235, 0.35);
+    }
+    .bento-card.is-selected {
+      border-color: var(--ink);
+    }
+    .bento-card .card-visual {
+      min-height: 158px;
+      border-radius: 14px;
+      padding: 14px;
+    }
+    .bento-card .card-name { font-size: 17px; }
+    .bento-card .card-org { font-size: 12.5px; line-height: 1.45; }
+
+    /* Combined Prompt Panel (Matching 0xCodila-18p3s.png) */
+    .prompt-section {
+      margin-top: 40px;
+      background: var(--surface);
+      border-radius: var(--r-card);
+      padding: clamp(18px, 2.4vw, 28px);
+      border: 1px solid var(--line);
+      box-shadow: var(--shadow-card);
+      display: grid;
+      gap: 16px;
+    }
+    .prompt-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .prompt-head h2 {
+      font-size: 18px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+    }
+    .prompt-head p {
+      font-size: 13px;
+      color: var(--ink-2);
+      margin-top: 2px;
+    }
+    .prompt-code {
+      background: #F6F5F0;
+      border: 1px solid var(--line);
+      border-radius: var(--r-inner);
+      padding: 18px;
+      font-family: var(--font-mono);
+      font-size: 12.5px;
+      line-height: 1.65;
+      color: var(--ink);
+      overflow-x: auto;
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+
+    /* Empty State */
+    .empty-state {
+      background: var(--surface);
+      border-radius: var(--r-card);
+      padding: 48px 24px;
+      text-align: center;
+      border: 1px solid var(--line);
+      display: grid;
+      gap: 12px;
+      justify-items: center;
+    }
+    .empty-state[hidden] { display: none; }
+
+    /* Bottom Floating Filter Dock (Matching 0xCodila-poster.jpg) */
+    .dock-wrap {
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: max(14px, env(safe-area-inset-bottom));
+      z-index: 40;
+      display: flex;
+      justify-content: center;
+      padding: 0 12px;
+      pointer-events: none;
+    }
+    .filter-dock {
+      pointer-events: auto;
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      padding: 6px;
+      border-radius: var(--r-pill);
+      background: rgba(255, 255, 255, 0.88);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border: 1px solid rgba(20, 21, 24, 0.09);
+      box-shadow: 0 14px 36px -10px rgba(20, 21, 24, 0.18);
+      max-width: 100%;
+      overflow-x: auto;
+      scrollbar-width: none;
+    }
+    .filter-dock::-webkit-scrollbar { display: none; }
+    .filter-pill {
+      height: 36px;
+      padding: 0 14px;
+      border-radius: var(--r-pill);
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--ink-2);
+      white-space: nowrap;
+      flex-shrink: 0;
+      transition: background 180ms ease, color 180ms ease;
+    }
+    .filter-pill:hover { color: var(--ink); background: rgba(20, 21, 24, 0.05); }
+    .filter-pill[aria-selected="true"] {
+      background: var(--ink);
+      color: #FFFFFF;
+    }
+    .dock-sep {
+      width: 1px;
+      height: 18px;
+      background: var(--line-strong);
+      margin: 0 4px;
+      flex-shrink: 0;
+    }
+    .dock-counter {
+      padding: 0 10px;
+      font-size: 12.5px;
+      color: var(--ink-2);
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    /* Native Modal Dialog: 3D Layer Inspector (Matching 0xCodila-7s.png) */
+    dialog.layer-dialog {
+      margin: auto;
+      padding: 0;
+      border: 0;
+      background: transparent;
+      width: min(940px, calc(100vw - 24px));
+      max-height: calc(100dvh - 28px);
+      overflow: visible;
+    }
+    dialog.layer-dialog:modal {
+      overscroll-behavior: contain;
+    }
+    dialog.layer-dialog::backdrop {
+      background: rgba(20, 21, 24, 0.44);
+      backdrop-filter: blur(6px);
+      overflow: hidden;
+      overscroll-behavior: contain;
+    }
+    .dialog-shell {
+      background: #F4F3EF;
+      border-radius: 30px;
+      border: 1px solid rgba(255, 255, 255, 0.8);
+      box-shadow: 0 32px 80px -20px rgba(0, 0, 0, 0.35);
+      padding: clamp(16px, 2.4vw, 26px);
+      display: grid;
+      gap: 18px;
+      max-height: calc(100dvh - 28px);
+      overflow-y: auto;
+    }
+    .dialog-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .dialog-crumb {
+      font-size: 12.5px;
+      letter-spacing: 0.05em;
+      color: var(--ink-2);
+    }
+    .dialog-crumb strong { color: var(--blue); font-weight: 600; }
+    .dialog-close {
+      width: 38px;
+      height: 38px;
+      border-radius: 50%;
+      background: var(--surface);
+      border: 1px solid var(--line);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--ink);
+      font-size: 18px;
+      flex-shrink: 0;
+    }
+    .dialog-close:hover { background: var(--ink); color: #FFFFFF; }
+
+    .inspector-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1.15fr) minmax(260px, 0.85fr);
+      gap: 22px;
+      align-items: center;
+    }
+    .stage-3d {
+      height: 332px;
+      border-radius: 22px;
+      background: linear-gradient(155deg, #E2ECFB 0%, #D9E6FA 55%, #E7EFFC 100%);
+      border: 1px solid rgba(37, 99, 235, 0.12);
+      position: relative;
+      display: grid;
+      place-items: center;
+      perspective: 1100px;
+      overflow: hidden;
+      cursor: grab;
+      touch-action: none;
+    }
+    .stage-3d:active { cursor: grabbing; }
+    .stage-3d-badge {
+      position: absolute;
+      left: 14px;
+      bottom: 12px;
+      font-size: 11px;
+      color: #46608B;
+      background: rgba(255, 255, 255, 0.72);
+      padding: 4px 10px;
+      border-radius: var(--r-pill);
+    }
+    .stack-3d {
+      width: 214px;
+      height: 152px;
+      position: relative;
+      transform-style: preserve-3d;
+      transform: rotateX(56deg) rotateZ(var(--rot, -26deg));
+      transition: transform 90ms linear;
+    }
+    .layer-plane {
+      position: absolute;
+      inset: 0;
+      border-radius: 14px;
+      transform-style: preserve-3d;
+      transition: transform 90ms linear, box-shadow 180ms ease;
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      font-size: 11px;
+      backface-visibility: hidden;
+    }
+    .layer-plane[data-layer="0"] {
+      transform: translateZ(calc(var(--sep, 38px) * -0.9));
+      background: #FBF4DE;
+      border: 1px solid rgba(180, 145, 70, 0.25);
+      box-shadow: 0 20px 30px rgba(30, 58, 110, 0.14);
+      color: #6B5628;
+    }
+    .layer-plane[data-layer="1"] {
+      transform: translateZ(calc(var(--sep, 38px) * 0));
+      background: #FFFFFF;
+      border: 1px solid rgba(20, 21, 24, 0.12);
+      box-shadow: 0 12px 24px rgba(30, 58, 110, 0.12);
+      color: var(--ink);
+    }
+    .layer-plane[data-layer="2"] {
+      transform: translateZ(calc(var(--sep, 38px) * 0.9));
+      background: linear-gradient(135deg, #2B597E, #3E7299);
+      border: 1px solid rgba(255, 255, 255, 0.28);
+      box-shadow: 0 14px 28px rgba(20, 45, 80, 0.22);
+      color: #FFFFFF;
+    }
+    .layer-plane[data-layer="3"] {
+      transform: translateZ(calc(var(--sep, 38px) * 1.8));
+      background: rgba(136, 165, 190, 0.62);
+      backdrop-filter: blur(4px);
+      border: 1px solid rgba(255, 255, 255, 0.55);
+      color: #0F172A;
+    }
+    .plane-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-family: var(--font-mono);
+      font-size: 10px;
+      opacity: 0.88;
+    }
+    .plane-mini-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+    }
+    .plane-mini-grid span {
+      height: 36px;
+      border-radius: 6px;
+      background: rgba(20, 21, 24, 0.06);
+      display: grid;
+      place-items: center;
+      font-size: 9px;
+      font-weight: 600;
+    }
+    .plane-cta {
+      display: inline-block;
+      padding: 4px 10px;
+      border-radius: 99px;
+      background: #FACC15;
+      color: #141518;
+      font-weight: 700;
+      font-size: 10px;
+      width: fit-content;
+    }
+
+    .inspector-copy {
+      display: grid;
+      gap: 14px;
+    }
+    .inspector-headline {
+      font-family: var(--font-serif);
+      font-size: clamp(32px, 4.2vw, 48px);
+      line-height: 0.98;
+      letter-spacing: -0.02em;
+      color: var(--ink);
+    }
+    .inspector-headline em { font-style: italic; }
+    .inspector-sub {
+      font-size: 14.5px;
+      line-height: 1.55;
+      color: var(--ink-2);
+    }
+    .inspector-sub strong { color: var(--blue); }
+
+    /* Accessible Custom Range Sliders (Modern Web Guidance) */
+    .slider-group {
+      display: grid;
+      gap: 10px;
+      margin-top: 4px;
+    }
+    .slider-row {
+      display: grid;
+      gap: 4px;
+    }
+    .slider-label-line {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 13.5px;
+      font-weight: 500;
+    }
+    .slider-val {
+      font-family: var(--font-mono);
+      font-variant-numeric: tabular-nums;
+      font-size: 12.5px;
+      color: var(--ink-2);
+    }
+    input[type="range"].kit-slider {
+      --slider-track-size: 3px;
+      --slider-thumb-size: 18px;
+      --slider-track-color: #CBD5E1;
+      --slider-fill-color: #141518;
+      appearance: none;
+      width: 100%;
+      height: 40px;
+      margin: 0;
+      padding: 0;
+      border: 0;
+      background: transparent;
+      cursor: pointer;
+    }
+    input[type="range"].kit-slider::-webkit-slider-runnable-track {
+      height: var(--slider-track-size);
+      border-radius: 999px;
+      background: linear-gradient(
+        to right,
+        var(--slider-fill-color) var(--pct, 50%),
+        var(--slider-track-color) var(--pct, 50%)
+      );
+    }
+    input[type="range"].kit-slider::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: var(--slider-thumb-size);
+      height: var(--slider-thumb-size);
+      margin-top: calc((var(--slider-track-size) - var(--slider-thumb-size)) / 2);
+      border-radius: 50%;
+      background: #FFFFFF;
+      border: 2.5px solid #141518;
+      box-shadow: 0 2px 6px rgba(20, 21, 24, 0.16);
+    }
+    input[type="range"].kit-slider:focus-visible {
+      outline: 2px solid var(--blue);
+      outline-offset: 3px;
+      border-radius: 6px;
+    }
+
+    /* Dark Terminal Output Strip inside Inspector (Matching 0xCodila-7s.png) */
+    .terminal-box {
+      background: var(--dark);
+      color: #F8FAFC;
+      border-radius: 20px;
+      padding: 18px 20px;
+      display: grid;
+      gap: 10px;
+    }
+    .term-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .term-brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-family: var(--font-mono);
+      font-size: 12px;
+      letter-spacing: 0.06em;
+      color: #CBD5E1;
+    }
+    .term-neon {
+      background: #FFFFFF;
+      color: #141519;
+      padding: 2px 8px;
+      border-radius: var(--r-pill);
+      font-size: 10.5px;
+      font-weight: 700;
+    }
+    .term-cmd {
+      font-family: var(--font-mono);
+      font-size: 14.5px;
+      line-height: 1.5;
+      color: #FFFFFF;
+    }
+    .term-cmd span { color: #60A5FA; }
+    .term-status {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-family: var(--font-mono);
+      font-size: 12.5px;
+      color: #86EFAC;
+    }
+    .term-actions {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-top: 2px;
+    }
+    .term-btn {
+      height: 34px;
+      padding: 0 14px;
+      border-radius: var(--r-pill);
+      background: rgba(255, 255, 255, 0.12);
+      color: #FFFFFF;
+      font-size: 12.5px;
+      font-weight: 500;
+      transition: background 160ms ease;
+    }
+    .term-btn:hover { background: rgba(255, 255, 255, 0.22); }
+    .term-btn.primary { background: #FFFFFF; color: #141519; font-weight: 600; }
+    .term-btn.primary:hover { background: #E2E8F0; }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      top: 18px;
+      left: 50%;
+      transform: translate(-50%, -18px);
+      background: var(--ink);
+      color: #FFFFFF;
+      padding: 10px 18px;
+      border-radius: var(--r-pill);
+      font-size: 13px;
+      font-weight: 500;
+      opacity: 0;
+      pointer-events: none;
+      z-index: 90;
+      transition: opacity 200ms ease, transform 240ms var(--ease-spring);
+    }
+    .toast.show { opacity: 1; transform: translate(-50%, 0); }
+
+    /* Bespoke Card Preview Styles (11 distinct visual windows) */
+    .pv-chip-row { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; max-width: 260px; }
+    .pv-chip {
+      padding: 5px 10px;
+      border-radius: 999px;
+      background: #FFFFFF;
+      border: 1px solid rgba(20, 21, 24, 0.08);
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--ink);
+      box-shadow: 0 2px 6px rgba(20, 21, 24, 0.05);
+    }
+    .pv-dark-chip {
+      padding: 5px 10px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.1);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      font-size: 11px;
+      color: #E2E8F0;
+    }
+    .pv-a11y-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      width: 100%;
+      max-width: 250px;
+    }
+    .pv-a11y-box {
+      background: #FFFFFF;
+      border-radius: 12px;
+      padding: 10px;
+      display: grid;
+      place-items: center;
+      gap: 4px;
+      font-size: 11px;
+      color: var(--ink-2);
+      box-shadow: 0 2px 8px rgba(20, 21, 24, 0.05);
+    }
+    .pv-a11y-box.wide {
+      grid-column: 1 / -1;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 10px 14px;
+    }
+
+    @media (max-width: 900px) {
+      .deck-stage { grid-template-columns: 1fr; }
+      .deck-stack-wrap { padding: 4px 16px 18px 0; min-height: 416px; }
+      .deck-card { inset: 0 16px 18px 0; }
+      .deck-controls { padding-right: 16px; }
+      .side-detail { position: static; }
+      .bento-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .inspector-grid { grid-template-columns: 1fr; }
+      .stage-3d { height: 250px; }
+    }
+    @media (max-width: 560px) {
+      .bento-grid { grid-template-columns: 1fr; }
+      .kit-count-pill { padding: 0 12px; font-size: 12.5px; }
+      .deck-stack-wrap { min-height: 364px; padding: 4px 26px 16px 0; }
+      .deck-card { inset: 0 26px 16px 0; border-radius: 24px; --r-card: 24px; --pad-card: 12px; }
+      .deck-card[data-pos="1"] { transform: translate3d(12px, 10px, 0) rotate(1.6deg) scale(0.96); }
+      .deck-card[data-pos="2"] { transform: translate3d(22px, 18px, 0) rotate(2.8deg) scale(0.92); }
+      .deck-card[data-pos="hidden"] { transform: translate3d(22px, 18px, 0) scale(0.88); }
+      .deck-controls { padding-right: 0; }
+      .card-visual { min-height: 196px; }
+      .side-detail { padding: 18px; border-radius: 24px; }
+      .side-title { font-size: 22px; }
+      .dialog-shell { border-radius: 24px; padding: 16px; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { transition-duration: 0.01ms !important; animation-duration: 0.01ms !important; }
+    }
+  </style>
+</head>
+<body>
+  <div class="shell">
+    <!-- Top Header Row -->
+    <header class="top-meta">
+      <div class="kit-code mono">DESIGN KIT / 00-10</div>
+      <div class="top-right">
+        <div class="built-for">
+          <span class="built-label">BUILT FOR</span>
+          <svg class="spark" viewBox="0 0 24 24" aria-hidden="true">
+            <defs>
+              <linearGradient id="gemGrad" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0%" stop-color="#60A5FA"/>
+                <stop offset="52%" stop-color="#3B82F6"/>
+                <stop offset="100%" stop-color="#10B981"/>
+              </linearGradient>
+            </defs>
+            <path fill="url(#gemGrad)" d="M12 1.5C12.7 7.6 16.4 11.3 22.5 12C16.4 12.7 12.7 16.4 12 22.5C11.3 16.4 7.6 12.7 1.5 12C7.6 11.3 11.3 7.6 12 1.5Z"/>
+          </svg>
+          <span>Gemini 4</span>
+          <span class="neon-tag mono">NEON</span>
+        </div>
+        <div class="view-toggle" role="group" aria-label="视图切换">
+          <button type="button" id="btnViewDeck" aria-pressed="true">叠卡 Deck</button>
+          <button type="button" id="btnViewBento" aria-pressed="false">网格 Bento</button>
+        </div>
+      </div>
+    </header>
+
+    <!-- Top Pill Search Bar -->
+    <div class="search-pill">
+      <div class="kit-count-pill">
+        <span>The kit</span>
+        <em id="kitCountNum">11</em>
+      </div>
+      <svg class="search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+        <circle cx="11" cy="11" r="7.5"/><path d="m20 20-3.8-3.8"/>
+      </svg>
+      <input type="search" id="searchInput" class="search-input" placeholder="Find your next design skill (e.g. a11y, DESIGN.md, Veo, glass…)" aria-label="搜索 11 项官方设计资源">
+      <button type="button" id="clearSearchBtn" class="clear-btn" hidden aria-label="清空搜索">×</button>
+    </div>
+
+    <!-- Editorial Serif Hero -->
+    <section class="hero" aria-label="设计工具包总览">
+      <div class="hero-kicker">
+        <strong id="kickerCategory">EVERYTHING</strong>
+        <span>/</span>
+        <span id="kickerSubtitle">One design kit from Google · 11 项官方前端与视觉资源</span>
+      </div>
+      <h1 class="hero-title">
+        <span class="hero-title-row">
+          <svg class="hero-spark" viewBox="0 0 24 24" aria-hidden="true">
+            <defs>
+              <linearGradient id="heroGem" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0%" stop-color="#F59E0B"/>
+                <stop offset="45%" stop-color="#3B82F6"/>
+                <stop offset="100%" stop-color="#10B981"/>
+              </linearGradient>
+            </defs>
+            <path fill="url(#heroGem)" d="M12 1.2C12.7 7.5 16.5 11.3 22.8 12C16.5 12.7 12.7 16.5 12 22.8C11.3 16.5 7.5 12.7 1.2 12C7.5 11.3 11.3 7.5 12 1.2Z"/>
+          </svg>
+          <span>Gemini 4 Neon</span>
+        </span>
+        <span class="hero-title-italic">design skills</span>
+      </h1>
+    </section>
+
+    <!-- Deck Stage: Left Primary Card Stack + Right Narrow Detail Card -->
+    <main>
+      <section class="deck-stage" id="deckStage" aria-label="卡片叠层浏览区">
+        <div class="deck-col">
+          <div class="deck-stack-wrap" id="deckStack"></div>
+          <div class="deck-controls">
+            <div class="deck-arrows">
+              <button type="button" class="circle-btn" id="prevCardBtn" aria-label="上一项资源">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m15 18-6-6 6-6"/></svg>
+              </button>
+              <button type="button" class="circle-btn" id="nextCardBtn" aria-label="下一项资源">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m9 18 6-6-6-6"/></svg>
+              </button>
+            </div>
+            <span class="deck-hint">点击首卡可进入 3D 图层拆解与旋转</span>
+          </div>
+        </div>
+
+        <aside class="side-detail" id="sideDetail" aria-live="polite">
+          <div class="side-top mono">
+            <span id="sideIndex">00/010</span>
+            <span id="sideType">SKILL</span>
+          </div>
+          <div>
+            <div class="side-org" id="sideOrg">Google DeepMind</div>
+            <h2 class="side-title" id="sideTitle">gemini-frontend-design</h2>
+          </div>
+          <p class="side-desc" id="sideDesc"></p>
+          <ul class="side-use-list" id="sideUses"></ul>
+          <div class="side-divider"></div>
+          <a id="sideUrl" class="side-url mono" href="#" target="_blank" rel="noopener"></a>
+          <div class="side-actions">
+            <button type="button" class="btn-black" id="openInspectorBtn">3D 拆层详情</button>
+            <a class="btn-outline" id="sideOpenLink" href="#" target="_blank" rel="noopener">Open ↗</a>
+          </div>
+        </aside>
+      </section>
+
+      <!-- Bento Grid View -->
+      <section class="bento-grid" id="bentoGrid" hidden aria-label="全部资源网格视图"></section>
+
+      <!-- Empty Search State -->
+      <div class="empty-state" id="emptyState" hidden>
+        <p style="font-size:16px;font-weight:600;">未找到匹配的设计资源</p>
+        <p style="font-size:13.5px;color:var(--ink-2);">尝试清空关键词，或切回 Everything 查看全部 11 项官方条目。</p>
+        <button type="button" class="btn-black" id="resetFiltersBtn">重置筛选条件</button>
+      </div>
+
+      <!-- Combined Setup Prompt (Matching @0xCodila 18.3s frame) -->
+      <section class="prompt-section" id="promptSection" aria-label="11 项工具包一键安装提示词">
+        <div class="prompt-head">
+          <div>
+            <h2>组合提示词（00–10 一键装配）</h2>
+            <p>对应 @0xCodila 原帖完整 11 项官方链接，可直接粘贴给 Gemini / Antigravity / Codex 装配设计工作流。</p>
+          </div>
+          <button type="button" class="btn-black" id="copyFullPromptBtn">复制组合提示词</button>
+        </div>
+        <pre class="prompt-code" id="fullPromptPre"></pre>
+      </section>
+    </main>
+  </div>
+
+  <!-- Sticky Bottom Floating Filter Dock -->
+  <div class="dock-wrap">
+    <nav class="filter-dock" id="filterDock" role="tablist" aria-label="按类型筛选资源">
+      <button type="button" class="filter-pill" role="tab" data-cat="all" aria-selected="true">Everything</button>
+      <button type="button" class="filter-pill" role="tab" data-cat="Skill" aria-selected="false">Skill</button>
+      <button type="button" class="filter-pill" role="tab" data-cat="DESIGN.md" aria-selected="false">DESIGN.md</button>
+      <button type="button" class="filter-pill" role="tab" data-cat="Prompts" aria-selected="false">Prompts</button>
+      <button type="button" class="filter-pill" role="tab" data-cat="Web" aria-selected="false">Web</button>
+      <button type="button" class="filter-pill" role="tab" data-cat="Media" aria-selected="false">Media</button>
+      <span class="dock-sep" aria-hidden="true"></span>
+      <span class="dock-counter mono" id="dockCounter">01 / 11</span>
+      <button type="button" class="filter-pill" id="jumpPromptBtn" style="background:var(--blue-soft);color:var(--blue);font-weight:600;">Get Prompt</button>
+    </nav>
+  </div>
+
+  <!-- Native 3D Layer Inspector Modal Dialog -->
+  <dialog class="layer-dialog" id="layerDialog" closedby="any" aria-labelledby="dlgHeadline">
+    <div class="dialog-shell">
+      <div class="dialog-head">
+        <div class="dialog-crumb mono" id="dlgCrumb">SKILL 00 / <strong>GEMINI-FRONTEND-DESIGN</strong></div>
+        <form method="dialog">
+          <button type="submit" class="dialog-close" aria-label="关闭拆层详情">×</button>
+        </form>
+      </div>
+
+      <div class="inspector-grid">
+        <div class="stage-3d" id="stage3d" aria-label="3D 图层旋转与分离预览">
+          <div class="stack-3d" id="stack3d">
+            <div class="layer-plane" data-layer="0">
+              <div class="plane-bar"><span>L0 · CANVAS</span><span>GRID</span></div>
+              <div class="plane-mini-grid">
+                <span>1440</span><span>390</span><span>8px</span>
+              </div>
+            </div>
+            <div class="layer-plane" data-layer="1">
+              <div class="plane-bar"><span>L1 · SURFACE</span><span>30/16px</span></div>
+              <div class="plane-mini-grid">
+                <span>Card</span><span>Well</span><span>Line</span>
+              </div>
+            </div>
+            <div class="layer-plane" data-layer="2">
+              <div class="plane-bar"><span>L2 · HERO</span><span id="layerHeroCode">00</span></div>
+              <div>
+                <div style="font-weight:700;font-size:13px;line-height:1.15;" id="layerHeroTitle">Catch your first wave.</div>
+                <span class="plane-cta" style="margin-top:6px;">Action</span>
+              </div>
+            </div>
+            <div class="layer-plane" data-layer="3">
+              <div class="plane-bar"><span>L3 · GLASS & FOCUS</span><span>A11Y</span></div>
+              <div style="font-family:var(--font-mono);font-size:10px;opacity:0.85;">Tab · 48px · AA</div>
+            </div>
+          </div>
+          <span class="stage-3d-badge mono" id="stageReadout">Rotate -26deg · Separate 38px</span>
+        </div>
+
+        <div class="inspector-copy">
+          <h2 class="inspector-headline" id="dlgHeadline">Every layer is <em>designed on purpose.</em></h2>
+          <p class="inspector-sub" id="dlgSub"></p>
+
+          <div class="slider-group">
+            <div class="slider-row">
+              <div class="slider-label-line">
+                <label for="rotateSlider">Rotate（旋转角度）</label>
+                <span class="slider-val" id="rotateVal">-26deg</span>
+              </div>
+              <input type="range" id="rotateSlider" class="kit-slider" min="-55" max="55" step="1" value="-26" aria-valuetext="-26 degrees">
+            </div>
+
+            <div class="slider-row">
+              <div class="slider-label-line">
+                <label for="separateSlider">Separate（图层间距）</label>
+                <span class="slider-val" id="separateVal">38px</span>
+              </div>
+              <input type="range" id="separateSlider" class="kit-slider" min="0" max="72" step="1" value="38" aria-valuetext="38 pixels">
+            </div>
+          </div>
+
+          <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:2px;">
+            <a id="dlgSourceLink" class="btn-outline" href="#" target="_blank" rel="noopener">查看官方来源 ↗</a>
+            <button type="button" class="btn-outline" id="reset3dBtn">复位视角</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="terminal-box">
+        <div class="term-head">
+          <div class="term-brand">
+            <svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><path fill="#60A5FA" d="M12 1.5C12.7 7.6 16.4 11.3 22.5 12C16.4 12.7 12.7 16.4 12 22.5C11.3 16.4 7.6 12.7 1.5 12C7.6 11.3 11.3 7.6 12 1.5Z"/></svg>
+            <span>ANTIGRAVITY</span>
+            <span class="term-neon">NEON</span>
+          </div>
+          <div class="term-actions">
+            <button type="button" class="term-btn primary" id="copyItemPromptBtn">复制本项提示词</button>
+            <button type="button" class="term-btn" id="copyAllFromModalBtn">复制 11 项组合提示词</button>
+          </div>
+        </div>
+        <div class="term-cmd" id="dlgPromptLine"><span>&gt;</span> Build a site using gemini-frontend-design.</div>
+        <div class="term-status" id="dlgLoadedStatus">✓ Loaded gemini-frontend-design</div>
+      </div>
+    </div>
+  </dialog>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    const RESOURCES = [
+      {
+        num: "00",
+        slug: "gemini-frontend-design",
+        name: "gemini-frontend-design",
+        org: "Google DeepMind",
+        badge: "SKILL",
+        cats: ["Skill"],
+        url: "https://github.com/google-gemini/demolab/blob/main/skills/gemini-frontend-design/SKILL.md",
+        shortUrl: "github.com/google-gemini/demolab",
+        desc: "Google DeepMind 官方前端设计 Skill，用于确定首屏视觉焦点、构图比例、字体层级、主视觉与动效节奏。",
+        uses: [
+          "首屏构图与单点视觉焦点决策",
+          "避免千篇一律 AI 模板化卡片与泛用渐变"
+        ],
+        headline: "Every layer is <em>designed on purpose.</em>",
+        detailNote: "作为 00 号主技能，负责统领版式比例、字体层级与交互编排，让界面从草稿级迈向 <strong>设计定稿级</strong>。",
+        prompt: "请加载 gemini-frontend-design 规范，锁定清晰的首屏主视觉、字号梯度与克制色板，为我的产品构建高完成度前端界面。",
+        bg: "linear-gradient(155deg, #DCE6F7 0%, #E5EDF9 100%)",
+        preview: () => `
+          <div style="width:76px;height:76px;border-radius:50%;background:linear-gradient(135deg,#2563EB,#60A5FA);color:#FFF;display:grid;place-items:center;font-family:var(--font-serif);font-size:32px;box-shadow:0 12px 24px -8px rgba(37,99,235,0.45);margin-bottom:12px;">G</div>
+          <div style="font-size:17px;font-weight:700;color:#141518;">Gemini Frontend Design</div>
+          <div style="font-size:12.5px;color:#2563EB;margin-top:3px;font-family:var(--font-mono);">Google DeepMind · SKILL 00</div>
+        `
+      },
+      {
+        num: "01",
+        slug: "design-md-spec",
+        name: "DESIGN.md Spec",
+        org: "Google Labs",
+        badge: "DESIGN.MD",
+        cats: ["DESIGN.md"],
+        url: "https://github.com/google-labs-code/design.md/blob/main/docs/spec.md",
+        shortUrl: "github.com/google-labs-code/design.md",
+        desc: "Google Labs 官方 DESIGN.md 规范文档，将颜色、字阶、圆角、间距与组件状态写成 AI 与团队都能直读的单一事实源。",
+        uses: [
+          "统一多页面、多会话间的视觉 Token 与组件状态",
+          "交给下一个实现者或 Agent 时不走样"
+        ],
+        headline: "One file holds <em>the whole system.</em>",
+        detailNote: "把口头风格词翻译成可执行的 <strong>色值、字阶、圆角、状态与禁用清单</strong>，跨页面零漂移。",
+        prompt: "请按照 Google Labs 的 DESIGN.md spec（01）为当前项目生成一份结构化 DESIGN.md，包含色彩角色、字阶、同心圆角与组件状态。",
+        bg: "linear-gradient(155deg, #EFECE4 0%, #E7E3D7 100%)",
+        preview: () => `
+          <div style="width:100%;max-width:240px;background:#FFF;border-radius:14px;padding:14px;box-shadow:0 8px 20px rgba(20,21,24,0.08);display:grid;gap:10px;">
+            <div style="display:flex;justify-content:space-between;font-family:var(--font-mono);font-size:11px;color:#525660;"><span>DESIGN.md</span><span>SPEC 01</span></div>
+            <div style="display:flex;gap:6px;">
+              <span style="flex:1;height:24px;border-radius:6px;background:#141518;"></span>
+              <span style="flex:1;height:24px;border-radius:6px;background:#2563EB;"></span>
+              <span style="flex:1;height:24px;border-radius:6px;background:#DCE6F7;"></span>
+              <span style="flex:1;height:24px;border-radius:6px;background:#F3F2EE;border:1px solid #E2E0D8;"></span>
+            </div>
+            <div style="font-size:11px;color:#525660;line-height:1.4;">Tokens · Typography · Radii · States</div>
+          </div>
+        `
+      },
+      {
+        num: "02",
+        slug: "atmospheric-glass",
+        name: "Atmospheric Glass",
+        org: "Google Labs",
+        badge: "DESIGN.MD",
+        cats: ["DESIGN.md"],
+        url: "https://github.com/google-labs-code/design.md/blob/main/examples/atmospheric-glass/DESIGN.md",
+        shortUrl: "github.com/google-labs-code/design.md/examples",
+        desc: "Google 官方 Atmospheric Glass 范例规范，演示如何在深色大气氛围光之上叠加半透明玻璃卡片并保住前景文字锐度。",
+        uses: [
+          "深色氛围光、玻璃边缘高光与高对比前景字色示范",
+          "可直接作为天气、仪表盘或暗夜模式 DESIGN.md 范本"
+        ],
+        headline: "Luminous depth, <em>razor-sharp type.</em>",
+        detailNote: "区分于 Apple Liquid Glass 的控件层思路，重点把控 <strong>深色氛围背景 + 玻璃层 + 前景字色对比度</strong>。",
+        prompt: "参考 Google Atmospheric Glass（02）的 DESIGN.md 范例，构建暗色大气背景上的高可读半透明玻璃界面，并保证文字 AA 对比度。",
+        bg: "radial-gradient(circle at 22% 18%, #3B82F6 0%, #172554 45%, #090D18 100%)",
+        preview: () => `
+          <div style="width:100%;max-width:236px;padding:16px;border-radius:16px;background:rgba(255,255,255,0.12);backdrop-filter:blur(10px);border:1px solid rgba(255,255,255,0.24);color:#FFF;display:grid;gap:8px;">
+            <div style="display:flex;justify-content:space-between;font-size:11px;opacity:0.8;"><span>San Francisco</span><span class="mono">18°C</span></div>
+            <div style="font-size:26px;font-weight:700;letter-spacing:-0.03em;">Atmospheric</div>
+            <div style="height:4px;border-radius:99px;background:rgba(255,255,255,0.2);overflow:hidden;"><i style="display:block;width:68%;height:100%;background:#60A5FA;"></i></div>
+          </div>
+        `
+      },
+      {
+        num: "03",
+        slug: "extract-design-md",
+        name: "extract-design-md",
+        org: "Google Labs · Stitch",
+        badge: "SKILL",
+        cats: ["Skill", "DESIGN.md"],
+        url: "https://github.com/google-labs-code/stitch-skills/blob/main/plugins/stitch-design/skills/extract-design-md/SKILL.md",
+        shortUrl: "github.com/google-labs-code/stitch-skills",
+        desc: "从已有项目源码（React/Vue/Svelte/CSS）或线上实时 URL 逆向提取色彩、字体、间距与组件规范，自动生成 DESIGN.md。",
+        uses: [
+          "接手存量站点时快速反推设计系统",
+          "保证新增页面与既有品牌视觉严丝合缝"
+        ],
+        headline: "Reverse-engineer <em>any living UI.</em>",
+        detailNote: "支持源码扫描与实时 URL 提取双路径，把已有站点的 <strong>隐性视觉规范</strong> 沉淀为可复用文档。",
+        prompt: "使用 extract-design-md（03）扫描当前工作区的样式与页面结构，提炼一份准确的 DESIGN.md 供后续页面复刻使用。",
+        bg: "linear-gradient(155deg, #E2F2EC 0%, #D4ECE4 100%)",
+        preview: () => `
+          <div style="display:flex;align-items:center;gap:10px;background:#FFF;padding:12px 14px;border-radius:14px;box-shadow:0 8px 18px rgba(20,21,24,0.06);">
+            <span class="mono" style="font-size:11px;padding:5px 8px;border-radius:8px;background:#ECFDF5;color:#047857;">URL / CSS</span>
+            <span style="color:#047857;font-weight:700;">→</span>
+            <span class="mono" style="font-size:11px;padding:5px 8px;border-radius:8px;background:#141518;color:#FFF;">DESIGN.md</span>
+          </div>
+        `
+      },
+      {
+        num: "04",
+        slug: "enhance-prompt",
+        name: "enhance-prompt",
+        org: "Google Labs · Stitch",
+        badge: "PROMPTS",
+        cats: ["Prompts", "Skill"],
+        url: "https://github.com/google-labs-code/stitch-skills/blob/main/plugins/stitch-utilities/skills/enhance-prompt/SKILL.md",
+        shortUrl: "github.com/google-labs-code/stitch-skills",
+        desc: "在写代码之前，把“帮我做个好看的后台”这类模糊需求扩写为含首屏结构、视觉氛围、具体组件与交互状态的清晰设计指令。",
+        uses: [
+          "补全缺失的视觉调性、组件清单与边界状态",
+          "大幅降低第一版设计跑偏概率"
+        ],
+        headline: "Turn one line into <em>a crisp brief.</em>",
+        detailNote: "把口语需求自动结构化为 <strong>首屏焦点、栅格、材质词汇、交互状态与响应式要求</strong>。",
+        prompt: "先用 enhance-prompt（04）把我的一句话需求扩写成包含首屏布局、色彩材质、核心组件与交互状态的完整设计简报，再动工实现。",
+        bg: "linear-gradient(155deg, #FBEAD7 0%, #F6DFC6 100%)",
+        preview: () => `
+          <div style="width:100%;max-width:240px;display:grid;gap:8px;">
+            <div style="background:rgba(255,255,255,0.75);padding:8px 12px;border-radius:10px;font-size:11.5px;color:#525660;">“做个排班看板”</div>
+            <div style="text-align:center;font-size:12px;color:#C2410C;font-weight:700;">↓ enhance-prompt</div>
+            <div style="background:#FFF;padding:10px 12px;border-radius:12px;font-size:11px;color:#141518;box-shadow:0 6px 14px rgba(20,21,24,0.06);">Timeline · Multi-Filter · Drawer · 390px</div>
+          </div>
+        `
+      },
+      {
+        num: "05",
+        slug: "modern-web-guidance",
+        name: "Modern Web Guidance",
+        org: "Google Chrome",
+        badge: "WEB",
+        cats: ["Web", "Skill"],
+        url: "https://github.com/GoogleChrome/modern-web-guidance",
+        shortUrl: "github.com/GoogleChrome/modern-web-guidance",
+        desc: "Google Chrome 团队维护的 214+ 份现代 Web 平台最佳实践：原生 <dialog>、Popover、Anchor Positioning、响应式表格、性能与无障碍。",
+        uses: [
+          "写 HTML/CSS/DOM 前优先查询 Baseline 原生标准方案",
+          "淘汰过时手写弹窗与脆弱 JS 补丁"
+        ],
+        headline: "Use the platform <em>as it exists today.</em>",
+        detailNote: "本地已同步 <strong>214 份离线指南 + 在线插件</strong>，确保弹窗、滑块、焦点管理与性能达标现代 Baseline。",
+        prompt: "实现 HTML/CSS 与前端交互前，先按 Modern Web Guidance（05）核对原生 <dialog closedby=\"any\">、表单控件与响应式规范。",
+        bg: "linear-gradient(155deg, #E1F0FF 0%, #D3E6FC 100%)",
+        preview: () => `
+          <div class="pv-chip-row">
+            <span class="pv-chip">&lt;dialog&gt;</span>
+            <span class="pv-chip">popover</span>
+            <span class="pv-chip">100dvh</span>
+            <span class="pv-chip">container</span>
+            <span class="pv-chip">Baseline ✓</span>
+          </div>
+        `
+      },
+      {
+        num: "06",
+        slug: "a11y-debugging",
+        name: "a11y-debugging",
+        org: "Chrome DevTools",
+        badge: "SKILL",
+        cats: ["Skill", "Web"],
+        url: "https://github.com/ChromeDevTools/chrome-devtools-mcp/blob/main/skills/a11y-debugging/SKILL.md",
+        shortUrl: "github.com/ChromeDevTools/chrome-devtools-mcp",
+        desc: "检查文字对比度、48×48px 触控热区、键盘 Tab 焦点流、关闭弹窗焦点回退与读屏 ARIA 语义，守住交付可用性底线。",
+        uses: [
+          "交付前核验 WCAG AA 对比度与键盘全流程操作",
+          "排查移动端点击过小、遮挡与读屏漏标"
+        ],
+        headline: "Accessible means <em>built with craft.</em>",
+        detailNote: "逐项核验 <strong>色彩对比度、触控面积、键盘焦点与语义角色</strong>，绝不为了外观牺牲可读性。",
+        prompt: "交付前按 a11y-debugging（06）核验页面的色彩对比度、键盘 Tab/Esc 操作、弹窗焦点恢复以及 390×844 触控面积。",
+        bg: "linear-gradient(155deg, #F5E6E1 0%, #EFE0DB 100%)",
+        preview: () => `
+          <div class="pv-a11y-grid">
+            <div class="pv-a11y-box wide">
+              <span style="font-size:22px;font-weight:700;color:#141518;">Aa</span>
+              <span style="font-size:11px;color:#525660;">Color Contrast</span>
+              <span style="width:18px;height:18px;border-radius:50%;background:#16A34A;color:#FFF;display:grid;place-items:center;font-size:11px;">✓</span>
+            </div>
+            <div class="pv-a11y-box">
+              <span style="width:20px;height:20px;border-radius:50%;background:#3B82F6;"></span>
+              <span class="mono">48×48 px</span>
+            </div>
+            <div class="pv-a11y-box">
+              <span style="padding:3px 10px;border-radius:99px;background:#141518;color:#FFF;font-size:10px;">—</span>
+              <span class="mono">Tab</span>
+            </div>
+          </div>
+        `
+      },
+      {
+        num: "07",
+        slug: "nano-banana-guide",
+        name: "Nano Banana Guide",
+        org: "Google Cloud",
+        badge: "GUIDE",
+        cats: ["Media", "Prompts"],
+        url: "https://cloud.google.com/blog/products/ai-machine-learning/ultimate-prompting-guide-for-nano-banana",
+        shortUrl: "cloud.google.com/blog/…/nano-banana",
+        desc: "Google 官方图像生成提示词公式：主体 + 动作 + 场景/语境 + 构图 + 风格光线，让页面配图与 UI 视觉高度统一。",
+        uses: [
+          "为 Hero 与卡片配图写出精准一致的视觉提示词",
+          "避免配图色温、光影与页面整体风格割裂"
+        ],
+        headline: "Visuals aligned to <em>the exact palette.</em>",
+        detailNote: "采用 <strong>Subject + Action + Location/context + Composition + Style</strong> 五段式生图公式。",
+        prompt: "按 Google Nano Banana 提示词指南（07）的五要素公式，为本页面的主视觉与卡片封面编写风格统一的配图提示词。",
+        bg: "linear-gradient(155deg, #ECECE4 0%, #E4E4DA 100%)",
+        preview: () => `
+          <div style="display:grid;gap:10px;justify-items:center;">
+            <div style="width:110px;height:66px;border-radius:12px;background:linear-gradient(180deg,#BAE6FD 0%,#D9F99D 100%);border:2px solid #FFF;box-shadow:0 6px 14px rgba(20,21,24,0.08);position:relative;overflow:hidden;">
+              <span style="position:absolute;right:16px;top:12px;width:16px;height:16px;border-radius:50%;background:#FACC15;"></span>
+              <span style="position:absolute;left:-10px;bottom:-14px;width:90px;height:44px;border-radius:50%;background:#4ADE80;"></span>
+            </div>
+            <div class="pv-chip-row">
+              <span class="pv-chip">Subject</span>
+              <span class="pv-chip">Action</span>
+              <span class="pv-chip">Location</span>
+              <span class="pv-chip">Composition</span>
+              <span class="pv-chip">Style</span>
+            </div>
+          </div>
+        `
+      },
+      {
+        num: "08",
+        slug: "veo-3-1-guide",
+        name: "Veo 3.1 Prompt Guide",
+        org: "Google Cloud",
+        badge: "GUIDE",
+        cats: ["Media", "Prompts"],
+        url: "https://cloud.google.com/blog/products/ai-machine-learning/ultimate-prompting-guide-for-veo-3-1",
+        shortUrl: "cloud.google.com/blog/…/veo-3-1",
+        desc: "Google 官方 Veo 3.1 视频提示词指南：拆解运镜（Cinematography）、主体动作、场景语境与声景节拍。",
+        uses: [
+          "制作产品发布页背景视频与交互演示片段",
+          "精确控制镜头运动方向、焦段与光线变化"
+        ],
+        headline: "Direct motion <em>frame by frame.</em>",
+        detailNote: "从 <strong>Cinematography + Subject + Action + Context + Audio</strong> 五个维度精确控制生成视频。",
+        prompt: "按照 Veo 3.1 提示词指南（08），为我的产品首屏设计一段 6 秒克制微动效循环视频的分镜提示词。",
+        bg: "linear-gradient(155deg, #181B22 0%, #101217 100%)",
+        preview: () => `
+          <div style="display:grid;gap:10px;justify-items:center;color:#E2E8F0;">
+            <div style="width:146px;height:74px;border-radius:10px;border:1px solid rgba(255,255,255,0.22);display:grid;place-items:center;position:relative;">
+              <span class="mono" style="font-size:10px;color:#60A5FA;">REC · 24fps · 16:9</span>
+            </div>
+            <div class="pv-chip-row">
+              <span class="pv-dark-chip">Cinematography</span>
+              <span class="pv-dark-chip">Context</span>
+              <span class="pv-dark-chip">Motion</span>
+            </div>
+          </div>
+        `
+      },
+      {
+        num: "09",
+        slug: "google-ai-visual-identity",
+        name: "Google AI Visual Identity",
+        org: "Google Design",
+        badge: "MEDIA",
+        cats: ["Media"],
+        url: "https://design.google/library/google-ai-era-visual-identity",
+        shortUrl: "design.google/library/google-ai-era-visual-identity",
+        desc: "Google Design 官方文章，阐述 AI 时代的多色光谱微光、动态响应与人机协作品牌识别语言。",
+        uses: [
+          "用克制的动态光效表达 AI 思考、检索与生成状态",
+          "在功能性界面中平衡品牌光感与阅读清晰度"
+        ],
+        headline: "Light that signals <em>live intelligence.</em>",
+        detailNote: "把多色光效收束在 <strong>AI 状态指示与关键触发点</strong>，绝不铺满整个业务画布。",
+        prompt: "参考 Google AI 时代视觉识别（09），为我的 AI 助手模块设计克制的思考态与生成态微光反馈。",
+        bg: "linear-gradient(155deg, #EEF2FF 0%, #E0E7FF 52%, #FEF3C7 100%)",
+        preview: () => `
+          <div style="width:94px;height:94px;border-radius:50%;background:conic-gradient(from 40deg,#3B82F6,#10B981,#F59E0B,#EF4444,#3B82F6);padding:6px;display:grid;place-items:center;box-shadow:0 16px 32px -10px rgba(59,130,246,0.35);">
+            <div style="width:100%;height:100%;border-radius:50%;background:#FFFFFF;display:grid;place-items:center;font-weight:700;font-size:13px;color:#141518;">AI Era</div>
+          </div>
+        `
+      },
+      {
+        num: "10",
+        slug: "learn-responsive-design",
+        name: "Learn Responsive Design",
+        org: "web.dev",
+        badge: "WEB",
+        cats: ["Web"],
+        url: "https://web.dev/learn/design/",
+        shortUrl: "web.dev/learn/design",
+        desc: "web.dev 权威响应式设计课程：流式网格、容器查询、移动端重排、clamp() 弹性字阶与多视口内容适配。",
+        uses: [
+          "确保 1440×900 桌面与 390×844 手机完成同一套核心操作",
+          "用现代 CSS Grid / Container Queries 消除横向溢出"
+        ],
+        headline: "Fluid across <em>every viewport.</em>",
+        detailNote: "系统落地 <strong>1440×900 桌面、平板与 390×844 手机</strong> 同功能、零溢出、零裁切的响应式重排。",
+        prompt: "按 web.dev Learn Responsive Design（10）原则审查并优化布局，保证 1440×900 与 390×844 均可流畅完成全部主操作。",
+        bg: "linear-gradient(155deg, #E8F4EC 0%, #D9EDE0 100%)",
+        preview: () => `
+          <div style="display:flex;align-items:flex-end;gap:10px;">
+            <div style="width:118px;height:78px;border-radius:10px;background:#FFF;border:1px solid rgba(20,21,24,0.12);padding:8px;display:grid;gap:5px;">
+              <span style="height:8px;border-radius:4px;background:#141518;width:55%;"></span>
+              <div style="display:grid;grid-template-columns:1fr 1fr;gap:5px;flex:1;">
+                <span style="background:#DBEAFE;border-radius:4px;"></span>
+                <span style="background:#DCFCE7;border-radius:4px;"></span>
+              </div>
+            </div>
+            <div style="width:44px;height:74px;border-radius:10px;background:#FFF;border:1px solid rgba(20,21,24,0.12);padding:6px;display:grid;gap:4px;">
+              <span style="height:6px;border-radius:3px;background:#141518;"></span>
+              <span style="background:#DBEAFE;border-radius:4px;"></span>
+              <span style="background:#DCFCE7;border-radius:4px;"></span>
+            </div>
+          </div>
+        `
+      }
+    ];
+
+    const FULL_PROMPT = `<prompt>
+<credits>
+Every link below is an official Google source (00–10): Google DeepMind, Google Labs, Chrome, Google Cloud, Google Design, and web.dev.
+</credits>
+<setup>
+Set up my complete frontend design kit using these 11 official resources:
+00. gemini-frontend-design — https://github.com/google-gemini/demolab/blob/main/skills/gemini-frontend-design/SKILL.md
+01. DESIGN.md Spec — https://github.com/google-labs-code/design.md/blob/main/docs/spec.md
+02. Atmospheric Glass — https://github.com/google-labs-code/design.md/blob/main/examples/atmospheric-glass/DESIGN.md
+03. extract-design-md — https://github.com/google-labs-code/stitch-skills/blob/main/plugins/stitch-design/skills/extract-design-md/SKILL.md
+04. enhance-prompt — https://github.com/google-labs-code/stitch-skills/blob/main/plugins/stitch-utilities/skills/enhance-prompt/SKILL.md
+05. Modern Web Guidance — https://github.com/GoogleChrome/modern-web-guidance
+06. a11y-debugging — https://github.com/ChromeDevTools/chrome-devtools-mcp/blob/main/skills/a11y-debugging/SKILL.md
+07. Nano Banana Prompt Guide — https://cloud.google.com/blog/products/ai-machine-learning/ultimate-prompting-guide-for-nano-banana
+08. Veo 3.1 Prompt Guide — https://cloud.google.com/blog/products/ai-machine-learning/ultimate-prompting-guide-for-veo-3-1
+09. Google AI-Era Visual Identity — https://design.google/library/google-ai-era-visual-identity
+10. Learn Responsive Design — https://web.dev/learn/design/
+
+Rules:
+1. Build or extract DESIGN.md via 01/02/03 before coding.
+2. Expand vague briefs via 04 before drafting layout.
+3. Implement native modern web controls via 05 and audit contrast/focus/48px targets via 06.
+4. Verify rendered desktop (1440×900) and mobile (390×844) views via 10 before delivery.
+</setup>
+</prompt>`;
+
+    const state = {
+      cat: "all",
+      query: "",
+      view: "deck",
+      activeSlug: "gemini-frontend-design",
+      rot: -26,
+      sep: 38
+    };
+
+    const $ = id => document.getElementById(id);
+    const deckStage = $("deckStage");
+    const deckStack = $("deckStack");
+    const bentoGrid = $("bentoGrid");
+    const emptyState = $("emptyState");
+    const searchInput = $("searchInput");
+    const clearSearchBtn = $("clearSearchBtn");
+    const kitCountNum = $("kitCountNum");
+    const dockCounter = $("dockCounter");
+    const kickerCategory = $("kickerCategory");
+    const kickerSubtitle = $("kickerSubtitle");
+    const layerDialog = $("layerDialog");
+    const stack3d = $("stack3d");
+    const rotateSlider = $("rotateSlider");
+    const separateSlider = $("separateSlider");
+    const rotateVal = $("rotateVal");
+    const separateVal = $("separateVal");
+    const stageReadout = $("stageReadout");
+    const toast = $("toast");
+
+    $("fullPromptPre").textContent = FULL_PROMPT;
+
+    let toastTimer;
+    function showToast(msg) {
+      toast.textContent = msg;
+      toast.classList.add("show");
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => toast.classList.remove("show"), 2200);
+    }
+
+    async function copyText(text, msg) {
+      try {
+        await navigator.clipboard.writeText(text);
+        showToast(msg);
+      } catch {
+        const ta = document.createElement("textarea");
+        ta.value = text;
+        ta.style.position = "fixed";
+        ta.style.opacity = "0";
+        document.body.appendChild(ta);
+        ta.select();
+        document.execCommand("copy");
+        ta.remove();
+        showToast(msg);
+      }
+    }
+
+    function getFiltered() {
+      const q = state.query.trim().toLowerCase();
+      return RESOURCES.filter(item => {
+        const matchCat = state.cat === "all" || item.cats.includes(state.cat);
+        if (!matchCat) return false;
+        if (!q) return true;
+        const hay = [item.num, item.name, item.slug, item.org, item.badge, item.desc, item.shortUrl, ...item.cats, ...item.uses].join(" ").toLowerCase();
+        return hay.includes(q);
+      });
+    }
+
+    function googleDotSvg(num) {
+      if (num === "05" || num === "06") {
+        return `<svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10" fill="#E8F0FE"/><circle cx="12" cy="12" r="4.5" fill="#2563EB"/></svg>`;
+      }
+      if (num === "07" || num === "08") {
+        return `<svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><path fill="#2563EB" d="M6.5 18h11a4 4 0 0 0 .6-7.95A5.5 5.5 0 0 0 7.4 8.2 3.8 3.8 0 0 0 6.5 18Z"/></svg>`;
+      }
+      return `<svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><path fill="#EA4335" d="M12 5a7 7 0 0 1 4.9 1.95l2.8-2.8A11 11 0 0 0 2.2 7.2l3.4 2.6A7 7 0 0 1 12 5Z"/><path fill="#4285F4" d="M22.8 12.2c0-.7-.06-1.4-.18-2.1H12v4.1h6.1a5.2 5.2 0 0 1-2.25 3.4l3.5 2.7c2.05-1.9 3.45-4.7 3.45-8.1Z"/><path fill="#FBBC05" d="M5.6 14.2A7 7 0 0 1 5.6 9.8L2.2 7.2a11 11 0 0 0 0 9.6l3.4-2.6Z"/><path fill="#34A853" d="M12 23c3 0 5.5-1 7.35-2.7l-3.5-2.7c-.98.66-2.24 1.05-3.85 1.05a7 7 0 0 1-6.4-4.45l-3.4 2.6A11 11 0 0 0 12 23Z"/></svg>`;
+    }
+
+    function render() {
+      const list = getFiltered();
+      kitCountNum.textContent = String(list.length);
+      clearSearchBtn.hidden = !state.query.length;
+
+      kickerCategory.textContent = state.cat === "all" ? "EVERYTHING" : state.cat.toUpperCase();
+      kickerSubtitle.textContent = state.query.trim()
+        ? `搜索 “${state.query.trim()}” · 命中 ${list.length} / 11 项官方资源`
+        : `One design kit from Google · 当前显示 ${list.length} / 11 项真实资源`;
+
+      if (!list.length) {
+        deckStage.hidden = true;
+        bentoGrid.hidden = true;
+        emptyState.hidden = false;
+        dockCounter.textContent = "00 / 00";
+        return;
+      }
+
+      emptyState.hidden = true;
+      let activeIdx = list.findIndex(r => r.slug === state.activeSlug);
+      if (activeIdx === -1) {
+        activeIdx = 0;
+        state.activeSlug = list[0].slug;
+      }
+      const active = list[activeIdx];
+      dockCounter.textContent = `${String(activeIdx + 1).padStart(2, "0")} / ${String(list.length).padStart(2, "0")}`;
+
+      // Update right detail card
+      $("sideIndex").textContent = `${active.num}/010`;
+      $("sideType").textContent = active.badge;
+      $("sideOrg").textContent = active.org;
+      $("sideTitle").textContent = active.name;
+      $("sideDesc").textContent = active.desc;
+      $("sideUses").innerHTML = active.uses.map(u => `<li><span class="side-use-dot" aria-hidden="true">·</span><span>${u}</span></li>`).join("");
+      $("sideUrl").textContent = active.shortUrl;
+      $("sideUrl").href = active.url;
+      $("sideOpenLink").href = active.url;
+
+      if (state.view === "deck") {
+        deckStage.hidden = false;
+        bentoGrid.hidden = true;
+        deckStack.innerHTML = list.map((item, idx) => {
+          const offset = (idx - activeIdx + list.length) % list.length;
+          const pos = offset <= 2 ? String(offset) : "hidden";
+          return `
+            <button type="button" class="deck-card" data-slug="${item.slug}" data-pos="${pos}" aria-label="查看 ${item.name} 详情">
+              <div class="card-visual" style="background:${item.bg};">${item.preview()}</div>
+              <div class="card-body">
+                <div class="card-name">${item.name}</div>
+                <div class="card-org">${item.org}</div>
+              </div>
+              <div class="card-foot">
+                <span class="card-num-group">${googleDotSvg(item.num)}<span class="mono">${item.num}</span></span>
+                <span class="type-chip">${item.badge}</span>
+              </div>
+            </button>
+          `;
+        }).join("");
+
+        deckStack.querySelectorAll(".deck-card").forEach(btn => {
+          btn.addEventListener("click", () => {
+            const slug = btn.dataset.slug;
+            if (slug === state.activeSlug) {
+              openInspector(slug, btn);
+            } else {
+              state.activeSlug = slug;
+              render();
+            }
+          });
+        });
+      } else {
+        deckStage.hidden = true;
+        bentoGrid.hidden = false;
+        bentoGrid.innerHTML = list.map(item => `
+          <button type="button" class="bento-card ${item.slug === state.activeSlug ? "is-selected" : ""}" data-slug="${item.slug}" aria-label="查看 ${item.name} 详情">
+            <div class="card-visual" style="background:${item.bg};">${item.preview()}</div>
+            <div class="card-body">
+              <div class="card-name">${item.name}</div>
+              <div class="card-org">${item.desc}</div>
+            </div>
+            <div class="card-foot">
+              <span class="card-num-group">${googleDotSvg(item.num)}<span class="mono">${item.num}</span></span>
+              <span class="type-chip">${item.badge}</span>
+            </div>
+          </button>
+        `).join("");
+
+        bentoGrid.querySelectorAll(".bento-card").forEach(btn => {
+          btn.addEventListener("click", () => {
+            state.activeSlug = btn.dataset.slug;
+            render();
+            openInspector(btn.dataset.slug, btn);
+          });
+        });
+      }
+    }
+
+    let lastTriggerEl = null;
+    let inspectedItem = RESOURCES[0];
+
+    function sync3d() {
+      stack3d.style.setProperty("--rot", `${state.rot}deg`);
+      stack3d.style.setProperty("--sep", `${state.sep}px`);
+      rotateSlider.value = String(state.rot);
+      separateSlider.value = String(state.sep);
+      const rotPct = ((state.rot - Number(rotateSlider.min)) / (Number(rotateSlider.max) - Number(rotateSlider.min))) * 100;
+      const sepPct = ((state.sep - Number(separateSlider.min)) / (Number(separateSlider.max) - Number(separateSlider.min))) * 100;
+      rotateSlider.style.setProperty("--pct", `${rotPct}%`);
+      separateSlider.style.setProperty("--pct", `${sepPct}%`);
+      rotateSlider.setAttribute("aria-valuetext", `${state.rot} degrees`);
+      separateSlider.setAttribute("aria-valuetext", `${state.sep} pixels`);
+      rotateVal.textContent = `${state.rot}deg`;
+      separateVal.textContent = `${state.sep}px`;
+      stageReadout.textContent = `Rotate ${state.rot}deg · Separate ${state.sep}px`;
+    }
+
+    function openInspector(slug, triggerEl) {
+      const item = RESOURCES.find(r => r.slug === slug) || RESOURCES[0];
+      inspectedItem = item;
+      lastTriggerEl = triggerEl || document.activeElement;
+      $("dlgCrumb").innerHTML = `${item.badge} ${item.num} / <strong>${item.slug.toUpperCase()}</strong>`;
+      $("layerHeroCode").textContent = item.num;
+      $("layerHeroTitle").textContent = item.name;
+      $("dlgHeadline").innerHTML = item.headline;
+      $("dlgSub").innerHTML = item.detailNote;
+      $("dlgSourceLink").href = item.url;
+      $("dlgPromptLine").innerHTML = `<span>&gt;</span> ${item.prompt}`;
+      $("dlgLoadedStatus").textContent = `✓ Loaded ${item.slug} (${item.org})`;
+      sync3d();
+      layerDialog.showModal();
+    }
+
+    // Safari fallback for closedby="any" per Modern Web Guidance
+    if (!("closedBy" in HTMLDialogElement.prototype)) {
+      layerDialog.addEventListener("click", (e) => {
+        if (e.target !== layerDialog) return;
+        const rect = layerDialog.getBoundingClientRect();
+        const inside = rect.top <= e.clientY && e.clientY <= rect.bottom && rect.left <= e.clientX && e.clientX <= rect.right;
+        if (!inside) layerDialog.close();
+      });
+    }
+    layerDialog.addEventListener("close", () => {
+      layerDialog.returnValue = "";
+      if (lastTriggerEl && document.contains(lastTriggerEl)) {
+        lastTriggerEl.focus();
+      } else {
+        const cardBtn = document.querySelector(`[data-slug="${state.activeSlug}"]`);
+        if (cardBtn) cardBtn.focus();
+      }
+    });
+
+    // Pointer drag to orbit inside 3D stage
+    const stage3d = $("stage3d");
+    let dragging = false, startX = 0, startRot = 0;
+    stage3d.addEventListener("pointerdown", (e) => {
+      dragging = true;
+      startX = e.clientX;
+      startRot = state.rot;
+      stage3d.setPointerCapture(e.pointerId);
+    });
+    stage3d.addEventListener("pointermove", (e) => {
+      if (!dragging) return;
+      state.rot = Math.max(-55, Math.min(55, Math.round(startRot + (e.clientX - startX) * 0.45)));
+      sync3d();
+    });
+    stage3d.addEventListener("pointerup", () => { dragging = false; });
+    stage3d.addEventListener("pointercancel", () => { dragging = false; });
+
+    rotateSlider.addEventListener("input", () => {
+      state.rot = Number(rotateSlider.value);
+      sync3d();
+    });
+    separateSlider.addEventListener("input", () => {
+      state.sep = Number(separateSlider.value);
+      sync3d();
+    });
+    $("reset3dBtn").addEventListener("click", () => {
+      state.rot = -26;
+      state.sep = 38;
+      sync3d();
+    });
+
+    // Filters, search, view toggle, prev/next
+    $("filterDock").querySelectorAll(".filter-pill[data-cat]").forEach(btn => {
+      btn.addEventListener("click", () => {
+        state.cat = btn.dataset.cat;
+        $("filterDock").querySelectorAll(".filter-pill[data-cat]").forEach(b => b.setAttribute("aria-selected", String(b === btn)));
+        render();
+      });
+    });
+
+    searchInput.addEventListener("input", () => {
+      state.query = searchInput.value;
+      render();
+    });
+    clearSearchBtn.addEventListener("click", () => {
+      state.query = "";
+      searchInput.value = "";
+      searchInput.focus();
+      render();
+    });
+    $("resetFiltersBtn").addEventListener("click", () => {
+      state.cat = "all";
+      state.query = "";
+      searchInput.value = "";
+      $("filterDock").querySelectorAll(".filter-pill[data-cat]").forEach(b => b.setAttribute("aria-selected", String(b.dataset.cat === "all")));
+      render();
+    });
+
+    function setView(v) {
+      state.view = v;
+      $("btnViewDeck").setAttribute("aria-pressed", String(v === "deck"));
+      $("btnViewBento").setAttribute("aria-pressed", String(v === "bento"));
+      render();
+    }
+    $("btnViewDeck").addEventListener("click", () => setView("deck"));
+    $("btnViewBento").addEventListener("click", () => setView("bento"));
+
+    function stepDeck(delta) {
+      const list = getFiltered();
+      if (!list.length) return;
+      const idx = list.findIndex(r => r.slug === state.activeSlug);
+      const next = (idx + delta + list.length) % list.length;
+      state.activeSlug = list[next].slug;
+      render();
+    }
+    $("prevCardBtn").addEventListener("click", () => stepDeck(-1));
+    $("nextCardBtn").addEventListener("click", () => stepDeck(1));
+    $("openInspectorBtn").addEventListener("click", (e) => openInspector(state.activeSlug, e.currentTarget));
+    $("jumpPromptBtn").addEventListener("click", () => $("promptSection").scrollIntoView({ behavior: "smooth" }));
+
+    $("copyFullPromptBtn").addEventListener("click", () => copyText(FULL_PROMPT, "已复制 11 项组合提示词"));
+    $("copyAllFromModalBtn").addEventListener("click", () => copyText(FULL_PROMPT, "已复制 11 项组合提示词"));
+    $("copyItemPromptBtn").addEventListener("click", () => copyText(`[${inspectedItem.num} · ${inspectedItem.name}]\n${inspectedItem.prompt}\nSource: ${inspectedItem.url}`, `已复制 ${inspectedItem.name} 提示词`));
+
+    document.addEventListener("keydown", (e) => {
+      if (layerDialog.open || document.activeElement === searchInput) return;
+      if (state.view === "deck" && e.key === "ArrowRight") stepDeck(1);
+      if (state.view === "deck" && e.key === "ArrowLeft") stepDeck(-1);
+    });
+
+    sync3d();
+    render();
+  </script>
+</body>
+</html>

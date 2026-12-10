@@ -1,0 +1,390 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>04 · Apple Liquid Glass 冰雾液态玻璃母版</title>
+<style>
+:root {
+  --font-ui: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Inter", "PingFang SC", "Microsoft YaHei", sans-serif;
+  --canvas: #DCE5F4;
+  --aura:
+    radial-gradient(50% 48% at 10% 8%, rgba(146, 188, 255, 0.78), rgba(196, 218, 252, 0.30) 52%, transparent 80%),
+    radial-gradient(48% 46% at 88% 12%, rgba(254, 218, 168, 0.68), rgba(232, 224, 248, 0.24) 54%, transparent 78%),
+    radial-gradient(52% 52% at 82% 88%, rgba(164, 188, 252, 0.72), transparent 78%),
+    radial-gradient(46% 48% at 16% 86%, rgba(160, 222, 245, 0.60), transparent 76%),
+    linear-gradient(145deg, #DDE6F4, #EAF0FA 50%, #DAE4F4);
+  --s-nav: linear-gradient(180deg, rgba(255, 255, 255, 0.72), rgba(246, 249, 255, 0.54));
+  --s-card: linear-gradient(156deg, rgba(255, 255, 255, 0.78), rgba(255, 255, 255, 0.48) 54%, rgba(248, 251, 255, 0.70));
+  --s-sub: linear-gradient(155deg, rgba(255, 255, 255, 0.90), rgba(255, 255, 255, 0.68));
+  --s-input: linear-gradient(180deg, rgba(255, 255, 255, 0.78), rgba(255, 255, 255, 0.56));
+  --pill: linear-gradient(160deg, rgba(255, 255, 255, 0.88), rgba(255, 255, 255, 0.58));
+  --pill-active: linear-gradient(155deg, rgba(226, 239, 255, 0.92), rgba(198, 221, 255, 0.68));
+
+  --ink: #141824;
+  --ink2: #545E72;
+  --ink3: #838DA1;
+  --blue: #3274F6;
+  --blue-cta: linear-gradient(180deg, #4B8BFF, #2A6DF4);
+  --amber: linear-gradient(145deg, rgba(253, 226, 108, 0.92), rgba(248, 210, 74, 0.84));
+  --amber-ink: #523B04;
+  --ok: #15803D; --ok-soft: rgba(220, 252, 231, 0.88);
+  --warn: #B45309; --warn-soft: rgba(254, 243, 199, 0.88);
+
+  --r-card: 26px;
+  --r-sub: 19px;
+  --r-field: 15px;
+  --r-pill: 9999px;
+  --ease: cubic-bezier(0.16, 1, 0.3, 1);
+
+  --sh-card:
+    0 18px 40px -20px rgba(42, 62, 112, 0.16),
+    0 4px 14px -6px rgba(15, 23, 42, 0.05),
+    inset 0 1.5px 0 rgba(255, 255, 255, 0.96),
+    inset 1px 0 0 rgba(255, 255, 255, 0.72),
+    inset 0 -1px 0 rgba(50, 116, 246, 0.07);
+  --sh-sub: 0 8px 20px -12px rgba(42, 62, 112, 0.11), inset 0 1.5px 0 #FFFFFF;
+  --sh-pill: 0 6px 16px -8px rgba(42, 62, 112, 0.18), 0 1px 3px rgba(15, 23, 42, 0.04), inset 0 1.5px 0 rgba(255, 255, 255, 0.98);
+  --sh-pill-active: inset 0 1.5px 1px rgba(255, 255, 255, 0.96), 0 6px 16px -6px rgba(50, 116, 246, 0.28), 0 0 0 1px rgba(59, 130, 246, 0.28);
+}
+
+* { box-sizing: border-box; margin: 0; }
+body {
+  font-family: var(--font-ui);
+  background-color: var(--canvas);
+  background-image: var(--aura);
+  background-attachment: fixed;
+  color: var(--ink);
+  min-height: 100vh;
+  -webkit-font-smoothing: antialiased;
+  font-variant-numeric: tabular-nums;
+  overflow-x: hidden;
+}
+button, input { font: inherit; color: inherit; }
+button { cursor: pointer; border: 0; background: none; }
+
+/* Frosted Specular Navbar */
+.nav {
+  position: sticky;
+  top: 0;
+  z-index: 10;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 12px clamp(16px, 3vw, 36px);
+  background: var(--s-nav);
+  backdrop-filter: blur(28px) saturate(195%);
+  -webkit-backdrop-filter: blur(28px) saturate(195%);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.86);
+  box-shadow: 0 10px 30px -16px rgba(42, 62, 112, 0.14), inset 0 1px 0 rgba(255, 255, 255, 0.96);
+}
+.brand { font-weight: 700; font-size: 15px; margin-right: 10px; white-space: nowrap; }
+.brand small { display: block; font-weight: 500; font-size: 11px; color: var(--ink3); }
+.tabs { display: flex; gap: 8px; overflow-x: auto; scrollbar-width: none; flex: 1; }
+.pill {
+  height: 38px;
+  padding: 0 16px;
+  border-radius: var(--r-pill);
+  background: var(--pill);
+  border: 1px solid rgba(255, 255, 255, 0.94);
+  box-shadow: var(--sh-pill);
+  color: var(--ink2);
+  font-size: 13px;
+  font-weight: 500;
+  white-space: nowrap;
+  transition: transform 180ms var(--ease), box-shadow 180ms var(--ease);
+}
+.pill:hover { transform: translateY(-1px); }
+.pill:active { transform: scale(0.97); }
+.pill.active { background: var(--pill-active); box-shadow: var(--sh-pill-active); color: var(--ink); font-weight: 600; }
+
+.cta {
+  height: 38px;
+  padding: 0 18px;
+  border-radius: var(--r-pill);
+  background: var(--blue-cta);
+  color: #FFFFFF;
+  font-weight: 600;
+  font-size: 13px;
+  white-space: nowrap;
+  box-shadow: 0 12px 26px -8px rgba(50, 116, 246, 0.56), inset 0 1.5px 0 rgba(255, 255, 255, 0.45);
+  transition: transform 160ms var(--ease);
+}
+.cta:active { transform: scale(0.97); }
+
+/* Stage */
+.stage {
+  max-width: 1260px;
+  margin: 0 auto;
+  padding: 28px clamp(16px, 3vw, 36px) 56px;
+  display: grid;
+  gap: 18px;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+}
+.card {
+  position: relative;
+  border-radius: var(--r-card);
+  padding: 22px;
+  background: var(--s-card);
+  backdrop-filter: blur(24px) saturate(185%);
+  -webkit-backdrop-filter: blur(24px) saturate(185%);
+  border: 1px solid rgba(255, 255, 255, 0.86);
+  box-shadow: var(--sh-card);
+}
+.card::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  padding: 1px;
+  pointer-events: none;
+  background: linear-gradient(140deg, rgba(255, 255, 255, 0.98), rgba(255, 255, 255, 0.42) 38%, rgba(124, 158, 248, 0.22) 74%, rgba(255, 255, 255, 0.78));
+  -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+}
+.card h2 { font-size: 16px; font-weight: 600; margin-bottom: 4px; }
+.card .sub { font-size: 12px; color: var(--ink3); margin-bottom: 16px; }
+.span-12 { grid-column: span 12; }
+.span-8 { grid-column: span 8; }
+.span-4 { grid-column: span 4; }
+.span-3 { grid-column: span 3; }
+
+/* KPI */
+.kpi .label { font-size: 12px; color: var(--ink2); font-weight: 500; }
+.kpi .num { font-size: 32px; font-weight: 700; letter-spacing: -0.02em; margin: 8px 0 12px; }
+.kpi .num em { font-style: normal; font-size: 14px; color: var(--ink3); margin-left: 4px; font-weight: 500; }
+.bar { height: 7px; border-radius: 9999px; background: rgba(20, 24, 36, 0.08); overflow: hidden; }
+.bar i { display: block; height: 100%; border-radius: inherit; background: var(--blue-cta); }
+
+.kpi.hl { background: var(--amber); color: var(--amber-ink); }
+.kpi.hl .label, .kpi.hl .num em { color: var(--amber-ink); }
+.kpi.hl .bar { background: rgba(82, 59, 4, 0.16); }
+.kpi.hl .bar i { background: var(--amber-ink); }
+
+.sub-card {
+  border-radius: var(--r-sub);
+  padding: 14px 16px;
+  background: var(--s-sub);
+  border: 1px solid rgba(255, 255, 255, 0.94);
+  box-shadow: var(--sh-sub);
+}
+
+/* Interactive glass bars */
+.glass-chart {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 12px;
+  align-items: end;
+  height: 184px;
+  padding-top: 10px;
+}
+.g-col {
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  align-items: center;
+  gap: 8px;
+}
+.g-well {
+  width: 100%;
+  flex: 1;
+  border-radius: 14px;
+  background: rgba(255, 255, 255, 0.54);
+  border: 1px solid rgba(255, 255, 255, 0.85);
+  display: flex;
+  align-items: flex-end;
+  padding: 4px;
+}
+.g-fill {
+  width: 100%;
+  border-radius: 10px;
+  background: linear-gradient(180deg, rgba(75, 139, 255, 0.42), rgba(42, 109, 244, 0.22));
+  transition: height 320ms var(--ease), background 200ms ease;
+}
+.g-col.active .g-fill {
+  background: var(--blue-cta);
+  box-shadow: 0 8px 18px -6px rgba(50, 116, 246, 0.48), inset 0 1px 0 rgba(255, 255, 255, 0.55);
+}
+.g-lbl { font-size: 12px; color: var(--ink2); font-weight: 500; }
+
+/* Controls & list */
+.field {
+  height: 42px;
+  width: 100%;
+  padding: 0 14px;
+  border-radius: var(--r-field);
+  background: var(--s-input);
+  outline: 0;
+  border: 1px solid rgba(255, 255, 255, 0.94);
+  box-shadow: 0 3px 10px -5px rgba(42, 62, 112, 0.12), inset 0 1px 0 #FFFFFF;
+}
+.field:focus { background: rgba(255, 255, 255, 0.95); box-shadow: 0 0 0 3px rgba(50, 116, 246, 0.18); }
+.switch-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 10px 0; }
+.switch-row + .switch-row { border-top: 1px solid rgba(20, 24, 36, 0.06); }
+.g-switch {
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  width: 48px;
+  height: 28px;
+  padding: 3px;
+  border-radius: var(--r-pill);
+  background: rgba(20, 24, 36, 0.16);
+  transition: background 200ms var(--ease);
+}
+.g-switch.on { justify-content: flex-end; background: var(--blue); }
+.g-switch i {
+  display: block;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: #FFFFFF;
+  box-shadow: 0 2px 6px rgba(15, 23, 42, 0.22);
+}
+.tag { display: inline-flex; align-items: center; height: 24px; padding: 0 10px; border-radius: var(--r-pill); font-size: 12px; font-weight: 600; }
+.tag.ok { background: var(--ok-soft); color: var(--ok); }
+.tag.warn { background: var(--warn-soft); color: var(--warn); }
+
+@media (max-width: 960px) {
+  .span-3 { grid-column: span 6; }
+  .span-8, .span-4 { grid-column: span 12; }
+}
+@media (max-width: 600px) {
+  .span-3 { grid-column: span 12; }
+  .nav { flex-wrap: wrap; }
+}
+</style>
+</head>
+<body>
+<header class="nav">
+  <div class="brand">Aurora Cloud<small>冰雾液态玻璃母版</small></div>
+  <nav class="tabs" id="navTabs">
+    <button type="button" class="pill active" data-scene="realtime">实时通量</button>
+    <button type="button" class="pill" data-scene="nodes">节点配额</button>
+    <button type="button" class="pill" data-scene="rules">折射开关</button>
+  </nav>
+  <button type="button" class="cta" id="boostBtn">刷新遥测</button>
+</header>
+
+<main class="stage">
+  <article class="card kpi span-3">
+    <div class="label">活跃连接流</div>
+    <div class="num" id="m1">1,842<em>路</em></div>
+    <div class="bar"><i style="width:78%"></i></div>
+  </article>
+  <article class="card kpi span-3">
+    <div class="label">平均响应延迟</div>
+    <div class="num" id="m2">42<em>ms</em></div>
+    <div class="bar"><i style="width:64%"></i></div>
+  </article>
+  <article class="card kpi span-3">
+    <div class="label">边缘缓存命中</div>
+    <div class="num" id="m3">96.4<em>%</em></div>
+    <div class="bar"><i style="width:96%"></i></div>
+  </article>
+  <article class="card kpi hl span-3">
+    <div class="label">当前焦点任务</div>
+    <div class="num" id="m4">3<em>项待核</em></div>
+    <div class="bar"><i style="width:70%"></i></div>
+  </article>
+
+  <article class="card span-8">
+    <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap;">
+      <div>
+        <h2>通透玻璃频谱分布</h2>
+        <div class="sub">柔光底图 + 24px 高饱和毛玻璃 + 棱镜描边，保持高对比深墨字</div>
+      </div>
+      <span class="tag ok" id="peakTag">峰值 · 14:00 · 92%</span>
+    </div>
+    <div class="sub-card">
+      <div class="glass-chart" id="glassChart"></div>
+    </div>
+  </article>
+
+  <article class="card span-4">
+    <h2>快速筛选与玻璃控件</h2>
+    <div class="sub">内嵌子卡适当提高不透明度，确保文字与表单清晰可读</div>
+    <div style="display:grid;gap:12px;">
+      <input class="field" type="search" id="glassFilter" placeholder="搜索节点，例如：东京、新加坡…">
+      <div class="sub-card" id="switchBox">
+        <div class="switch-row">
+          <div><div style="font-weight:600;font-size:13px;">智能就近路由</div><div style="font-size:12px;color:var(--ink3);">东京 · 28ms</div></div>
+          <button type="button" class="g-switch on" aria-pressed="true"><i></i></button>
+        </div>
+        <div class="switch-row">
+          <div><div style="font-weight:600;font-size:13px;">镜像自动预热</div><div style="font-size:12px;color:var(--ink3);">新加坡 · 39ms</div></div>
+          <button type="button" class="g-switch on" aria-pressed="true"><i></i></button>
+        </div>
+        <div class="switch-row">
+          <div><div style="font-weight:600;font-size:13px;">异常流量限速</div><div style="font-size:12px;color:var(--ink3);">法兰克福 · 118ms</div></div>
+          <button type="button" class="g-switch" aria-pressed="false"><i></i></button>
+        </div>
+      </div>
+    </div>
+  </article>
+</main>
+
+<script>
+const SCENES = {
+  realtime: { m: ['1,842', '42', '96.4', '3'], bars: [['08:00', 48], ['10:00', 66], ['12:00', 74], ['14:00', 92], ['16:00', 81], ['18:00', 69]] },
+  nodes: { m: ['2,410', '35', '98.1', '1'], bars: [['东京', 88], ['新加坡', 94], ['香港', 82], ['首尔', 64], ['伦敦', 58], ['圣何塞', 76]] },
+  rules: { m: ['986', '29', '99.2', '0'], bars: [['鉴权', 72], ['限流', 54], ['缓存', 96], ['压缩', 84], ['日志', 62], ['审计', 48]] }
+};
+let curScene = 'realtime';
+let activeCol = 3;
+
+function renderChart() {
+  const s = SCENES[curScene];
+  document.getElementById('m1').innerHTML = `${s.m[0]}<em>路</em>`;
+  document.getElementById('m2').innerHTML = `${s.m[1]}<em>ms</em>`;
+  document.getElementById('m3').innerHTML = `${s.m[2]}<em>%</em>`;
+  document.getElementById('m4').innerHTML = `${s.m[3]}<em>项待核</em>`;
+  const chart = document.getElementById('glassChart');
+  chart.innerHTML = s.bars.map(([lbl, pct], idx) => `
+    <button type="button" class="g-col ${idx === activeCol ? 'active' : ''}" data-i="${idx}">
+      <span class="g-well"><span class="g-fill" style="height:${pct}%"></span></span>
+      <span class="g-lbl">${lbl}</span>
+    </button>
+  `).join('');
+  const [lbl, pct] = s.bars[activeCol];
+  document.getElementById('peakTag').textContent = `焦点 · ${lbl} · ${pct}%`;
+  chart.querySelectorAll('.g-col').forEach(btn => {
+    btn.addEventListener('click', () => { activeCol = Number(btn.dataset.i); renderChart(); });
+  });
+}
+
+document.querySelectorAll('#navTabs .pill').forEach(btn => {
+  btn.addEventListener('click', () => {
+    curScene = btn.dataset.scene;
+    document.querySelectorAll('#navTabs .pill').forEach(p => p.classList.toggle('active', p === btn));
+    renderChart();
+  });
+});
+
+document.querySelectorAll('.g-switch').forEach(sw => {
+  sw.addEventListener('click', () => {
+    const on = sw.classList.toggle('on');
+    sw.setAttribute('aria-pressed', String(on));
+  });
+});
+
+document.getElementById('glassFilter').addEventListener('input', (e) => {
+  const q = e.target.value.trim();
+  document.querySelectorAll('.switch-row').forEach(row => {
+    row.style.display = !q || row.textContent.includes(q) ? 'flex' : 'none';
+  });
+});
+
+document.getElementById('boostBtn').addEventListener('click', (e) => {
+  activeCol = (activeCol + 1) % 6;
+  renderChart();
+  e.target.textContent = '已同步遥测';
+  setTimeout(() => e.target.textContent = '刷新遥测', 1200);
+});
+
+renderChart();
+</script>
+</body>
+</html>

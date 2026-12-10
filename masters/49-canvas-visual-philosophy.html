@@ -1,0 +1,516 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>画廊视觉哲学海报台 · Gallery Visual Philosophy Studio</title>
+<style>
+:root {
+  --bg: #F3F1EC;
+  --surface: #FFFFFF;
+  --well: #ECEAE3;
+  --ink: #171716;
+  --ink-2: #595853;
+  --border: rgba(23, 23, 22, 0.11);
+  --mono: ui-monospace, "SF Mono", Menlo, monospace;
+  --sans: -apple-system, BlinkMacSystemFont, "SF Pro Display", "PingFang SC", sans-serif;
+  --serif: "Songti SC", "Noto Serif SC", Georgia, serif;
+}
+* { box-sizing: border-box; margin: 0; }
+body {
+  min-height: 100vh;
+  min-height: 100dvh;
+  background: var(--bg);
+  color: var(--ink);
+  font-family: var(--sans);
+  font-variant-numeric: tabular-nums;
+  -webkit-font-smoothing: antialiased;
+  overflow-x: clip;
+}
+button, input { font: inherit; color: inherit; }
+button { border: 0; background: none; cursor: pointer; touch-action: manipulation; }
+
+.studio {
+  max-width: 1360px;
+  margin: 0 auto;
+  padding: clamp(14px, 2.4vw, 30px);
+  display: grid;
+  grid-template-columns: 340px minmax(0, 1fr);
+  gap: 22px;
+  align-items: start;
+}
+
+.controls {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 26px;
+  padding: 20px;
+  display: grid;
+  gap: 16px;
+  box-shadow: 0 18px 46px -26px rgba(23, 23, 22, 0.18);
+}
+.controls h1 { font-size: 19px; font-weight: 780; letter-spacing: -0.02em; }
+.controls .lead { font-size: 12.5px; color: var(--ink-2); line-height: 1.55; margin-top: 3px; }
+
+.phil-list { display: grid; gap: 6px; }
+.phil-btn {
+  text-align: left;
+  padding: 10px 12px;
+  border-radius: 14px;
+  background: var(--well);
+  border: 1.5px solid transparent;
+  transition: border-color 160ms ease, background 160ms ease;
+}
+.phil-btn.active { background: #171716; color: #FAF9F5; }
+.phil-btn strong { display: block; font-size: 13px; font-weight: 700; }
+.phil-btn small { display: block; font-size: 11.5px; opacity: 0.72; margin-top: 2px; }
+
+.field { display: grid; gap: 5px; }
+.field label { font-size: 11.5px; font-weight: 650; color: var(--ink-2); }
+.field input {
+  height: 36px;
+  padding: 0 11px;
+  border-radius: 11px;
+  background: var(--well);
+  border: 1px solid var(--border);
+  font-size: 13px;
+  outline: 0;
+}
+.field input:focus { border-color: var(--ink); background: #FFFFFF; }
+
+.ratio-seg {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 4px;
+  background: var(--well);
+  padding: 3px;
+  border-radius: 999px;
+}
+.ratio-btn {
+  height: 30px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--ink-2);
+}
+.ratio-btn.active { background: #171716; color: #FFFFFF; }
+
+.actions { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.btn-main {
+  height: 40px; border-radius: 999px; background: #171716; color: #FFFFFF;
+  font-size: 13px; font-weight: 650;
+}
+.btn-sub {
+  height: 40px; border-radius: 999px; background: var(--well); border: 1px solid var(--border);
+  font-size: 13px; font-weight: 600;
+}
+
+.canvas-stage {
+  background: #E6E3DA;
+  border: 1px solid var(--border);
+  border-radius: 28px;
+  padding: clamp(16px, 3vw, 36px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 620px;
+}
+
+/* Live Gallery Poster Artwork */
+.poster {
+  position: relative;
+  width: min(100%, 500px);
+  aspect-ratio: 3 / 4;
+  border-radius: 4px;
+  overflow: hidden;
+  box-shadow: 0 28px 70px -24px rgba(17, 17, 15, 0.36);
+  transition: width 260ms ease, aspect-ratio 260ms ease, background 260ms ease;
+}
+.poster.r-wide { width: min(100%, 760px); aspect-ratio: 16 / 10; }
+.poster.r-sq { width: min(100%, 560px); aspect-ratio: 1 / 1; }
+
+/* 1. Concrete Poetry */
+.poster.p-concrete {
+  background: #F4EFE6;
+  color: #111110;
+  display: grid;
+  grid-template-rows: 1fr auto;
+  padding: 28px;
+}
+.p-concrete .art-layer {
+  position: relative;
+  display: grid;
+  grid-template-columns: 1.25fr 0.75fr;
+  gap: 14px;
+  min-height: 0;
+}
+.p-concrete .block-red {
+  background: #D9381E;
+  padding: 22px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  color: #F4EFE6;
+}
+.p-concrete .block-ink {
+  background: #111110;
+  color: #F4EFE6;
+  padding: 18px;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  gap: 8px;
+}
+.p-concrete .monument {
+  font-size: clamp(44px, 7vw, 76px);
+  line-height: 0.94;
+  font-weight: 900;
+  letter-spacing: -0.04em;
+  word-break: break-word;
+}
+.p-concrete .foot-meta {
+  padding-top: 16px;
+  margin-top: 14px;
+  border-top: 2px solid #111110;
+  display: flex;
+  justify-content: space-between;
+  font-family: var(--mono);
+  font-size: 11px;
+  font-weight: 700;
+}
+
+/* 2. Chromatic Language (Albers) */
+.poster.p-chromatic {
+  background: #1B3B5A;
+  color: #F8FAFC;
+  padding: 28px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+}
+.albers-nest {
+  flex: 1;
+  margin: 18px 0;
+  background: #3B73A5;
+  padding: 26px 26px 42px;
+  display: flex;
+}
+.albers-nest > div {
+  flex: 1;
+  background: #E79B3F;
+  padding: 26px 26px 38px;
+  display: flex;
+}
+.albers-nest > div > div {
+  flex: 1;
+  background: #F4D35E;
+  display: flex;
+  align-items: flex-end;
+  padding: 16px;
+  color: #14273D;
+}
+
+/* 3. Analog Meditation */
+.poster.p-analog {
+  background: #F7F4ED;
+  color: #262421;
+  padding: 36px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+}
+.analog-frame {
+  flex: 1;
+  margin: 26px 14%;
+  background: linear-gradient(165deg, #D5CFC2 0%, #A9A294 48%, #5D5952 100%);
+  position: relative;
+  box-shadow: inset 0 0 0 1px rgba(0,0,0,0.06);
+}
+.analog-sun {
+  position: absolute;
+  width: 34%;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: radial-gradient(circle, #F9F5EB 0%, rgba(249,245,235,0.2) 72%, transparent 100%);
+  top: 20%;
+  left: 33%;
+}
+
+/* 4. Organic Systems */
+.poster.p-organic {
+  background: #EFF4EC;
+  color: #1F3527;
+  padding: 28px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+}
+.org-grid {
+  flex: 1;
+  margin: 18px 0;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 12px;
+  align-content: center;
+}
+.org-node {
+  aspect-ratio: 1;
+  border-radius: 38% 62% 54% 46% / 44% 48% 52% 56%;
+  display: grid;
+  place-items: center;
+  font-family: var(--mono);
+  font-size: 11px;
+  font-weight: 700;
+}
+
+/* 5. Geometric Silence */
+.poster.p-silence {
+  background: #FAFAFA;
+  color: #0E0E0E;
+  padding: 28px;
+  display: grid;
+  grid-template-rows: auto 1fr auto;
+  gap: 18px;
+}
+.swiss-grid {
+  border-top: 1px solid #0E0E0E;
+  border-bottom: 1px solid #0E0E0E;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+}
+.swiss-cell {
+  padding: 18px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+}
+.swiss-cell:first-child { border-right: 1px solid #0E0E0E; }
+.swiss-circle {
+  width: min(140px, 72%);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: #0E0E0E;
+  margin: auto 0;
+}
+
+.toast {
+  position: fixed; left: 50%; bottom: 22px;
+  transform: translateX(-50%) translateY(10px);
+  background: #171716; color: #FFFFFF;
+  padding: 9px 16px; border-radius: 999px;
+  font-size: 12.5px; font-weight: 650;
+  opacity: 0; pointer-events: none;
+  transition: opacity 160ms ease, transform 200ms ease;
+  z-index: 99;
+}
+.toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+@media (max-width: 960px) {
+  .studio { grid-template-columns: 1fr; }
+  .canvas-stage { order: -1; min-height: 440px; }
+}
+@media (max-width: 600px) {
+  .studio { padding: 12px; gap: 14px; }
+  .controls { padding: 16px; border-radius: 22px; }
+  .canvas-stage { padding: 14px; border-radius: 22px; min-height: 360px; }
+}
+</style>
+</head>
+<body>
+<main class="studio">
+  <aside class="controls">
+    <div>
+      <h1>画廊视觉哲学海报台</h1>
+      <p class="lead">遵循“90% 空间构图张力 + 10% 精炼文字”的高级平面视觉哲学，实时切换 5 套博物馆级版式。</p>
+    </div>
+
+    <div class="phil-list" id="philList">
+      <button type="button" class="phil-btn active" data-p="concrete">
+        <strong>具体诗粗野海报 · Concrete Poetry</strong>
+        <small>巨型雕塑色块、极端字号反差与粗野空间切分</small>
+      </button>
+      <button type="button" class="phil-btn" data-p="chromatic">
+        <strong>色域交互语言 · Chromatic Language</strong>
+        <small>以嵌套色域作为核心信息载体的静谧几何构图</small>
+      </button>
+      <button type="button" class="phil-btn" data-p="analog">
+        <strong>模拟胶片沉思 · Analog Meditation</strong>
+        <small>温润纸肌、大面积负空间与日式摄影画册呼吸感</small>
+      </button>
+      <button type="button" class="phil-btn" data-p="organic">
+        <strong>有机生长系统 · Organic Systems</strong>
+        <small>柔和生物几何节点、自然色系与空间拓扑节奏</small>
+      </button>
+      <button type="button" class="phil-btn" data-p="silence">
+        <strong>瑞士几何静默 · Geometric Silence</strong>
+        <small>发丝线网格、绝对黑白克制与极致对齐秩序</small>
+      </button>
+    </div>
+
+    <div class="field">
+      <label for="titleInput">主视觉标题（精炼 2–6 字最佳）</label>
+      <input type="text" id="titleInput" value="秩序与光">
+    </div>
+    <div class="field">
+      <label for="subInput">副标题与展期注解</label>
+      <input type="text" id="subInput" value="空间构图与视觉克制 · 2026">
+    </div>
+
+    <div class="field">
+      <label>画幅比例</label>
+      <div class="ratio-seg" id="ratioSeg">
+        <button type="button" class="ratio-btn active" data-r="tall">海报 3:4</button>
+        <button type="button" class="ratio-btn" data-r="wide">宽屏 16:10</button>
+        <button type="button" class="ratio-btn" data-r="sq">方卡 1:1</button>
+      </div>
+    </div>
+
+    <div class="actions">
+      <button type="button" class="btn-main" id="copyPromptBtn">复制提示词</button>
+      <button type="button" class="btn-sub" id="shuffleTitleBtn">换一组展题</button>
+    </div>
+  </aside>
+
+  <section class="canvas-stage">
+    <div class="poster p-concrete" id="poster"></div>
+  </section>
+</main>
+<div class="toast" id="toast"></div>
+
+<script>
+(() => {
+  const PRESETS = {
+    concrete: {
+      name: '具体诗粗野海报 (Concrete Poetry)',
+      palette: '#F4EFE6 / #D9381E / #111110',
+      note: '以纪念碑式朱红与炭黑色块、巨幅主标题和极小注释字号制造视觉张力，信息靠空间权重而非长段文字传达。',
+      render: (t, s) => `
+        <div class="art-layer">
+          <div class="block-red">
+            <span style="font-family:var(--mono);font-size:11px;letter-spacing:.08em;">EXHIBITION 01</span>
+            <div class="monument">${t}</div>
+          </div>
+          <div class="block-ink">
+            <div style="width:36px;height:36px;border-radius:50%;background:#F4EFE6;margin-bottom:auto;"></div>
+            <div style="font-size:12px;line-height:1.5;opacity:.85;">${s}</div>
+          </div>
+        </div>
+        <div class="foot-meta"><span>FORM · WEIGHT · TENSION</span><span>ARCHIVE 2026</span></div>`
+    },
+    chromatic: {
+      name: '色域交互语言 (Chromatic Language)',
+      palette: '#1B3B5A / #3B73A5 / #E79B3F / #F4D35E',
+      note: '受 Albers 色彩交互启发，利用同心偏心嵌套色域传递空间深度与层级关系，文字仅作为安静的锚点。',
+      render: (t, s) => `
+        <div style="display:flex;justify-content:space-between;font-family:var(--mono);font-size:11px;opacity:.78;"><span>CHROMATIC FIELD</span><span>02 / 05</span></div>
+        <div class="albers-nest"><div><div><strong style="font-size:clamp(22px,3vw,30px);letter-spacing:-0.02em;">${t}</strong></div></div></div>
+        <div style="font-size:12.5px;opacity:.86;">${s}</div>`
+    },
+    analog: {
+      name: '模拟胶片沉思 (Analog Meditation)',
+      palette: '#F7F4ED / #A9A294 / #5D5952 / #262421',
+      note: '大面积温润米纸留白与静谧光影相框，用克制细小的衬线字体营造日式摄影画册般的安静沉思感。',
+      render: (t, s) => `
+        <div style="font-family:var(--serif);font-size:13px;letter-spacing:.12em;opacity:.7;text-align:center;">静 观 · 负 空 间</div>
+        <div class="analog-frame"><div class="analog-sun"></div></div>
+        <div style="text-align:center;display:grid;gap:6px;">
+          <strong style="font-family:var(--serif);font-size:24px;font-weight:600;letter-spacing:.08em;">${t}</strong>
+          <span style="font-size:12px;opacity:.68;">${s}</span>
+        </div>`
+    },
+    organic: {
+      name: '有机生长系统 (Organic Systems)',
+      palette: '#EFF4EC / #2E5A44 / #7AA874 / #E6B566',
+      note: '以柔和有机曲线与自然群落色点构建可视化拓扑，让版面本身像生态图谱一样直观讲述结构关系。',
+      render: (t, s) => `
+        <div style="display:flex;justify-content:space-between;align-items:baseline;">
+          <strong style="font-size:24px;letter-spacing:-0.02em;">${t}</strong>
+          <span style="font-family:var(--mono);font-size:11px;opacity:.65;">BIO-GRID</span>
+        </div>
+        <div class="org-grid">
+          <div class="org-node" style="background:#2E5A44;color:#EFF4EC;">A·01</div>
+          <div class="org-node" style="background:#7AA874;color:#12251B;">B·02</div>
+          <div class="org-node" style="background:#E6B566;color:#2E210C;">C·03</div>
+          <div class="org-node" style="background:#C5DEC0;color:#1F3527;">D·04</div>
+          <div class="org-node" style="background:#1F3527;color:#EFF4EC;">CORE</div>
+          <div class="org-node" style="background:#9CC094;color:#1F3527;">E·05</div>
+        </div>
+        <div style="font-size:12.5px;opacity:.76;">${s}</div>`
+    },
+    silence: {
+      name: '瑞士几何静默 (Geometric Silence)',
+      palette: '#FAFAFA / #0E0E0E / #6B7280',
+      note: '发丝细线、纯黑白对比与严苛的瑞士几何留白，剔除一切装饰性圆角与阴影，以结构本身发言。',
+      render: (t, s) => `
+        <div style="display:flex;justify-content:space-between;font-family:var(--mono);font-size:11px;"><span>SWISS GRID SYSTEM</span><span>NO. 05</span></div>
+        <div class="swiss-grid">
+          <div class="swiss-cell">
+            <strong style="font-size:clamp(28px,4vw,42px);line-height:1.08;letter-spacing:-0.03em;">${t}</strong>
+            <span style="font-size:12px;color:#555;line-height:1.5;">${s}</span>
+          </div>
+          <div class="swiss-cell" style="align-items:center;">
+            <div class="swiss-circle"></div>
+          </div>
+        </div>
+        <div style="display:flex;justify-content:space-between;font-family:var(--mono);font-size:10.5px;color:#555;"><span>ORDER &amp; RESTRAINT</span><span>1 : 1.414</span></div>`
+    }
+  };
+
+  const SAMPLES = [
+    ['秩序与光', '空间构图与视觉克制 · 2026'],
+    ['静默几何', '建筑级网格与纯度实验 · 秋季展'],
+    ['色域回响', '色彩交互与平面深度研究 · 04 期'],
+    ['留白之诗', '负空间呼吸感与纸肌美学 · 典藏版']
+  ];
+
+  let cur = 'concrete', ratio = 'tall', sIdx = 0;
+  const poster = document.getElementById('poster');
+  const titleInput = document.getElementById('titleInput');
+  const subInput = document.getElementById('subInput');
+  const toastEl = document.getElementById('toast');
+
+  function esc(str) {
+    return String(str).replace(/[&<>"']/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]));
+  }
+  function render() {
+    poster.className = `poster p-${cur}${ratio === 'wide' ? ' r-wide' : ratio === 'sq' ? ' r-sq' : ''}`;
+    poster.innerHTML = PRESETS[cur].render(esc(titleInput.value.trim() || '秩序与光'), esc(subInput.value.trim() || '空间构图与视觉克制'));
+  }
+  function toast(msg) {
+    toastEl.textContent = msg;
+    toastEl.classList.add('show');
+    clearTimeout(toastEl._t);
+    toastEl._t = setTimeout(() => toastEl.classList.remove('show'), 2000);
+  }
+
+  document.getElementById('philList').addEventListener('click', e => {
+    const b = e.target.closest('.phil-btn'); if (!b) return;
+    cur = b.dataset.p;
+    document.querySelectorAll('.phil-btn').forEach(x => x.classList.toggle('active', x === b));
+    render();
+  });
+  document.getElementById('ratioSeg').addEventListener('click', e => {
+    const b = e.target.closest('.ratio-btn'); if (!b) return;
+    ratio = b.dataset.r;
+    document.querySelectorAll('.ratio-btn').forEach(x => x.classList.toggle('active', x === b));
+    render();
+  });
+  titleInput.oninput = render;
+  subInput.oninput = render;
+  document.getElementById('shuffleTitleBtn').onclick = () => {
+    sIdx = (sIdx + 1) % SAMPLES.length;
+    titleInput.value = SAMPLES[sIdx][0];
+    subInput.value = SAMPLES[sIdx][1];
+    render();
+  };
+  document.getElementById('copyPromptBtn').onclick = () => {
+    const p = PRESETS[cur];
+    const txt = `请采用画廊级视觉哲学「${p.name}」来设计前端主视觉与版式：\n- 核心原则：90% 空间构图张力 + 10% 精炼文字，禁止把页面切成千篇一律的 SaaS 圆角小卡片。\n- 锁定色板：${p.palette}。\n- 构图语言：${p.note}\n- 交付要求：只在一个焦点区域发力，其余版面保持极大留白与克制字阶，完整适配 PC 1K、平板与 390px 手机端。`;
+    navigator.clipboard?.writeText(txt).then(() => toast('已复制提示词 ✓'));
+  };
+
+  render();
+})();
+</script>
+</body>
+</html>

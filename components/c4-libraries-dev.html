@@ -1,0 +1,1062 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Libraries.dev · 12 项真实可运行 AI 动效与端侧模型展台</title>
+<style>
+:root {
+  --bg: #0A0A0B;
+  --outer: #141416;
+  --stage: #0E0E10;
+  --line: rgba(255, 255, 255, 0.085);
+  --line-soft: rgba(255, 255, 255, 0.055);
+  --ink-1: #F5F5F7;
+  --ink-2: #8E8E98;
+  --ink-3: #5C5C66;
+  --ease: cubic-bezier(0.22, 1, 0.36, 1);
+  --font: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Inter", "PingFang SC", sans-serif;
+  --mono: ui-monospace, "SF Mono", Menlo, monospace;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; margin: 0; }
+body {
+  font-family: var(--font);
+  background: var(--bg);
+  color: var(--ink-1);
+  padding: 26px clamp(14px, 3vw, 34px) 56px;
+  overflow-x: hidden;
+  -webkit-font-smoothing: antialiased;
+  font-variant-numeric: tabular-nums;
+}
+button { font: inherit; color: inherit; border: 0; background: none; cursor: pointer; }
+
+.wrap { max-width: 1180px; margin: 0 auto; display: grid; grid-template-columns: minmax(0, 1fr); gap: 22px; }
+header { display: flex; justify-content: space-between; align-items: flex-end; gap: 14px; flex-wrap: wrap; }
+h1 { font-size: clamp(22px, 2.8vw, 30px); font-weight: 800; letter-spacing: -0.03em; }
+.sub { font-size: 13px; color: var(--ink-2); margin-top: 4px; }
+.head-acts { display: flex; gap: 8px; flex-wrap: wrap; }
+.pill-cmd {
+  height: 36px; padding: 0 14px; border-radius: 9999px;
+  background: #1A1A1E; border: 1px solid var(--line);
+  font-family: var(--mono); font-size: 12px; color: #D4D4DC;
+  display: inline-flex; align-items: center; gap: 8px;
+}
+.pill-cmd:hover { border-color: rgba(255,255,255,0.22); color: #FFF; }
+.ext {
+  height: 36px; padding: 0 16px; border-radius: 9999px;
+  background: #FFFFFF; color: #0A0A0B; text-decoration: none;
+  display: inline-flex; align-items: center; font-size: 13px; font-weight: 700;
+}
+
+/* 3-Column Libraries.dev Signature Double-Bezel Grid */
+.grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-auto-rows: 1fr;
+  gap: 16px;
+}
+.lib-card {
+  background: var(--outer);
+  border: 1px solid var(--line);
+  border-radius: 22px;
+  padding: 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  box-shadow: inset 0 1px 0 rgba(255,255,255,0.06);
+  transition: border-color 180ms ease;
+}
+.lib-card:hover { border-color: rgba(255,255,255,0.18); }
+
+.stage {
+  height: 214px;
+  border-radius: 14px;
+  background: var(--stage);
+  border: 1px solid var(--line-soft);
+  position: relative;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.stage.dots {
+  background-color: #0D0D0F;
+  background-image: radial-gradient(rgba(255,255,255,0.16) 1px, transparent 1px);
+  background-size: 14px 14px;
+}
+
+.meta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 2px 4px 4px;
+}
+.meta-l { display: flex; align-items: center; gap: 10px; min-width: 0; flex: 1; }
+.meta-l > div { min-width: 0; flex: 1; }
+.ico {
+  width: 36px; height: 36px; border-radius: 10px; flex: none;
+  background: #1C1C20; border: 1px solid var(--line);
+  display: grid; place-items: center; color: #D4D4DC; font-size: 14px;
+}
+.m-name { font-size: 14px; font-weight: 700; line-height: 1.25; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.m-desc { font-size: 12px; color: var(--ink-2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.copy-mini {
+  height: 28px; padding: 0 10px; border-radius: 9999px; flex: none;
+  background: rgba(255,255,255,0.08); border: 1px solid var(--line);
+  font-size: 11px; font-weight: 600; color: #E4E4EC;
+  transition: background 150ms ease, color 150ms ease;
+}
+.copy-mini:hover { background: #FFFFFF; color: #0A0A0B; }
+
+/* 1. BORDER BEAM — Iridescent rainbow glow riding dark AI composer + search bar */
+.bb-wrap { width: 84%; display: grid; gap: 10px; }
+.bb-card {
+  position: relative; border-radius: 14px; padding: 1.5px; overflow: hidden;
+  background: #1D1D22;
+}
+.bb-card::before {
+  content: ""; position: absolute; inset: -80%;
+  background: conic-gradient(from 0deg, transparent 58%, #38BDF8 72%, #A855F7 82%, #F472B6 90%, #34D399 96%, transparent 100%);
+  animation: spin 3.2s linear infinite;
+}
+.bb-in {
+  position: relative; z-index: 1; border-radius: 12.5px;
+  background: linear-gradient(180deg, #1B1C22, #141519);
+  padding: 11px 12px; display: grid; gap: 16px;
+}
+.bb-search {
+  position: relative; border-radius: 99px; padding: 1.5px; overflow: hidden;
+  width: 78%; justify-self: end; background: #1D1D22;
+}
+.bb-search::before {
+  content: ""; position: absolute; inset: -160%;
+  background: conic-gradient(from 140deg, transparent 62%, #60A5FA 78%, #F472B6 88%, transparent 100%);
+  animation: spin 2.6s linear infinite reverse;
+}
+.bb-search-in {
+  position: relative; z-index: 1; border-radius: 99px; background: #15161A;
+  padding: 6px 12px; font-size: 11px; color: var(--ink-2); display: flex; gap: 6px; align-items: center;
+}
+@keyframes spin { to { transform: rotate(360deg); } }
+
+/* 2. THINKING ORBS — Real Canvas dot-sphere orbits + status pills */
+.orb-stack { width: 86%; display: grid; gap: 9px; }
+.orb-pill {
+  display: inline-flex; align-items: center; gap: 10px;
+  padding: 6px 14px 6px 8px; border-radius: 99px;
+  background: #141417; border: 1px solid rgba(255,255,255,0.08);
+  font-size: 12px; color: #B4B4BE; width: fit-content;
+}
+.orb-pill.right { justify-self: end; }
+.orb-pill.center { justify-self: center; font-size: 10.5px; opacity: 0.76; }
+.orb-pill strong { color: #F5F5F7; font-weight: 500; }
+.orb-cv { width: 26px; height: 26px; display: block; }
+
+/* 3. GOOEY — Real SVG feColorMatrix Liquid Metaballs */
+.goo-stage { width: 100%; height: 100%; position: relative; filter: url(#gooey-fx); cursor: pointer; }
+.goo-blob {
+  position: absolute; left: 50%; top: 50%; width: 42px; height: 42px; margin: -21px 0 0 -21px;
+  border-radius: 50%; background: #2D2D34;
+  transition: transform 620ms cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+.goo-labels {
+  position: absolute; inset: 0; pointer-events: none;
+}
+.goo-lbl {
+  position: absolute; left: 50%; top: 50%; width: 42px; height: 42px; margin: -21px 0 0 -21px;
+  display: grid; place-items: center; font-size: 15px; font-weight: 700; color: #FFF;
+  transition: transform 620ms cubic-bezier(0.34, 1.56, 0.64, 1), opacity 300ms ease;
+}
+.goo-open .b1, .goo-open .l1 { transform: translate(-54px, -30px); }
+.goo-open .b2, .goo-open .l2 { transform: translate(0, -60px); }
+.goo-open .b3, .goo-open .l3 { transform: translate(54px, -30px); }
+.goo-open .l0 { transform: rotate(45deg); }
+.goo-hint { position: absolute; bottom: 10px; font-size: 10.5px; color: var(--ink-3); pointer-events: none; }
+
+/* 4. VOICE GLOW — Dark recording pill with rising prismatic bottom aura */
+.vg-pill {
+  position: relative; width: 148px; height: 42px; border-radius: 99px;
+  background: #1B1B20; border: 1px solid rgba(255,255,255,0.14);
+  display: flex; align-items: center; justify-content: space-between; padding: 0 12px;
+  overflow: hidden; font-family: var(--mono); font-size: 12px;
+}
+.vg-glow {
+  position: absolute; left: 8%; right: 8%; bottom: -16px; height: 34px; border-radius: 50%;
+  background: radial-gradient(ellipse at center, #38BDF8 0%, #A855F7 42%, #F472B6 72%, transparent 100%);
+  filter: blur(11px); opacity: 0.92;
+  animation: vglow 1.9s ease-in-out infinite alternate;
+}
+@keyframes vglow { from { transform: scaleX(0.76) translateY(5px); opacity: 0.65; } to { transform: scaleX(1.16) translateY(-3px); opacity: 1; } }
+
+/* 5. VOICE RING — Luminous iridescent multi-layer plasma halo */
+.vr-wrap { position: relative; width: 124px; height: 124px; display: grid; place-items: center; }
+.vr-ring {
+  position: absolute; inset: 0; border-radius: 50%;
+  background: conic-gradient(from 0deg, #FF9A62, #F472B6, #A855F7, #38BDF8, #7DD3FC, #FF9A62);
+  -webkit-mask: radial-gradient(farthest-side, transparent calc(100% - 6px), #000 calc(100% - 4px));
+  mask: radial-gradient(farthest-side, transparent calc(100% - 6px), #000 calc(100% - 4px));
+  filter: drop-shadow(0 0 16px rgba(168,85,247,0.7)) drop-shadow(0 0 22px rgba(56,189,248,0.5));
+  animation: vrSpin 3.6s linear infinite;
+}
+.vr-ring.r2 {
+  inset: 4px; opacity: 0.65; filter: blur(4px);
+  animation: vrSpin 4.8s linear infinite reverse;
+}
+@keyframes vrSpin { 0% { transform: rotate(0deg) scale(0.97, 1.03); } 50% { transform: rotate(180deg) scale(1.04, 0.96); } 100% { transform: rotate(360deg) scale(0.97, 1.03); } }
+
+/* 6. DISTORTION WAVES — Sent receipt card with undulating emerald liquid edge aura */
+.dw-card {
+  width: 172px; height: 152px; border-radius: 20px; position: relative; overflow: hidden;
+  background: #141519; border: 1px solid rgba(114, 232, 114, 0.32);
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px;
+  cursor: pointer;
+}
+.dw-card::before {
+  content: ""; position: absolute; inset: -18px;
+  background:
+    radial-gradient(circle at 18% 15%, rgba(108, 224, 96, 0.72), transparent 44%),
+    radial-gradient(circle at 86% 24%, rgba(64, 196, 98, 0.56), transparent 46%),
+    radial-gradient(circle at 22% 92%, rgba(160, 238, 128, 0.68), transparent 48%),
+    radial-gradient(circle at 82% 88%, rgba(86, 212, 92, 0.66), transparent 46%);
+  filter: blur(18px);
+  animation: dwWave 3.4s ease-in-out infinite alternate;
+}
+.dw-card.sending::before { filter: blur(12px) hue-rotate(150deg); transform: scale(1.18); }
+@keyframes dwWave { from { transform: rotate(-6deg) scale(0.96); } to { transform: rotate(8deg) scale(1.08); } }
+.dw-body { position: relative; z-index: 2; text-align: center; display: grid; place-items: center; gap: 4px; }
+
+/* 11. LIQUID METAL — Dark input + circular send ↑ wrapped in chromatic chrome ring */
+.lm-row { display: flex; align-items: center; gap: 10px; width: 84%; }
+.lm-input {
+  flex: 1; height: 38px; border-radius: 99px; padding: 0 14px;
+  background: #16171B; border: 1px solid rgba(255,255,255,0.1);
+  display: flex; align-items: center; font-size: 11.5px; color: var(--ink-3);
+}
+.lm-ring {
+  position: relative; width: 42px; height: 42px; border-radius: 50%; padding: 2.5px;
+  background: conic-gradient(from 0deg, #F8FAFC, #94A3B8, #7DD3FC, #E879F9, #F8FAFC, #475569, #F8FAFC);
+  box-shadow: 0 0 22px rgba(147, 197, 253, 0.42), 0 0 12px rgba(232, 121, 249, 0.25);
+  animation: spin 3.2s linear infinite;
+  display: grid; place-items: center; flex: none;
+}
+.lm-btn {
+  width: 100%; height: 100%; border-radius: 50%; background: #14151A; color: #FFF;
+  display: grid; place-items: center; font-size: 15px; font-weight: 700;
+  animation: spin 3.2s linear infinite reverse;
+}
+
+/* 13. DUAL ORBIT BEAM — Counter-rotating dual laser comets around concentric card */
+.dob-card {
+  width: 84%; position: relative; border-radius: 16px; padding: 1.8px; overflow: hidden;
+  background: #1B1C22;
+}
+.dob-card::before, .dob-card::after {
+  content: ""; position: absolute; inset: -90%;
+}
+.dob-card::before {
+  background: conic-gradient(from 0deg, transparent 74%, #38BDF8 86%, #22D3EE 94%, transparent 100%);
+  animation: spin 3.2s linear infinite;
+}
+.dob-card::after {
+  background: conic-gradient(from 180deg, transparent 74%, #C084FC 86%, #F472B6 94%, transparent 100%);
+  animation: spin 3.2s linear infinite reverse;
+}
+.dob-in {
+  position: relative; z-index: 2; border-radius: 14.5px;
+  background: linear-gradient(145deg, #13141A, #0E0F14);
+  padding: 16px; display: grid; gap: 10px;
+}
+
+/* 14. SPOTLIGHT BORDER — Live cursor-tracking specular border illumination */
+.spot-grid { width: 88%; display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+.spot-tile {
+  position: relative; border-radius: 12px; padding: 1.5px; overflow: hidden;
+  background: radial-gradient(120px circle at var(--sx, 50%) var(--sy, 50%), rgba(125,211,252,0.95), rgba(168,85,247,0.45) 45%, rgba(255,255,255,0.08) 78%);
+}
+.spot-in {
+  background: radial-gradient(95px circle at var(--sx, 50%) var(--sy, 50%), rgba(56,189,248,0.14), #131419 72%);
+  border-radius: 10.5px; height: 92px; padding: 10px;
+  display: flex; flex-direction: column; justify-content: space-between; font-size: 10.5px;
+}
+
+/* 15. PRISMATIC CARD EDGE — Full-perimeter breathing rainbow prism card */
+.prism-card {
+  width: 82%; position: relative; border-radius: 16px; padding: 2px; overflow: hidden;
+  background: linear-gradient(125deg, #38BDF8, #A855F7, #F472B6, #FBBF24, #34D399, #38BDF8);
+  background-size: 260% 260%;
+  animation: prismShift 4.5s ease-in-out infinite;
+  box-shadow: 0 0 28px rgba(168, 85, 247, 0.25), 0 0 18px rgba(56, 189, 248, 0.2);
+}
+@keyframes prismShift {
+  0%, 100% { background-position: 0% 50%; }
+  50% { background-position: 100% 50%; }
+}
+.prism-in {
+  background: #101116; border-radius: 14px; padding: 14px 16px; display: grid; gap: 8px;
+}
+
+/* 16. LASER SCAN REVEAL — Sweeping cyan/emerald optical scanner */
+.scan-box {
+  width: 84%; height: 132px; border-radius: 14px; background: #121318;
+  border: 1px solid rgba(255,255,255,0.1); position: relative; overflow: hidden;
+  padding: 14px; display: grid; gap: 8px; font-family: var(--mono); font-size: 10.5px; color: #7C8496;
+  cursor: pointer;
+}
+.scan-beam {
+  position: absolute; left: 0; right: 0; height: 2px; top: 0;
+  background: linear-gradient(90deg, transparent, #38BDF8 25%, #34D399 50%, #38BDF8 75%, transparent);
+  box-shadow: 0 0 18px 3px rgba(56, 189, 248, 0.65);
+  animation: scanMove 2.8s ease-in-out infinite;
+}
+.scan-box.fast .scan-beam { animation-duration: 1.1s; }
+@keyframes scanMove {
+  0%, 100% { top: 8%; opacity: 0.4; }
+  50% { top: 88%; opacity: 1; }
+}
+
+/* 19. HOLOGRAPHIC FOIL — Mouse-driven 3D tilt rainbow foil card */
+.holo-stage { perspective: 620px; cursor: pointer; }
+.holo-card {
+  width: 210px; height: 126px; border-radius: 16px; position: relative; overflow: hidden;
+  background: linear-gradient(135deg, #1B1E2A, #101218);
+  border: 1px solid rgba(255,255,255,0.18);
+  padding: 14px 16px; display: flex; flex-direction: column; justify-content: space-between;
+  transform: rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg));
+  transition: transform 140ms ease-out;
+  box-shadow: 0 14px 32px rgba(0,0,0,0.55);
+}
+.holo-card::after {
+  content: ""; position: absolute; inset: 0; pointer-events: none; mix-blend-mode: color-dodge;
+  background: radial-gradient(circle at var(--hx, 50%) var(--hy, 50%), rgba(56,189,248,0.55), rgba(244,114,182,0.42) 32%, rgba(250,204,21,0.32) 55%, transparent 74%);
+  opacity: 0.78;
+}
+
+.toast {
+  position: fixed; left: 50%; bottom: 20px; transform: translateX(-50%) translateY(10px);
+  background: #FFF; color: #0A0A0B; padding: 9px 16px; border-radius: 99px;
+  font-size: 12.5px; font-weight: 700; opacity: 0; pointer-events: none; transition: all 180ms ease; z-index: 50;
+}
+.toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+@media (max-width: 980px) { .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 640px) { .grid { grid-template-columns: minmax(0, 1fr); } }
+</style>
+</head>
+<body>
+<!-- Real SVG Gooey Metaball Filter -->
+<svg style="position:absolute;width:0;height:0;" aria-hidden="true">
+  <defs>
+    <filter id="gooey-fx">
+      <feGaussianBlur in="SourceGraphic" stdDeviation="8" result="blur" />
+      <feColorMatrix in="blur" mode="matrix" values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 0 0 20 -8" result="goo" />
+      <feComposite in="SourceGraphic" in2="goo" operator="atop" />
+    </filter>
+  </defs>
+</svg>
+
+<div class="wrap">
+  <header>
+    <div>
+      <h1>AI 实时动效与边框流光引擎</h1>
+      <p class="sub">21 项可实时交互的边框流光束、聚光边界、Canvas 神经网络、SVG 液态融合与空间感知模型（点右下角即可复制完整实现词）</p>
+    </div>
+    <div class="head-acts">
+      <button type="button" class="pill-cmd" id="copySkillBtn">复制全部提示词</button>
+    </div>
+  </header>
+
+  <section class="grid">
+    <!-- 1. Border Beam -->
+    <article class="lib-card">
+      <div class="stage">
+        <div class="bb-wrap">
+          <div class="bb-card"><div class="bb-in">
+            <div style="font-size:11px;color:#7C7C88;">Build anything…</div>
+            <div style="display:flex;justify-content:space-between;align-items:center;">
+              <div style="display:flex;gap:5px;">
+                <span style="padding:2px 7px;border-radius:6px;background:rgba(255,255,255,0.07);font-size:10px;">Agent ▾</span>
+                <span style="padding:2px 7px;border-radius:6px;background:rgba(255,255,255,0.05);font-size:10px;color:#9A9AA6;">Auto ▾</span>
+              </div>
+              <span style="width:18px;height:18px;border-radius:50%;background:rgba(255,255,255,0.12);display:grid;place-items:center;font-size:10px;">↑</span>
+            </div>
+          </div></div>
+          <div class="bb-search"><div class="bb-search-in"><span>⌕</span><span>Search</span></div></div>
+        </div>
+      </div>
+      <div class="meta">
+        <div class="meta-l"><span class="ico">▢</span><div><div class="m-name">Border beam</div><div class="m-desc">彩虹流光沿卡片与输入框边缘巡游</div></div></div>
+        <button type="button" class="copy-mini" data-pkg="border-beam">复制提示词</button>
+      </div>
+    </article>
+
+    <!-- 2. Thinking Orbs -->
+    <article class="lib-card">
+      <div class="stage">
+        <div class="orb-stack">
+          <div class="orb-pill center"><canvas class="orb-cv" data-orb="0" width="52" height="52"></canvas><span>Agent <strong>listening…</strong></span></div>
+          <div class="orb-pill"><canvas class="orb-cv" data-orb="1" width="52" height="52"></canvas><span><strong>Solving</strong>….</span></div>
+          <div class="orb-pill right"><canvas class="orb-cv" data-orb="2" width="52" height="52"></canvas><span><strong>Thinking</strong>….</span></div>
+        </div>
+      </div>
+      <div class="meta">
+        <div class="meta-l"><span class="ico">◌</span><div><div class="m-name">Thinking orbs</div><div class="m-desc">3D 粒子轨球 AI 思考状态（9 种态）</div></div></div>
+        <button type="button" class="copy-mini" data-pkg="thinking-orbs">复制提示词</button>
+      </div>
+    </article>
+
+    <!-- 3. Gooey -->
+    <article class="lib-card">
+      <div class="stage" id="gooWrap">
+        <div class="goo-stage" id="gooStage" title="点击感受真实液态粘连分裂">
+          <div class="goo-blob b1"></div>
+          <div class="goo-blob b2"></div>
+          <div class="goo-blob b3"></div>
+          <div class="goo-blob b0"></div>
+        </div>
+        <div class="goo-labels">
+          <span class="goo-lbl l1" style="opacity:0;">✦</span>
+          <span class="goo-lbl l2" style="opacity:0;">⌘</span>
+          <span class="goo-lbl l3" style="opacity:0;">↑</span>
+          <span class="goo-lbl l0">+</span>
+        </div>
+        <span class="goo-hint">点击 + 按钮体验液态粘球展开</span>
+      </div>
+      <div class="meta">
+        <div class="meta-l"><span class="ico">∞</span><div><div class="m-name">Gooey</div><div class="m-desc">真实 SVG 滤镜液态融合与果冻弹跳</div></div></div>
+        <button type="button" class="copy-mini" data-pkg="liquid-gooey">复制提示词</button>
+      </div>
+    </article>
+
+    <!-- 4. Voice Glow -->
+    <article class="lib-card">
+      <div class="stage">
+        <div class="vg-pill">
+          <div class="vg-glow"></div>
+          <span style="position:relative;z-index:2;">🎙</span>
+          <span style="position:relative;z-index:2;color:#E4E4EC;" id="vgTime">00:12</span>
+          <span style="position:relative;z-index:2;width:20px;height:20px;border-radius:50%;background:rgba(255,255,255,0.14);display:grid;place-items:center;font-size:9px;">■</span>
+        </div>
+      </div>
+      <div class="meta">
+        <div class="meta-l"><span class="ico">🎤</span><div><div class="m-name">Voice</div><div class="m-desc">随声浪从录音条底部升起的霓虹光晕</div></div></div>
+        <button type="button" class="copy-mini" data-pkg="voice-glow">复制提示词</button>
+      </div>
+    </article>
+
+    <!-- 5. Voice Ring -->
+    <article class="lib-card">
+      <div class="stage">
+        <div class="vr-wrap">
+          <div class="vr-ring"></div>
+          <div class="vr-ring r2"></div>
+        </div>
+      </div>
+      <div class="meta">
+        <div class="meta-l"><span class="ico">◯</span><div><div class="m-name">Voice ring</div><div class="m-desc">随说话弯曲折射的多层彩虹等离子环</div></div></div>
+        <button type="button" class="copy-mini" data-pkg="voice-ring">复制提示词</button>
+      </div>
+    </article>
+
+    <!-- 6. Distortion Waves -->
+    <article class="lib-card">
+      <div class="stage">
+        <div class="dw-card" id="dwCard" title="点击触发波纹状态转场">
+          <div class="dw-body">
+            <span style="width:24px;height:24px;border-radius:50%;background:#4ADE80;color:#0A0A0B;display:grid;place-items:center;font-weight:900;font-size:13px;" id="dwIco">✓</span>
+            <span style="font-size:10px;color:#B4D8B4;" id="dwLbl">Sent</span>
+            <strong style="font-size:16px;font-family:var(--mono);">11.054 USDC</strong>
+            <span style="font-size:9.5px;color:#8E9E8E;">点击切换波纹转场</span>
+          </div>
+        </div>
+      </div>
+      <div class="meta">
+        <div class="meta-l"><span class="ico">≋</span><div><div class="m-name">Distortion waves</div><div class="m-desc">彩色波纹边缘扭曲全屏状态转场</div></div></div>
+        <button type="button" class="copy-mini" data-pkg="distortion-waves">复制提示词</button>
+      </div>
+    </article>
+
+    <!-- 7. Magnetic UI (Real Canvas Dipole Field Lines) -->
+    <article class="lib-card">
+      <div class="stage dots" id="magStage"><canvas id="magCv" width="360" height="214" style="width:100%;height:100%;display:block;"></canvas></div>
+      <div class="meta">
+        <div class="meta-l"><span class="ico">🧲</span><div><div class="m-name">Magnetic UI</div><div class="m-desc">移动光标牵引 N/S 磁极与点阵磁力线</div></div></div>
+        <button type="button" class="copy-mini" data-pkg="magnetkit">复制提示词</button>
+      </div>
+    </article>
+
+    <!-- 8. Voice Position (Real Canvas Semicircular L-F-R Radar) -->
+    <article class="lib-card">
+      <div class="stage dots" id="vpStage"><canvas id="vpCv" width="360" height="214" style="width:100%;height:100%;display:block;"></canvas></div>
+      <div class="meta">
+        <div class="meta-l"><span class="ico">📡</span><div><div class="m-name">Voice position</div><div class="m-desc">移动鼠标实时追踪 L / F / R 空间声源</div></div></div>
+        <button type="button" class="copy-mini" data-pkg="voice-position">复制提示词</button>
+      </div>
+    </article>
+
+    <!-- 9. Mood Recognition (Real Reticle HUD following cursor) -->
+    <article class="lib-card">
+      <div class="stage dots" id="moodStage"><canvas id="moodCv" width="360" height="214" style="width:100%;height:100%;display:block;"></canvas></div>
+      <div class="meta">
+        <div class="meta-l"><span class="ico">⌖</span><div><div class="m-name">Mood recognition</div><div class="m-desc">移动鼠标实时更新准星坐标与情绪读数</div></div></div>
+        <button type="button" class="copy-mini" data-pkg="mood-recognition">复制提示词</button>
+      </div>
+    </article>
+
+    <!-- 10. Bot Avatars (Real 3 Plush 3D Bots with Cursor-Tracking Blinking Eyes) -->
+    <article class="lib-card">
+      <div class="stage" id="botStage"><canvas id="botCv" width="360" height="214" style="width:100%;height:100%;display:block;"></canvas></div>
+      <div class="meta">
+        <div class="meta-l"><span class="ico">☻</span><div><div class="m-name">Bot avatars</div><div class="m-desc">毛绒 3D AI 代理头像 · 眼神追随光标</div></div></div>
+        <button type="button" class="copy-mini" data-pkg="bot-avatars">复制提示词</button>
+      </div>
+    </article>
+
+    <!-- 11. Liquid Metal -->
+    <article class="lib-card">
+      <div class="stage">
+        <div class="lm-row">
+          <div class="lm-input">Ask AI anything…</div>
+          <div class="lm-ring"><button type="button" class="lm-btn" aria-label="Send">↑</button></div>
+        </div>
+      </div>
+      <div class="meta">
+        <div class="meta-l"><span class="ico">◈</span><div><div class="m-name">Liquid Metal</div><div class="m-desc">WebGL 液态铬银环与幻彩微光发送钮</div></div></div>
+        <button type="button" class="copy-mini" data-pkg="metal-fx">复制提示词</button>
+      </div>
+    </article>
+
+    <!-- 12. Image Generation (Real Pixel-Mosaic Dissolve Canvas) -->
+    <article class="lib-card">
+      <div class="stage" id="imgStage" style="cursor:pointer;" title="点击触发像素马赛克显影成图">
+        <canvas id="imgCv" width="240" height="164" style="border-radius:12px;display:block;"></canvas>
+      </div>
+      <div class="meta">
+        <div class="meta-l"><span class="ico">▦</span><div><div class="m-name">Image generation</div><div class="m-desc">沸腾像素马赛克载入 · 点击显影成图</div></div></div>
+        <button type="button" class="copy-mini" data-pkg="img-fx">复制提示词</button>
+      </div>
+    </article>
+
+    <!-- 13. Dual Orbit Beam -->
+    <article class="lib-card">
+      <div class="stage">
+        <div class="dob-card">
+          <div class="dob-in">
+            <div style="display:flex;justify-content:space-between;align-items:center;font-size:11px;">
+              <span style="color:#E4E4EC;font-weight:700;">Dual Comet Pipeline</span>
+              <span style="color:#38BDF8;font-family:var(--mono);font-size:10px;">99.8%</span>
+            </div>
+            <div style="height:5px;border-radius:99px;background:rgba(255,255,255,0.08);overflow:hidden;">
+              <span style="display:block;width:82%;height:100%;background:linear-gradient(90deg,#38BDF8,#C084FC);"></span>
+            </div>
+            <div style="font-size:10px;color:#7C8496;display:flex;justify-content:space-between;"><span>双轨对旋青紫激光流</span><span>60fps</span></div>
+          </div>
+        </div>
+      </div>
+      <div class="meta">
+        <div class="meta-l"><span class="ico">∞</span><div><div class="m-name">Dual Orbit Beam</div><div class="m-desc">双轨青紫对旋激光流光束卡片</div></div></div>
+        <button type="button" class="copy-mini" data-pkg="dual-orbit-beam">复制提示词</button>
+      </div>
+    </article>
+
+    <!-- 14. Spotlight Border -->
+    <article class="lib-card">
+      <div class="stage" id="spotStage">
+        <div class="spot-grid">
+          <div class="spot-tile"><div class="spot-in"><span style="color:#7DD3FC;">01</span><strong>语义索引</strong></div></div>
+          <div class="spot-tile"><div class="spot-in"><span style="color:#C084FC;">02</span><strong>流式编排</strong></div></div>
+          <div class="spot-tile"><div class="spot-in"><span style="color:#34D399;">03</span><strong>边缘验证</strong></div></div>
+        </div>
+      </div>
+      <div class="meta">
+        <div class="meta-l"><span class="ico">✦</span><div><div class="m-name">Spotlight Border</div><div class="m-desc">移动光标实时点亮 Bento 高光边框</div></div></div>
+        <button type="button" class="copy-mini" data-pkg="spotlight-border">复制提示词</button>
+      </div>
+    </article>
+
+    <!-- 15. Prismatic Card Edge -->
+    <article class="lib-card">
+      <div class="stage">
+        <div class="prism-card">
+          <div class="prism-in">
+            <div style="display:flex;justify-content:space-between;align-items:center;">
+              <span style="font-size:11px;font-weight:700;color:#F8FAFC;">Prismatic Edge</span>
+              <span style="font-size:9.5px;padding:2px 8px;border-radius:99px;background:rgba(52,211,153,0.16);color:#34D399;font-family:var(--mono);">0.42s ✓</span>
+            </div>
+            <div style="font-size:11px;color:#9CA3AF;">全周长幻彩棱镜呼吸边框与柔光外溢</div>
+          </div>
+        </div>
+      </div>
+      <div class="meta">
+        <div class="meta-l"><span class="ico">❖</span><div><div class="m-name">Prismatic Card Edge</div><div class="m-desc">全周长彩虹棱镜呼吸流光卡片</div></div></div>
+        <button type="button" class="copy-mini" data-pkg="prismatic-edge">复制提示词</button>
+      </div>
+    </article>
+
+    <!-- 16. Laser Scan Reveal -->
+    <article class="lib-card">
+      <div class="stage">
+        <div class="scan-box" id="scanBox" title="点击切换高速扫描模式">
+          <div class="scan-beam"></div>
+          <div style="color:#38BDF8;">&gt; scanning design_tokens.css</div>
+          <div>  radius: 26px / inner: 16px</div>
+          <div>  contrast: AAA 14.2:1 <span style="color:#34D399;">PASS</span></div>
+          <div>  overflow: 0px (1440 &amp; 390)</div>
+        </div>
+      </div>
+      <div class="meta">
+        <div class="meta-l"><span class="ico">═</span><div><div class="m-name">Laser Scan Reveal</div><div class="m-desc">激光扫描光幕照亮代码块 · 点击提速</div></div></div>
+        <button type="button" class="copy-mini" data-pkg="laser-scan">复制提示词</button>
+      </div>
+    </article>
+
+    <!-- 17. Neural Mesh Field -->
+    <article class="lib-card">
+      <div class="stage" id="neuralStage"><canvas id="neuralCv" width="360" height="214" style="width:100%;height:100%;display:block;"></canvas></div>
+      <div class="meta">
+        <div class="meta-l"><span class="ico">⟁</span><div><div class="m-name">Neural Mesh Field</div><div class="m-desc">实时突触连线粒子网 · 吸引鼠标指针</div></div></div>
+        <button type="button" class="copy-mini" data-pkg="neural-mesh">复制提示词</button>
+      </div>
+    </article>
+
+    <!-- 18. Aurora Mesh Canvas -->
+    <article class="lib-card">
+      <div class="stage" style="position:relative;">
+        <canvas id="auroraCv" width="360" height="214" style="position:absolute;inset:0;width:100%;height:100%;display:block;"></canvas>
+        <div style="position:relative;z-index:2;padding:9px 16px;border-radius:99px;background:rgba(12,14,20,0.68);border:1px solid rgba(255,255,255,0.18);backdrop-filter:blur(16px);font-size:11.5px;font-weight:600;color:#F8FAFC;">✦ Aurora Fluid Shader</div>
+      </div>
+      <div class="meta">
+        <div class="meta-l"><span class="ico">◐</span><div><div class="m-name">Aurora Mesh Canvas</div><div class="m-desc">极光流体柔光网格背景与磨砂胶囊</div></div></div>
+        <button type="button" class="copy-mini" data-pkg="aurora-mesh">复制提示词</button>
+      </div>
+    </article>
+
+    <!-- 19. Holographic Foil -->
+    <article class="lib-card">
+      <div class="stage holo-stage" id="holoStage">
+        <div class="holo-card" id="holoCard">
+          <div style="display:flex;justify-content:space-between;align-items:center;font-family:var(--mono);font-size:10px;color:#A1A8B8;"><span>STUDIO PASS</span><span>3D FOIL</span></div>
+          <div>
+            <div style="font-size:15px;font-weight:800;letter-spacing:-0.02em;">Holographic 3D</div>
+            <div style="font-size:10px;color:#9CA3AF;">移动光标体验全息彩虹箔折射</div>
+          </div>
+        </div>
+      </div>
+      <div class="meta">
+        <div class="meta-l"><span class="ico">◇</span><div><div class="m-name">Holographic Foil</div><div class="m-desc">指针驱动 3D 倾角全息彩虹折射卡</div></div></div>
+        <button type="button" class="copy-mini" data-pkg="holo-foil">复制提示词</button>
+      </div>
+    </article>
+
+    <!-- 20. Kinetic Wave Bars -->
+    <article class="lib-card">
+      <div class="stage" id="waveStage" style="cursor:pointer;" title="点击激发声浪脉冲"><canvas id="waveCv" width="360" height="214" style="width:100%;height:100%;display:block;"></canvas></div>
+      <div class="meta">
+        <div class="meta-l"><span class="ico">ılı</span><div><div class="m-name">Kinetic Wave Bars</div><div class="m-desc">28 轨幻彩对称声波光柱 · 点击脉冲</div></div></div>
+        <button type="button" class="copy-mini" data-pkg="kinetic-wave">复制提示词</button>
+      </div>
+    </article>
+
+    <!-- 21. Quantum Portal Ring -->
+    <article class="lib-card">
+      <div class="stage" id="portalStage" style="cursor:pointer;" title="点击切换超频跃迁速度"><canvas id="portalCv" width="360" height="214" style="width:100%;height:100%;display:block;"></canvas></div>
+      <div class="meta">
+        <div class="meta-l"><span class="ico">◎</span><div><div class="m-name">Quantum Portal Ring</div><div class="m-desc">量子粒子涡旋轨道环 · 点击跃迁加速</div></div></div>
+        <button type="button" class="copy-mini" data-pkg="quantum-portal">复制提示词</button>
+      </div>
+    </article>
+  </section>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+const PROMPTS = {
+  'border-beam': '请安装并实现 Border Beam：\n1) npm install border-beam\n2) import { BorderBeam } from "border-beam";\n   <BorderBeam><YourCard /></BorderBeam>\n若为纯原生 HTML/CSS，参考 当前动效实验室源码 中的 conic-gradient 彩虹边缘巡游实现。',
+  'thinking-orbs': '请安装并实现 Thinking Orbs：\n1) npm install thinking-orbs\n2) import { ThinkingOrb } from "thinking-orbs";\n   <ThinkingOrb state="solving" size={64} /> (支持 working/searching/solving/listening/connecting/composing/breathing)\n纯原生 Canvas 3D 粒子轨球参考 当前动效实验室源码。',
+  'liquid-gooey': '请安装并实现 Gooey 液态粘球：\n1) npm install liquid-gooey\n2) import { Liquid } from "liquid-gooey";\n   <Liquid blur={6} contrast={18} fill="#202020"><Liquid.Item x={open?-54:0} y={open?-34:0} transition="bouncy">...</Liquid.Item></Liquid>\n纯原生 SVG feGaussianBlur + feColorMatrix 滤镜参考 当前动效实验室源码。',
+  'voice-glow': '请安装并实现 Voice Glow：\n1) npm install voice-glow\n2) import { VoiceBeam, useMicrophone } from "voice-glow";\n   <VoiceBeam stream={mic.stream} type="pill"><RecordingPill /></VoiceBeam>\n纯原生底部彩虹光晕参考 当前动效实验室源码。',
+  'voice-ring': '请安装并实现 Voice Ring：\n1) npm install voice-ring\n2) import { VoiceRing } from "voice-ring";\n   <VoiceRing size={240} state="listening" level={() => level} />\n纯原生多层彩虹光环参考 当前动效实验室源码。',
+  'distortion-waves': '请安装并实现 Distortion Waves：\n1) npm install distortion-waves\n2) import { DistortionWave } from "distortion-waves";\n   <DistortionWave revealed={sent} source={btnRef} revealedContent={<Receipt />}><Review /></DistortionWave>\n纯原生波纹边缘转场参考 当前动效实验室源码。',
+  'bot-avatars': '请安装并实现 Bot Avatars：\n1) npm install bot-avatars\n2) import { BotAvatar } from "bot-avatars";\n   <BotAvatar type="clover" state="working" size={96} /> (支持 clover/flower/star/ghost/cat 等 18 种)\n纯原生 Canvas 毛绒追眼头像参考 当前动效实验室源码。',
+  'metal-fx': '请安装并实现 Liquid Metal：\n1) npm install metal-fx\n2) import { MetalFx, useMetalBend } from "metal-fx";\n   <MetalFx preset="chromatic" variant="circle" innerShadow strength={0.9}><button>↑</button></MetalFx>\n纯原生幻彩铬银环参考 当前动效实验室源码。',
+  'img-fx': '请安装并实现 Image Generation Loader：\n1) npm install img-fx three\n2) import { ImageGeneration } from "img-fx";\n   <ImageGeneration preset="pixels-organic" images={["/img.jpg"]} autoReveal />\n纯原生 Canvas 像素马赛克显影参考 当前动效实验室源码。',
+  'magnetkit': '请参考当前动效实验室源码实现 Magnetic UI 点阵磁力线 Canvas，实现指针/磁铁驱动的 N/S 磁极引力交互。',
+  'voice-position': '请参考当前动效实验室源码实现 Voice Position  L/F/R 半圆点阵雷达 Canvas，实现空间声源方位追踪。',
+  'mood-recognition': '请参考 当前动效实验室源码 的端侧情绪坐标准星 HUD 实现实时追踪交互。',
+  'dual-orbit-beam': '请参考 当前动效实验室源码 的 Dual Orbit Beam 实现双轨青紫对旋 conic-gradient 边框激光流光卡。',
+  'spotlight-border': '请参考 当前动效实验室源码 的 Spotlight Border 实现 pointermove 驱动的 CSS 变量 radial-gradient 聚光高光边框网格。',
+  'prismatic-edge': '请参考 当前动效实验室源码 的 Prismatic Card Edge 实现全周长彩虹棱镜呼吸流光边框卡片。',
+  'laser-scan': '请参考 当前动效实验室源码 的 Laser Scan Reveal 实现扫描激光光幕照亮代码块交互。',
+  'neural-mesh': '请参考 当前动效实验室源码 的 Neural Mesh Field 实现 HTML5 Canvas 实时神经网络节点连线与鼠标引力交互。',
+  'aurora-mesh': '请参考 当前动效实验室源码 的 Aurora Mesh Canvas 实现柔和流动多色极光流体网格背景与磨砂前景胶囊。',
+  'holo-foil': '请参考 当前动效实验室源码 的 Holographic Foil 实现光标驱动的 3D 透视倾角与全息彩虹箔折射卡片。',
+  'kinetic-wave': '请参考 当前动效实验室源码 的 Kinetic Wave Bars 实现 28 轨幻彩对称声波频谱光柱 Canvas 与点击脉冲爆发。',
+  'quantum-portal': '请参考 当前动效实验室源码 的 Quantum Portal Ring 实现 Canvas 量子粒子涡旋轨道环与点击跃迁提速动效。'
+};
+
+function toast(msg) {
+  const el = document.getElementById('toast');
+  el.textContent = msg;
+  el.classList.add('show');
+  setTimeout(() => el.classList.remove('show'), 1800);
+}
+document.getElementById('copySkillBtn').addEventListener('click', () => {
+  navigator.clipboard?.writeText('请接入全部 12 项 AI 实时动效与端侧感知组件：React 项目可直接运行 安装对应 MIT 动效包（border-beam / thinking-orbs / liquid-gooey / voice-glow / voice-ring / distortion-waves / bot-avatars / metal-fx / img-fx three），纯原生 HTML 项目请直接复用 当前动效实验室源码 中的实时 Canvas 与 SVG 滤镜源码。').catch(() => {});
+  toast('已复制实时动效全家桶实现提示词 ✓');
+});
+document.querySelectorAll('.copy-mini').forEach(b => b.addEventListener('click', () => {
+  const txt = PROMPTS[b.dataset.pkg] || '';
+  navigator.clipboard?.writeText(txt).catch(() => {});
+  toast(`已复制 ${b.dataset.pkg} 真实安装与复刻词 ✓`);
+}));
+
+// 2. Thinking Orbs — Real 3D rotating particle dots canvas
+const orbCvs = [...document.querySelectorAll('.orb-cv')];
+let t = 0;
+function animOrbs() {
+  t += 0.032;
+  orbCvs.forEach((cv, idx) => {
+    const ctx = cv.getContext('2d');
+    ctx.clearRect(0, 0, 52, 52);
+    const n = idx === 2 ? 26 : 34;
+    for (let i = 0; i < n; i++) {
+      const phi = Math.acos(1 - 2 * (i + 0.5) / n);
+      const theta = Math.PI * (1 + Math.sqrt(5)) * i + t * (1 + idx * 0.35);
+      const r = 17;
+      const x = 26 + r * Math.sin(phi) * Math.cos(theta);
+      const y = 26 + r * Math.cos(phi);
+      const z = Math.sin(phi) * Math.sin(theta);
+      const alpha = 0.2 + (z + 1) * 0.4;
+      ctx.fillStyle = `rgba(235,238,246,${alpha.toFixed(2)})`;
+      ctx.beginPath();
+      ctx.arc(x, y, idx === 2 ? 1.5 : 1.35, 0, Math.PI * 2);
+      ctx.fill();
+    }
+  });
+  requestAnimationFrame(animOrbs);
+}
+animOrbs();
+
+// 3. Gooey click toggle
+const gooWrap = document.getElementById('gooWrap');
+gooWrap.addEventListener('click', () => {
+  const on = gooWrap.classList.toggle('goo-open');
+  gooWrap.querySelectorAll('.l1,.l2,.l3').forEach(el => { el.style.opacity = on ? '1' : '0'; });
+});
+
+// 4. Voice timer tick
+let secs = 12;
+setInterval(() => {
+  secs = (secs % 59) + 1;
+  document.getElementById('vgTime').textContent = '00:' + String(secs).padStart(2, '0');
+}, 1000);
+
+// 6. Distortion wave toggle
+document.getElementById('dwCard').addEventListener('click', function () {
+  const s = this.classList.toggle('sending');
+  document.getElementById('dwLbl').textContent = s ? 'Wave Transferring…' : 'Sent';
+  document.getElementById('dwIco').textContent = s ? '≋' : '✓';
+});
+
+// 7. Magnetic UI — Dipole field lines following mouse
+const magCv = document.getElementById('magCv'), mctx = magCv.getContext('2d');
+let magAngle = 0;
+function drawMag(ang) {
+  mctx.clearRect(0, 0, 360, 214);
+  mctx.save();
+  mctx.translate(180, 107);
+  mctx.rotate(ang);
+  mctx.setLineDash([2, 4]);
+  mctx.strokeStyle = 'rgba(255,255,255,0.22)';
+  for (let r = 24; r <= 72; r += 16) {
+    mctx.beginPath(); mctx.ellipse(0, -r * 0.58, r * 1.15, r * 0.56, 0, 0, Math.PI * 2); mctx.stroke();
+    mctx.beginPath(); mctx.ellipse(0, r * 0.58, r * 1.15, r * 0.56, 0, 0, Math.PI * 2); mctx.stroke();
+  }
+  mctx.setLineDash([]);
+  // N | S Bar Magnet
+  mctx.fillStyle = '#F8FAFC'; mctx.beginPath(); mctx.roundRect(-24, -10, 24, 20, [10, 0, 0, 10]); mctx.fill();
+  mctx.fillStyle = '#3F3F46'; mctx.beginPath(); mctx.roundRect(0, -10, 24, 20, [0, 10, 10, 0]); mctx.fill();
+  mctx.font = '700 10px ui-monospace, monospace'; mctx.textAlign = 'center'; mctx.textBaseline = 'middle';
+  mctx.fillStyle = '#09090B'; mctx.fillText('N', -12, 0);
+  mctx.fillStyle = '#E4E4E7'; mctx.fillText('S', 12, 0);
+  mctx.restore();
+}
+drawMag(0);
+document.getElementById('magStage').addEventListener('pointermove', e => {
+  const r = magCv.getBoundingClientRect();
+  magAngle = Math.atan2((e.clientY - r.top) - r.height / 2, (e.clientX - r.left) - r.width / 2);
+  drawMag(magAngle);
+});
+
+// 8. Voice Position — Semicircular L/F/R Radar Beam
+const vpCv = document.getElementById('vpCv'), vctx = vpCv.getContext('2d');
+let vpDeg = -0.35;
+function drawVP(rad) {
+  vctx.clearRect(0, 0, 360, 214);
+  const cx = 180, cy = 166, R = 104;
+  vctx.strokeStyle = 'rgba(255,255,255,0.22)'; vctx.lineWidth = 1.2;
+  for (let i = 0; i <= 24; i++) {
+    const a = Math.PI + (i / 24) * Math.PI;
+    const len = i % 6 === 0 ? 10 : 5;
+    vctx.beginPath();
+    vctx.moveTo(cx + Math.cos(a) * R, cy + Math.sin(a) * R);
+    vctx.lineTo(cx + Math.cos(a) * (R - len), cy + Math.sin(a) * (R - len));
+    vctx.stroke();
+  }
+  vctx.font = '700 10px ui-monospace, monospace'; vctx.fillStyle = '#8E8E98'; vctx.textAlign = 'center';
+  vctx.fillText('L', cx - R - 14, cy + 4); vctx.fillText('F', cx, cy - R - 10); vctx.fillText('R', cx + R + 14, cy + 4);
+  const beamA = -Math.PI / 2 + rad;
+  const bx = cx + Math.cos(beamA) * R, by = cy + Math.sin(beamA) * R;
+  vctx.strokeStyle = 'rgba(255,255,255,0.55)'; vctx.setLineDash([3, 3]);
+  vctx.beginPath(); vctx.moveTo(cx, cy); vctx.lineTo(bx, by); vctx.stroke(); vctx.setLineDash([]);
+  vctx.fillStyle = '#FFF'; vctx.shadowColor = '#FFF'; vctx.shadowBlur = 12;
+  vctx.beginPath(); vctx.arc(bx, by, 5, 0, Math.PI * 2); vctx.fill(); vctx.shadowBlur = 0;
+  vctx.fillStyle = '#27272A'; vctx.beginPath(); vctx.roundRect(cx - 18, cy - 8, 36, 16, 6); vctx.fill();
+}
+drawVP(vpDeg);
+document.getElementById('vpStage').addEventListener('pointermove', e => {
+  const r = vpCv.getBoundingClientRect();
+  const nx = ((e.clientX - r.left) / r.width - 0.5) * 2;
+  drawVP(Math.max(-1.4, Math.min(1.4, nx * 1.4)));
+});
+
+// 9. Mood Recognition — Precision Crosshair Reticle HUD
+const moodCv = document.getElementById('moodCv'), mdctx = moodCv.getContext('2d');
+function drawMood(mx, my) {
+  mdctx.clearRect(0, 0, 360, 214);
+  const score = ((mx / 360) - 0.5).toFixed(2);
+  const label = score > 0.15 ? 'CALM +' + score : score < -0.15 ? 'FOCUSED ' + score : 'NEUTRAL ' + score;
+  mdctx.strokeStyle = 'rgba(255,255,255,0.28)'; mdctx.lineWidth = 1;
+  mdctx.beginPath(); mdctx.moveTo(116, 98); mdctx.lineTo(mx, my); mdctx.stroke();
+  // Reticle brackets
+  mdctx.strokeStyle = 'rgba(255,255,255,0.72)';
+  const s = 14;
+  mdctx.strokeRect(mx - s, my - s, s * 2, s * 2);
+  mdctx.fillStyle = '#FFF'; mdctx.beginPath(); mdctx.arc(mx, my, 2.5, 0, Math.PI * 2); mdctx.fill();
+  // White pill HUD
+  mdctx.fillStyle = '#F8FAFC'; mdctx.fillRect(62, 86, 114, 20);
+  mdctx.fillStyle = '#0A0A0B'; mdctx.font = '800 10px ui-monospace, monospace'; mdctx.textBaseline = 'middle';
+  mdctx.fillText('□ ' + label, 68, 96);
+  mdctx.fillStyle = '#71717A'; mdctx.font = '600 9px ui-monospace, monospace';
+  mdctx.fillText(`X.${String(Math.round(mx)).padStart(3,'0')} Y.${String(Math.round(my)).padStart(3,'0')}`, 62, 118);
+  mdctx.fillText('L.02  C.04  A.01  F.00  I.01', 62, 132);
+}
+drawMood(258, 152);
+document.getElementById('moodStage').addEventListener('pointermove', e => {
+  const r = moodCv.getBoundingClientRect();
+  drawMood(((e.clientX - r.left) / r.width) * 360, ((e.clientY - r.top) / r.height) * 214);
+});
+
+// 10. Bot Avatars — 3 Plush 3D Bots (Blue Clover, Mint Flower, Gold Star) with Cursor Eyes
+const botCv = document.getElementById('botCv'), bctx = botCv.getContext('2d');
+let bx = 180, by = 107;
+function drawBots() {
+  bctx.clearRect(0, 0, 360, 214);
+  const bots = [
+    { x: 92, y: 108, c1: '#7DD3FC', c2: '#2563EB', lobes: 4 },
+    { x: 180, y: 108, c1: '#86EFAC', c2: '#16A34A', lobes: 6 },
+    { x: 268, y: 108, c1: '#FDE047', c2: '#CA8A04', lobes: 5 }
+  ];
+  const hop = Math.sin(t * 2.2) * 3.5;
+  bots.forEach((b, idx) => {
+    const cy = b.y + (idx === 1 ? -hop : hop * 0.6);
+    const g = bctx.createRadialGradient(b.x - 10, cy - 12, 4, b.x, cy, 34);
+    g.addColorStop(0, b.c1); g.addColorStop(1, b.c2);
+    bctx.fillStyle = g;
+    bctx.beginPath();
+    for (let a = 0; a <= Math.PI * 2; a += 0.08) {
+      const rr = 23 + Math.cos(a * b.lobes) * (idx === 2 ? 6.5 : 4.2);
+      const px = b.x + Math.cos(a) * rr, py = cy + Math.sin(a) * rr;
+      if (a === 0) bctx.moveTo(px, py); else bctx.lineTo(px, py);
+    }
+    bctx.closePath(); bctx.fill();
+    // Eyes looking at cursor
+    const ang = Math.atan2(by - cy, bx - b.x);
+    const ox = Math.cos(ang) * 3.5, oy = Math.sin(ang) * 3.5;
+    bctx.fillStyle = '#09090B';
+    bctx.beginPath(); bctx.roundRect(b.x - 9 + ox, cy - 5 + oy, 5, 10, 3); bctx.fill();
+    bctx.beginPath(); bctx.roundRect(b.x + 4 + ox, cy - 5 + oy, 5, 10, 3); bctx.fill();
+  });
+  requestAnimationFrame(drawBots);
+}
+drawBots();
+document.getElementById('botStage').addEventListener('pointermove', e => {
+  const r = botCv.getBoundingClientRect();
+  bx = ((e.clientX - r.left) / r.width) * 360;
+  by = ((e.clientY - r.top) / r.height) * 214;
+});
+
+// 12. Image Generation — Churning Pixel-Mosaic Shader Dissolving into Artwork
+const imgCv = document.getElementById('imgCv'), ictx = imgCv.getContext('2d');
+let revealed = false, revProg = 0;
+function drawMosaic() {
+  revProg += ((revealed ? 1 : 0) - revProg) * 0.08;
+  const cols = 18, rows = 12, cw = imgCv.width / cols, ch = imgCv.height / rows;
+  for (let y = 0; y < rows; y++) {
+    for (let x = 0; x < cols; x++) {
+      const wave = (Math.sin(x * 0.55 + t * 1.4) * Math.cos(y * 0.65 - t * 1.1) + 1) * 0.5;
+      if (revProg > 0.05) {
+        const rr = Math.round(30 + (x / cols) * 190 * revProg + wave * 35 * (1 - revProg));
+        const gg = Math.round(45 + (1 - y / rows) * 165 * revProg + wave * 35 * (1 - revProg));
+        const bb = Math.round(70 + (y / rows) * 175 * revProg + wave * 40 * (1 - revProg));
+        ictx.fillStyle = `rgb(${rr},${gg},${bb})`;
+      } else {
+        const g = Math.round(22 + wave * 48);
+        ictx.fillStyle = `rgb(${g},${g},${g + 3})`;
+      }
+      ictx.fillRect(x * cw, y * ch, cw + 0.5, ch + 0.5);
+    }
+  }
+  requestAnimationFrame(drawMosaic);
+}
+drawMosaic();
+document.getElementById('imgStage').addEventListener('click', () => { revealed = !revealed; });
+
+// 14. Spotlight Border — live pointer tracking + gentle idle drift
+const spotStage = document.getElementById('spotStage');
+const spotTiles = [...spotStage.querySelectorAll('.spot-tile')];
+let spotHover = false;
+function updateSpot(clientX, clientY) {
+  spotTiles.forEach(tile => {
+    const r = tile.getBoundingClientRect();
+    tile.style.setProperty('--sx', `${clientX - r.left}px`);
+    tile.style.setProperty('--sy', `${clientY - r.top}px`);
+  });
+}
+spotStage.addEventListener('pointerenter', () => { spotHover = true; });
+spotStage.addEventListener('pointerleave', () => { spotHover = false; });
+spotStage.addEventListener('pointermove', e => updateSpot(e.clientX, e.clientY));
+
+// 16. Laser Scan click boost
+document.getElementById('scanBox').addEventListener('click', function () { this.classList.toggle('fast'); });
+
+// 17. Neural Mesh Field — interactive node constellation
+const nCv = document.getElementById('neuralCv'), nctx = nCv.getContext('2d');
+const nodes = Array.from({ length: 28 }, (_, i) => ({
+  x: (i * 53) % 340 + 10, y: (i * 37) % 194 + 10,
+  vx: Math.cos(i) * 0.45, vy: Math.sin(i * 1.7) * 0.45
+}));
+let nmx = 180, nmy = 107;
+document.getElementById('neuralStage').addEventListener('pointermove', e => {
+  const r = nCv.getBoundingClientRect();
+  nmx = ((e.clientX - r.left) / r.width) * 360;
+  nmy = ((e.clientY - r.top) / r.height) * 214;
+});
+
+// 18. Aurora Mesh Canvas
+const aCv = document.getElementById('auroraCv'), actx = aCv.getContext('2d');
+
+// 19. Holographic Foil 3D Tilt
+const holoStage = document.getElementById('holoStage'), holoCard = document.getElementById('holoCard');
+holoStage.addEventListener('pointermove', e => {
+  const r = holoStage.getBoundingClientRect();
+  const px = (e.clientX - r.left) / r.width;
+  const py = (e.clientY - r.top) / r.height;
+  holoCard.style.setProperty('--ry', `${(px - 0.5) * 24}deg`);
+  holoCard.style.setProperty('--rx', `${(0.5 - py) * 20}deg`);
+  holoCard.style.setProperty('--hx', `${px * 100}%`);
+  holoCard.style.setProperty('--hy', `${py * 100}%`);
+});
+holoStage.addEventListener('pointerleave', () => {
+  holoCard.style.setProperty('--ry', '0deg');
+  holoCard.style.setProperty('--rx', '0deg');
+});
+
+// 20. Kinetic Wave Bars
+const wCv = document.getElementById('waveCv'), wctx = wCv.getContext('2d');
+let waveBoost = 0;
+document.getElementById('waveStage').addEventListener('click', () => { waveBoost = 1.4; });
+
+// 21. Quantum Portal Ring
+const pCv = document.getElementById('portalCv'), pctx = pCv.getContext('2d');
+let warp = false;
+const pDots = Array.from({ length: 64 }, (_, i) => ({
+  a: (i / 64) * Math.PI * 2,
+  r: 46 + (i % 7) * 5.2,
+  s: 0.012 + (i % 5) * 0.004,
+  hue: 190 + (i / 64) * 140
+}));
+document.getElementById('portalStage').addEventListener('click', () => { warp = !warp; });
+
+function animExtras() {
+  // Idle spotlight sweep
+  if (!spotHover) {
+    const sr = spotStage.getBoundingClientRect();
+    if (sr.width > 0) {
+      updateSpot(sr.left + sr.width * (0.5 + Math.cos(t * 0.65) * 0.36), sr.top + sr.height * (0.5 + Math.sin(t * 0.9) * 0.25));
+    }
+  }
+
+  // Neural Mesh
+  nctx.clearRect(0, 0, 360, 214);
+  nodes.forEach(p => {
+    p.x += p.vx; p.y += p.vy;
+    if (p.x < 8 || p.x > 352) p.vx *= -1;
+    if (p.y < 8 || p.y > 206) p.vy *= -1;
+    const dx = nmx - p.x, dy = nmy - p.y, d = Math.hypot(dx, dy);
+    if (d < 85 && d > 1) { p.x += dx * 0.008; p.y += dy * 0.008; }
+  });
+  for (let i = 0; i < nodes.length; i++) {
+    for (let j = i + 1; j < nodes.length; j++) {
+      const d = Math.hypot(nodes[i].x - nodes[j].x, nodes[i].y - nodes[j].y);
+      if (d < 74) {
+        nctx.strokeStyle = `rgba(125,211,252,${((1 - d / 74) * 0.42).toFixed(2)})`;
+        nctx.lineWidth = 1;
+        nctx.beginPath(); nctx.moveTo(nodes[i].x, nodes[i].y); nctx.lineTo(nodes[j].x, nodes[j].y); nctx.stroke();
+      }
+    }
+  }
+  nodes.forEach((p, idx) => {
+    nctx.fillStyle = idx % 3 === 0 ? '#C084FC' : '#38BDF8';
+    nctx.beginPath(); nctx.arc(p.x, p.y, 2.2, 0, Math.PI * 2); nctx.fill();
+  });
+
+  // Aurora Mesh
+  actx.fillStyle = '#0D0E13'; actx.fillRect(0, 0, 360, 214);
+  const blobs = [
+    [180 + Math.cos(t * 0.55) * 85, 100 + Math.sin(t * 0.7) * 44, 110, 'rgba(56,189,248,0.42)'],
+    [180 + Math.sin(t * 0.45) * 95, 115 + Math.cos(t * 0.6) * 48, 120, 'rgba(168,85,247,0.40)'],
+    [180 + Math.cos(t * 0.8 + 2) * 75, 108 + Math.sin(t * 0.5 + 1) * 42, 96, 'rgba(52,211,153,0.34)']
+  ];
+  blobs.forEach(([x, y, r, c]) => {
+    const g = actx.createRadialGradient(x, y, 4, x, y, r);
+    g.addColorStop(0, c); g.addColorStop(1, 'transparent');
+    actx.fillStyle = g; actx.beginPath(); actx.arc(x, y, r, 0, Math.PI * 2); actx.fill();
+  });
+
+  // Kinetic Wave Bars
+  wctx.clearRect(0, 0, 360, 214);
+  waveBoost *= 0.94;
+  const barN = 28, gap = 9, startX = (360 - (barN - 1) * gap) / 2;
+  for (let i = 0; i < barN; i++) {
+    const dist = Math.abs(i - (barN - 1) / 2) / ((barN - 1) / 2);
+    const env = Math.cos(dist * Math.PI * 0.48);
+    const h = Math.max(8, (18 + (Math.sin(t * 2.4 + i * 0.45) * 0.5 + 0.5) * 72 * (1 + waveBoost)) * env);
+    const hue = 190 + (i / barN) * 145;
+    wctx.fillStyle = `hsl(${hue}, 92%, 66%)`;
+    wctx.beginPath();
+    wctx.roundRect(startX + i * gap - 2.5, 107 - h / 2, 5, h, 3);
+    wctx.fill();
+  }
+
+  // Quantum Portal Ring
+  pctx.fillStyle = 'rgba(15,15,18,0.28)'; pctx.fillRect(0, 0, 360, 214);
+  pDots.forEach(d => {
+    d.a += d.s * (warp ? 3.8 : 1);
+    const rr = d.r + Math.sin(t * 2 + d.a * 3) * (warp ? 7 : 3);
+    const x = 180 + Math.cos(d.a) * rr, y = 107 + Math.sin(d.a) * rr;
+    pctx.fillStyle = `hsl(${d.hue}, 95%, 68%)`;
+    pctx.beginPath(); pctx.arc(x, y, warp ? 2.4 : 1.9, 0, Math.PI * 2); pctx.fill();
+  });
+  pctx.fillStyle = '#CBD5E1'; pctx.font = '600 10px ui-monospace, monospace';
+  pctx.textAlign = 'center'; pctx.textBaseline = 'middle';
+  pctx.fillText(warp ? 'WARP SYNC…' : 'SYNCING', 180, 107);
+
+  requestAnimationFrame(animExtras);
+}
+animExtras();
+</script>
+</body>
+</html>

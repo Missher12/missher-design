@@ -1,0 +1,174 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>2.5D 轴测立体积木工作台 · Isometric Micro-City</title>
+<style>
+:root {
+  --bg: #EEF2FA;
+  --surface: #FFFFFF;
+  --ink: #161C2D;
+  --muted: #606A82;
+  --blue: #3B7BFF;
+  --mint: #12B886;
+  --coral: #FF6B57;
+  --amber: #F59F00;
+  --line: rgba(22, 28, 45, 0.08);
+  --ease: cubic-bezier(0.22, 1, 0.36, 1);
+  --sans: -apple-system, BlinkMacSystemFont, "SF Pro Text", "PingFang SC", sans-serif;
+  --mono: ui-monospace, "SF Mono", Menlo, monospace;
+}
+* { box-sizing: border-box; margin: 0; }
+body {
+  font-family: var(--sans);
+  background: radial-gradient(55% 48% at 85% 15%, rgba(59,123,255,0.12), transparent 60%), var(--bg);
+  color: var(--ink);
+  min-height: 100vh;
+  overflow-x: clip;
+  -webkit-font-smoothing: antialiased;
+  font-variant-numeric: tabular-nums;
+}
+button { font: inherit; color: inherit; border: 0; background: none; cursor: pointer; }
+
+.wrap { max-width: 1200px; margin: 0 auto; padding: 24px clamp(16px, 3vw, 34px) 56px; display: grid; gap: 20px; }
+
+.top {
+  background: var(--surface); border: 1px solid var(--line); border-radius: 22px;
+  padding: 12px 18px; display: flex; justify-content: space-between; align-items: center; gap: 14px; flex-wrap: wrap;
+  box-shadow: 0 12px 30px -20px rgba(22,28,45,0.18);
+}
+.brand { display: flex; align-items: center; gap: 10px; }
+.cube-logo {
+  width: 34px; height: 34px; border-radius: 10px;
+  background: var(--blue); color: #FFF; font-weight: 900; font-size: 14px;
+  display: grid; place-items: center;
+  box-shadow: 0 4px 0 #2358C7;
+}
+.brand h1 { font-size: 16px; font-weight: 750; }
+.brand small { display: block; font-size: 11.5px; color: var(--muted); }
+
+.iso-main { display: grid; grid-template-columns: minmax(0, 1.35fr) minmax(0, 0.85fr); gap: 20px; align-items: stretch; }
+.panel {
+  background: var(--surface); border: 1px solid var(--line); border-radius: 26px; padding: 22px;
+  box-shadow: 0 16px 38px -24px rgba(22,28,45,0.18);
+  display: flex; flex-direction: column; justify-content: space-between; gap: 18px;
+}
+
+/* Interactive 2.5D Isometric Block Grid */
+.iso-stage {
+  background: #F4F7FD;
+  border: 1px solid rgba(59,123,255,0.12);
+  border-radius: 20px;
+  padding: 28px 18px;
+  display: grid; place-items: center;
+  min-height: 290px;
+  overflow: hidden;
+}
+.iso-board {
+  display: grid;
+  grid-template-columns: repeat(3, 92px);
+  gap: 14px;
+  transform: rotateX(54deg) rotateZ(-42deg);
+  transform-style: preserve-3d;
+}
+.iso-block {
+  height: 92px;
+  border-radius: 14px;
+  background: var(--c, #FFFFFF);
+  color: var(--ci, var(--ink));
+  border: 1.5px solid rgba(22,28,45,0.12);
+  box-shadow: -8px 8px 0 var(--s, #CFD8EC), -14px 14px 22px rgba(22,28,45,0.16);
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px;
+  font-size: 11.5px; font-weight: 800;
+  transition: transform 220ms var(--ease), box-shadow 220ms var(--ease);
+}
+.iso-block:hover, .iso-block.active {
+  transform: translate(6px, -6px);
+  box-shadow: -14px 14px 0 var(--s, #2358C7), -20px 20px 28px rgba(22,28,45,0.22);
+}
+.iso-block small { font-family: var(--mono); font-size: 9.5px; opacity: 0.78; }
+
+.insp-card {
+  background: #F5F8FE; border: 1px solid rgba(59,123,255,0.14); border-radius: 18px; padding: 16px;
+  display: grid; gap: 10px;
+}
+.tag-chip {
+  width: fit-content; padding: 3px 10px; border-radius: 999px;
+  background: rgba(59,123,255,0.12); color: var(--blue); font-size: 11.5px; font-weight: 700;
+}
+.kv-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.kv { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 11px 12px; }
+.kv small { display: block; font-size: 11px; color: var(--muted); }
+.kv strong { display: block; margin-top: 3px; font-family: var(--mono); font-size: 17px; }
+
+@media (max-width: 920px) { .iso-main { grid-template-columns: 1fr; } }
+@media (max-width: 560px) { .iso-board { grid-template-columns: repeat(3, 66px); gap: 10px; } .iso-block { height: 66px; font-size: 10px; } }
+</style>
+</head>
+<body>
+<main class="wrap">
+  <header class="top">
+    <div class="brand">
+      <span class="cube-logo">3D</span>
+      <div><h1>2.5D 轴测立体积木沙盘</h1><small>点击任意立体微模块查看节点遥测 · 哑光积木立体阴影</small></div>
+    </div>
+    <span style="padding:5px 12px;border-radius:999px;background:rgba(18,184,134,0.14);color:#0C8A64;font-size:12px;font-weight:700;">● 6 个服务积木在线</span>
+  </header>
+
+  <section class="iso-main">
+    <article class="panel">
+      <div>
+        <h2 style="font-size:clamp(22px,2.8vw,32px);letter-spacing:-0.02em;">把枯燥系统架构，变成可点击把玩的立体积木城。</h2>
+        <p style="font-size:13.5px;color:var(--muted);margin-top:6px;">通过纯 CSS 轴测变换与实心挤压底影，零 WebGL 负担即可实现轻快有趣的 2.5D 沙盘交互。</p>
+      </div>
+      <div class="iso-stage">
+        <div class="iso-board" id="isoBoard">
+          <button type="button" class="iso-block active" style="--c:#3B7BFF;--ci:#FFF;--s:#2255C2;" data-id="gw"><span>网关入口</span><small>12ms</small></button>
+          <button type="button" class="iso-block" style="--c:#12B886;--ci:#FFF;--s:#0B845F;" data-id="ai"><span>推理引擎</span><small>184t/s</small></button>
+          <button type="button" class="iso-block" style="--c:#FFFFFF;--ci:#161C2D;--s:#CBD5E8;" data-id="db"><span>向量存储</span><small>99.9%</small></button>
+          <button type="button" class="iso-block" style="--c:#FF6B57;--ci:#FFF;--s:#C94534;" data-id="mq"><span>事件队列</span><small>4.2k/s</small></button>
+          <button type="button" class="iso-block" style="--c:#F59F00;--ci:#FFF;--s:#BF7A00;" data-id="cache"><span>边缘缓存</span><small>97.4%</small></button>
+          <button type="button" class="iso-block" style="--c:#161C2D;--ci:#FFF;--s:#090C14;" data-id="sec"><span>安全审计</span><small>PASS</small></button>
+        </div>
+      </div>
+    </article>
+
+    <aside class="panel">
+      <strong style="font-size:16px;">当前选中积木详情</strong>
+      <div class="insp-card">
+        <span class="tag-chip" id="bTag">ACTIVE BLOCK · 01</span>
+        <h3 style="font-size:20px;" id="bName">全球网关入口</h3>
+        <p style="font-size:13px;color:var(--muted);line-height:1.6;" id="bDesc">承接全站 HTTP/3 流量入口、动态路由分发与毫秒级限流保护。</p>
+        <div class="kv-row">
+          <div class="kv"><small>当前响应</small><strong id="bLat">12.4 ms</strong></div>
+          <div class="kv"><small>吞吐负载</small><strong id="bLoad">48.2k RPS</strong></div>
+        </div>
+      </div>
+      <div style="font-size:12px;color:var(--muted);">适用于：可视化工作流编排、云原生拓扑展示、游戏化成长地图与 SaaS 互动首页。</div>
+    </aside>
+  </section>
+</main>
+
+<script>
+const blocks = {
+  gw: { tag: 'ACTIVE BLOCK · 01', name: '全球网关入口', desc: '承接全站 HTTP/3 流量入口、动态路由分发与毫秒级限流保护。', lat: '12.4 ms', load: '48.2k RPS' },
+  ai: { tag: 'ACTIVE BLOCK · 02', name: '多模态推理引擎', desc: '并发调度文本、图像与结构化代码生成，动态扩缩算力副本。', lat: '142 ms', load: '184 t/s' },
+  db: { tag: 'ACTIVE BLOCK · 03', name: '分布式向量存储', desc: '亿级语义向量毫秒召回，多可用区强一致快照备份。', lat: '6.8 ms', load: '99.98% SLA' },
+  mq: { tag: 'ACTIVE BLOCK · 04', name: '高吞吐事件队列', desc: '削峰填谷处理异步回调、Webhook 与日志流聚合任务。', lat: '3.2 ms', load: '4.2k msg/s' },
+  cache: { tag: 'ACTIVE BLOCK · 05', name: '全球边缘缓存', desc: '将热数据下沉至离用户最近的边缘 PoP，命中率稳定 97%+。', lat: '1.9 ms', load: '97.4% HIT' },
+  sec: { tag: 'ACTIVE BLOCK · 06', name: '零信任安全审计', desc: '全程密钥轮转、异常流量自动隔离与不可篡改审计追踪。', lat: '0.8 ms', load: '0 ALERTS' }
+};
+document.getElementById('isoBoard').addEventListener('click', e => {
+  const b = e.target.closest('.iso-block'); if (!b) return;
+  document.querySelectorAll('.iso-block').forEach(x => x.classList.toggle('active', x === b));
+  const d = blocks[b.dataset.id];
+  document.getElementById('bTag').textContent = d.tag;
+  document.getElementById('bName').textContent = d.name;
+  document.getElementById('bDesc').textContent = d.desc;
+  document.getElementById('bLat').textContent = d.lat;
+  document.getElementById('bLoad').textContent = d.load;
+});
+</script>
+</body>
+</html>

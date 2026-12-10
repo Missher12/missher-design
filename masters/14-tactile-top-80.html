@@ -1,0 +1,378 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<title>14 · 80% 宽悬浮顶栏 · 暖纸圆滑卡片</title>
+<style>
+:root {
+  --canvas: #F2F1EC;
+  --surface: #FFFFFF;
+  --frosted: rgba(253, 253, 253, 0.85);
+  --well: #F7F6F1;
+  --ink-1: #1C1C1A;
+  --ink-2: #62605A;
+  --ink-3: #8F8D86;
+  --pill-bg: #111111;
+  --pill-ink: #FFFFFF;
+  --accent: #2B6CE4;
+  --accent-soft: rgba(43, 108, 228, 0.11);
+  --border: rgba(17, 17, 17, 0.06);
+  --rim: rgba(255, 255, 255, 0.96);
+  --shadow-card:
+    inset 0 1px 0 var(--rim),
+    0 1px 2px rgba(24, 24, 22, 0.04),
+    0 10px 24px -12px rgba(24, 24, 22, 0.08),
+    0 28px 54px -26px rgba(24, 24, 22, 0.11);
+  --shadow-float:
+    inset 0 1px 0 var(--rim),
+    0 10px 30px -12px rgba(24, 24, 22, 0.12),
+    0 26px 56px -26px rgba(24, 24, 22, 0.14);
+  --tile-blue: #DCE5F4;
+  --tile-sage: #E1ECE6;
+  --tile-lav: #E8E6F5;
+  --tile-sand: #EFEAE0;
+  --tile-dark: #0D1220;
+  --r-card: 30px;
+  --pad-card: 12px;
+  --r-tile: max(0px, calc(var(--r-card) - var(--pad-card)));
+  --ease: cubic-bezier(0.22, 1, 0.36, 1);
+  --font-serif: "Instrument Serif", "Songti SC", Georgia, serif;
+  --font-sans: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Plus Jakarta Sans", "PingFang SC", sans-serif;
+  --font-mono: ui-monospace, "SF Mono", Menlo, monospace;
+  --a1: rgba(195, 213, 244, 0.74);
+  --a2: rgba(244, 206, 198, 0.62);
+  --a3: rgba(238, 229, 196, 0.62);
+}
+[data-theme="dark"] {
+  --canvas: #090D16;
+  --surface: #121826;
+  --frosted: rgba(18, 24, 38, 0.85);
+  --well: #171F31;
+  --ink-1: #F3F6FC;
+  --ink-2: #A2AEC4;
+  --ink-3: #6F7C94;
+  --pill-bg: #F3F6FC;
+  --pill-ink: #0B0F19;
+  --accent: #609BFF;
+  --accent-soft: rgba(96, 155, 255, 0.16);
+  --border: rgba(255, 255, 255, 0.085);
+  --rim: rgba(255, 255, 255, 0.10);
+  --shadow-card: inset 0 1px 0 var(--rim), 0 18px 38px -16px rgba(0, 0, 0, 0.52);
+  --shadow-float: inset 0 1px 0 var(--rim), 0 20px 48px -14px rgba(0, 0, 0, 0.60);
+  --tile-blue: #182338;
+  --tile-sage: #152624;
+  --tile-lav: #1E1D33;
+  --tile-sand: #22201C;
+  --tile-dark: #070B13;
+  --a1: rgba(64, 116, 220, 0.24);
+  --a2: rgba(154, 108, 214, 0.18);
+  --a3: rgba(56, 160, 148, 0.16);
+}
+
+* { box-sizing: border-box; margin: 0; }
+body {
+  font-family: var(--font-sans);
+  background: var(--canvas);
+  color: var(--ink-1);
+  min-height: 100vh;
+  font-size: 14px;
+  line-height: 1.55;
+  overflow-x: hidden;
+  -webkit-font-smoothing: antialiased;
+  font-variant-numeric: tabular-nums;
+}
+button { font: inherit; color: inherit; border: 0; background: none; cursor: pointer; }
+
+.aura-bg { position: fixed; inset: 0; pointer-events: none; z-index: 0; overflow: hidden; }
+.aura { position: absolute; border-radius: 50%; filter: blur(90px); }
+.a1 { width: 540px; height: 540px; top: -180px; left: -120px; background: radial-gradient(circle, var(--a1), transparent 72%); }
+.a2 { width: 480px; height: 480px; top: -140px; right: -120px; background: radial-gradient(circle, var(--a2), transparent 72%); }
+.a3 { width: 500px; height: 500px; bottom: -200px; left: 14%; background: radial-gradient(circle, var(--a3), transparent 72%); }
+
+/* Signature 80% Width Centered Floating Capsule Topbar */
+.nav-80-wrap {
+  position: sticky;
+  top: 16px;
+  z-index: 30;
+  padding: 16px 0 0;
+  display: flex;
+  justify-content: center;
+}
+.nav-80 {
+  width: min(80vw, 1152px);
+  background: var(--frosted);
+  border: 1px solid var(--border);
+  box-shadow: var(--shadow-float);
+  backdrop-filter: blur(24px);
+  -webkit-backdrop-filter: blur(24px);
+  border-radius: 9999px;
+  padding: 8px 10px 8px 16px;
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  gap: 12px;
+}
+.brand { display: flex; align-items: center; gap: 10px; font-weight: 700; white-space: nowrap; }
+.mark {
+  width: 34px;
+  height: 34px;
+  border-radius: 9999px;
+  background: var(--pill-bg);
+  color: var(--pill-ink);
+  display: grid;
+  place-items: center;
+  font-family: var(--font-mono);
+  font-size: 12px;
+  font-weight: 700;
+}
+.width-badge {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  padding: 3px 8px;
+  border-radius: 9999px;
+  background: var(--accent-soft);
+  color: var(--accent);
+  font-weight: 600;
+}
+
+.center-rail {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  padding: 4px;
+  border-radius: 9999px;
+  background: var(--well);
+  gap: 2px;
+}
+.slider {
+  position: absolute;
+  top: 4px;
+  left: 4px;
+  height: 34px;
+  border-radius: 9999px;
+  background: var(--pill-bg);
+  transition: transform 320ms var(--ease), width 320ms var(--ease);
+  z-index: 0;
+}
+.center-rail button {
+  position: relative;
+  z-index: 1;
+  height: 34px;
+  padding: 0 16px;
+  border-radius: 9999px;
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--ink-2);
+  white-space: nowrap;
+}
+.center-rail button.active { color: var(--pill-ink); font-weight: 600; }
+
+.nav-right { display: flex; align-items: center; justify-content: flex-end; gap: 8px; }
+.btn-soft {
+  height: 36px;
+  padding: 0 14px;
+  border-radius: 9999px;
+  background: var(--well);
+  font-size: 13px;
+  font-weight: 500;
+  white-space: nowrap;
+}
+.btn-cta {
+  height: 36px;
+  padding: 0 16px;
+  border-radius: 9999px;
+  background: var(--pill-bg);
+  color: var(--pill-ink);
+  font-size: 13px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+/* Main Stage aligned with 80% visual rhythm */
+.stage {
+  position: relative;
+  z-index: 1;
+  width: min(80vw, 1152px);
+  margin: 26px auto 0;
+  padding-bottom: 64px;
+  display: grid;
+  gap: 22px;
+}
+.hero-row {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+  padding: 4px 6px 0;
+}
+.hero-row h1 {
+  font-family: var(--font-serif);
+  font-weight: 400;
+  font-size: clamp(32px, 4.2vw, 48px);
+  line-height: 1.04;
+  letter-spacing: -0.02em;
+}
+.hero-row h1 em { font-style: italic; color: var(--ink-3); margin-left: 8px; }
+.hero-row p { color: var(--ink-2); margin-top: 6px; font-size: 14px; }
+
+.bento-12 { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 18px; }
+.t-card {
+  background: var(--surface);
+  border-radius: var(--r-card);
+  padding: var(--pad-card);
+  border: 1px solid var(--border);
+  box-shadow: var(--shadow-card);
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  transition: transform 240ms var(--ease);
+}
+@supports (corner-shape: squircle) { .t-card { corner-shape: squircle; } }
+.t-card:hover { transform: translateY(-4px); }
+.span-7 { grid-column: span 7; }
+.span-5 { grid-column: span 5; }
+.span-4 { grid-column: span 4; }
+
+.tile {
+  border-radius: var(--r-tile);
+  padding: 20px;
+  min-height: 176px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+}
+.tile.blue { background: var(--tile-blue); }
+.tile.sage { background: var(--tile-sage); }
+.tile.lav { background: var(--tile-lav); }
+.tile.sand { background: var(--tile-sand); }
+.tile.obsidian { background: var(--tile-dark); color: #F4F7FF; }
+
+.tile-head { display: flex; justify-content: space-between; align-items: center; font-size: 12px; opacity: 0.78; }
+.tile-big { font-family: var(--font-mono); font-size: 36px; font-weight: 700; letter-spacing: -0.025em; }
+.bars { display: flex; align-items: flex-end; gap: 8px; height: 84px; }
+.bars i { flex: 1; border-radius: 8px; background: rgba(43, 108, 228, 0.28); display: block; }
+.bars i.hi { background: var(--accent); }
+.tile.obsidian .bars i { background: rgba(255, 255, 255, 0.16); }
+.tile.obsidian .bars i.hi { background: #609BFF; }
+
+.foot { padding: 2px 8px 6px; display: grid; gap: 4px; }
+.foot h2 { font-size: 16px; font-weight: 700; }
+.foot p { font-size: 13px; color: var(--ink-2); }
+
+@media (max-width: 1020px) {
+  .nav-80, .stage { width: calc(100vw - 32px); }
+  .nav-80 { grid-template-columns: auto 1fr auto; }
+  .width-badge { display: none; }
+  .span-7, .span-5 { grid-column: span 12; }
+  .span-4 { grid-column: span 6; }
+}
+@media (max-width: 680px) {
+  .nav-80 { border-radius: 24px; grid-template-columns: 1fr auto; padding: 10px 12px; }
+  .center-rail { grid-column: 1 / -1; order: 3; width: 100%; overflow-x: auto; scrollbar-width: none; }
+  .btn-cta { display: none; }
+  .span-4 { grid-column: span 12; }
+}
+</style>
+</head>
+<body>
+<div class="aura-bg" aria-hidden="true"><div class="aura a1"></div><div class="aura a2"></div><div class="aura a3"></div></div>
+
+<div class="nav-80-wrap">
+  <header class="nav-80">
+    <div class="brand">
+      <span class="mark">14</span>
+      <span>悬浮顶栏</span>
+      <span class="width-badge">80% 宽</span>
+    </div>
+
+    <nav class="center-rail" id="centerRail" role="tablist">
+      <span class="slider" id="slider" aria-hidden="true"></span>
+      <button type="button" class="active" data-tab="all">画廊总览</button>
+      <button type="button" data-tab="focus">核心指标</button>
+      <button type="button" data-tab="cards">精选模块</button>
+    </nav>
+
+    <div class="nav-right">
+      <button type="button" class="btn-soft" id="themeBtn">暗夜玻璃</button>
+      <button type="button" class="btn-cta" id="densityBtn">紧凑间距</button>
+    </div>
+  </header>
+</div>
+
+<main class="stage">
+  <div class="hero-row">
+    <div>
+      <h1>Framed Air<em>80% balance</em></h1>
+      <p>顶栏与主体严格收敛在 80% 视口宽度居中悬浮，左右各留出 10% 暖纸极光呼吸区，视觉重心极稳。</p>
+    </div>
+  </div>
+
+  <section class="bento-12" id="bentoGrid"></section>
+</main>
+
+<script>
+const CARDS = [
+  { group: 'focus', span: 'span-7', tone: 'obsidian', val: '18,420', title: '深海黑主视觉趋势卡', desc: '7 列宽主卡与右侧 5 列暖蓝卡组成非对称黄金节奏，居中 80% 画幅耐看且不压迫。', bars: [42, 58, 70, 86, 78, 96, 88] },
+  { group: 'focus', span: 'span-5', tone: 'blue', val: '99.6%', title: '视觉还原一致度', desc: '外 30px / 垫 12px / 内 18px 同心圆角锁定，全页无一处锐角冲突。', bars: [60, 74, 82, 90, 96] },
+  { group: 'cards', span: 'span-4', tone: 'sage', val: '10% / 10%', title: '双侧极光留白', desc: '左右对称留出温和画廊空气感，适合 1K/2K 宽屏浏览。', bars: [50, 66, 78, 84, 72] },
+  { group: 'cards', span: 'span-4', tone: 'lav', val: '24 px', title: '磨砂悬浮胶囊', desc: '顶部 80% 导航独立漂浮，滚屏时始终轻盈悬浮在内容之上。', bars: [46, 62, 74, 88, 92] },
+  { group: 'cards', span: 'span-4', tone: 'sand', val: '3 层柔影', title: '触感纸面层次', desc: '微弱接触影 + 体积影 + 空气扩散影，告别廉价厚黑投影。', bars: [54, 70, 64, 82, 86] }
+];
+let curTab = 'all';
+let compact = false;
+
+const rail = document.getElementById('centerRail');
+const slider = document.getElementById('slider');
+function syncSlider() {
+  const act = rail.querySelector('button.active');
+  if (!act) return;
+  slider.style.width = act.offsetWidth + 'px';
+  slider.style.transform = `translateX(${act.offsetLeft - 4}px)`;
+}
+
+function render() {
+  const list = CARDS.filter(c => curTab === 'all' || c.group === curTab);
+  const grid = document.getElementById('bentoGrid');
+  grid.style.gap = compact ? '12px' : '18px';
+  grid.innerHTML = list.map(c => `
+    <article class="t-card ${curTab === 'all' ? c.span : 'span-4'}">
+      <div class="tile ${c.tone}">
+        <div class="tile-head"><span>${c.title}</span><span>80% 构图</span></div>
+        <div class="tile-big">${c.val}</div>
+        <div class="bars">${c.bars.map((h, i) => `<i style="height:${h}%" class="${i === c.bars.length - 1 ? 'hi' : ''}"></i>`).join('')}</div>
+      </div>
+      <div class="foot"><h2>${c.title}</h2><p>${c.desc}</p></div>
+    </article>
+  `).join('');
+}
+
+rail.querySelectorAll('button').forEach(btn => {
+  btn.addEventListener('click', () => {
+    curTab = btn.dataset.tab;
+    rail.querySelectorAll('button').forEach(b => b.classList.toggle('active', b === btn));
+    syncSlider();
+    render();
+  });
+});
+
+document.getElementById('themeBtn').addEventListener('click', (e) => {
+  const dark = document.documentElement.dataset.theme === 'dark';
+  document.documentElement.dataset.theme = dark ? 'light' : 'dark';
+  e.target.textContent = dark ? '暗夜玻璃' : '暖纸浅色';
+});
+
+document.getElementById('densityBtn').addEventListener('click', (e) => {
+  compact = !compact;
+  e.target.textContent = compact ? '舒展间距' : '紧凑间距';
+  render();
+});
+
+render();
+syncSlider();
+window.addEventListener('resize', syncSlider);
+</script>
+</body>
+</html>

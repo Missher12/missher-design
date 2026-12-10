@@ -1,0 +1,441 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<title>15 · 灵动缩略悬停展开顶栏 · 暖纸圆滑卡片</title>
+<style>
+:root {
+  --canvas: #F2F1EC;
+  --surface: #FFFFFF;
+  --frosted: rgba(253, 253, 253, 0.88);
+  --well: #F7F6F1;
+  --ink-1: #1C1C1A;
+  --ink-2: #62605A;
+  --ink-3: #8F8D86;
+  --pill-bg: #111111;
+  --pill-ink: #FFFFFF;
+  --accent: #2B6CE4;
+  --ok: #16A34A;
+  --border: rgba(17, 17, 17, 0.065);
+  --rim: rgba(255, 255, 255, 0.98);
+  --shadow-card:
+    inset 0 1px 0 var(--rim),
+    0 1px 2px rgba(24, 24, 22, 0.04),
+    0 10px 24px -12px rgba(24, 24, 22, 0.08),
+    0 28px 54px -26px rgba(24, 24, 22, 0.11);
+  --shadow-island:
+    inset 0 1px 0 var(--rim),
+    0 8px 22px -8px rgba(24, 24, 22, 0.12),
+    0 24px 52px -20px rgba(24, 24, 22, 0.16);
+  --tile-blue: #DCE5F4;
+  --tile-sage: #E1ECE6;
+  --tile-lav: #E8E6F5;
+  --tile-sand: #EFEAE0;
+  --tile-dark: #0D1220;
+  --r-card: 30px;
+  --pad-card: 12px;
+  --r-tile: max(0px, calc(var(--r-card) - var(--pad-card)));
+  --ease: cubic-bezier(0.22, 1, 0.36, 1);
+  --font-serif: "Instrument Serif", "Songti SC", Georgia, serif;
+  --font-sans: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Plus Jakarta Sans", "PingFang SC", sans-serif;
+  --font-mono: ui-monospace, "SF Mono", Menlo, monospace;
+  --a1: rgba(195, 213, 244, 0.74);
+  --a2: rgba(244, 206, 198, 0.62);
+  --a3: rgba(238, 229, 196, 0.62);
+}
+[data-theme="dark"] {
+  --canvas: #090D16;
+  --surface: #121826;
+  --frosted: rgba(18, 24, 38, 0.88);
+  --well: #171F31;
+  --ink-1: #F3F6FC;
+  --ink-2: #A2AEC4;
+  --ink-3: #6F7C94;
+  --pill-bg: #F3F6FC;
+  --pill-ink: #0B0F19;
+  --accent: #609BFF;
+  --ok: #46DA8F;
+  --border: rgba(255, 255, 255, 0.10);
+  --rim: rgba(255, 255, 255, 0.12);
+  --shadow-card: inset 0 1px 0 var(--rim), 0 18px 38px -16px rgba(0, 0, 0, 0.52);
+  --shadow-island: inset 0 1px 0 var(--rim), 0 20px 52px -14px rgba(0, 0, 0, 0.68);
+  --tile-blue: #182338;
+  --tile-sage: #152624;
+  --tile-lav: #1E1D33;
+  --tile-sand: #22201C;
+  --tile-dark: #070B13;
+  --a1: rgba(64, 116, 220, 0.24);
+  --a2: rgba(154, 108, 214, 0.18);
+  --a3: rgba(56, 160, 148, 0.16);
+}
+
+* { box-sizing: border-box; margin: 0; }
+body {
+  font-family: var(--font-sans);
+  background: var(--canvas);
+  color: var(--ink-1);
+  min-height: 100vh;
+  font-size: 14px;
+  line-height: 1.55;
+  overflow-x: hidden;
+  -webkit-font-smoothing: antialiased;
+  font-variant-numeric: tabular-nums;
+}
+button, input { font: inherit; color: inherit; border: 0; background: none; }
+button { cursor: pointer; }
+
+.aura-bg { position: fixed; inset: 0; pointer-events: none; z-index: 0; overflow: hidden; }
+.aura { position: absolute; border-radius: 50%; filter: blur(90px); }
+.a1 { width: 540px; height: 540px; top: -180px; left: -120px; background: radial-gradient(circle, var(--a1), transparent 72%); }
+.a2 { width: 480px; height: 480px; top: -140px; right: -120px; background: radial-gradient(circle, var(--a2), transparent 72%); }
+.a3 { width: 500px; height: 500px; bottom: -200px; left: 14%; background: radial-gradient(circle, var(--a3), transparent 72%); }
+
+/* ==========================================================================
+   DYNAMIC HOVER-EXPAND FLOATING ISLAND TOPBAR
+   Resting: sleek compact pill (~224px) showing active section + live dot.
+   Hover / Focus / Pin: spring-expands smoothly via CSS grid 0fr -> 1fr with
+   ZERO layout shift on the card stage below!
+   ========================================================================== */
+.island-host {
+  position: fixed;
+  top: 18px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 40;
+  max-width: calc(100vw - 24px);
+}
+.island-pill {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  height: 52px;
+  padding: 6px;
+  border-radius: 9999px;
+  background: var(--frosted);
+  border: 1px solid var(--border);
+  box-shadow: var(--shadow-island);
+  backdrop-filter: blur(24px);
+  -webkit-backdrop-filter: blur(24px);
+  max-width: calc(100vw - 24px);
+  transition: box-shadow 300ms var(--ease), border-color 240ms ease;
+}
+/* Invisible hover grace halo so pointer near edge doesn't flicker shut */
+.island-pill::after {
+  content: "";
+  position: absolute;
+  inset: -10px;
+  border-radius: 9999px;
+  z-index: -1;
+}
+
+.island-core {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  padding-right: 4px;
+  flex: none;
+}
+.orb {
+  width: 38px;
+  height: 38px;
+  border-radius: 9999px;
+  background: var(--pill-bg);
+  color: var(--pill-ink);
+  display: grid;
+  place-items: center;
+  font-family: var(--font-mono);
+  font-size: 12px;
+  font-weight: 700;
+  flex: none;
+}
+
+/* Compact resting hint (collapses cleanly when expanded) */
+.compact-hint {
+  display: grid;
+  grid-template-columns: 1fr;
+  opacity: 1;
+  transition: grid-template-columns 360ms var(--ease), opacity 220ms ease;
+}
+.compact-hint-inner {
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  white-space: nowrap;
+  padding-right: 10px;
+  font-size: 13px;
+  font-weight: 600;
+}
+.live-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--ok);
+  box-shadow: 0 0 0 3px rgba(22, 163, 74, 0.18);
+  flex: none;
+}
+.hint-sub { font-weight: 400; font-size: 12px; color: var(--ink-3); }
+
+/* Expanding full navigation wing */
+.expand-wing {
+  display: grid;
+  grid-template-columns: 0fr;
+  opacity: 0;
+  transition: grid-template-columns 420ms var(--ease), opacity 280ms ease;
+}
+.expand-wing-inner {
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  white-space: nowrap;
+}
+
+.island-pill:hover .compact-hint,
+.island-pill:focus-within .compact-hint,
+.island-pill.expanded .compact-hint {
+  grid-template-columns: 0fr;
+  opacity: 0;
+}
+.island-pill:hover .expand-wing,
+.island-pill:focus-within .expand-wing,
+.island-pill.expanded .expand-wing {
+  grid-template-columns: 1fr;
+  opacity: 1;
+}
+
+.nav-tabs {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  padding: 3px;
+  border-radius: 9999px;
+  background: var(--well);
+}
+.nav-tabs button {
+  height: 32px;
+  padding: 0 14px;
+  border-radius: 9999px;
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--ink-2);
+  transition: background 180ms var(--ease), color 180ms ease;
+}
+.nav-tabs button.active { background: var(--pill-bg); color: var(--pill-ink); font-weight: 600; }
+
+.mini-search {
+  height: 36px;
+  width: 148px;
+  padding: 0 12px;
+  border-radius: 9999px;
+  background: var(--well);
+  border: 1px solid var(--border);
+  font-size: 12.5px;
+  outline: 0;
+}
+.pill-act {
+  height: 36px;
+  padding: 0 12px;
+  border-radius: 9999px;
+  background: var(--well);
+  font-size: 12.5px;
+  font-weight: 500;
+}
+.pill-act.pinned { background: var(--accent); color: #FFFFFF; }
+
+/* Card Stage */
+.stage {
+  position: relative;
+  z-index: 1;
+  max-width: 1240px;
+  margin: 0 auto;
+  padding: 96px clamp(16px, 3vw, 36px) 64px;
+  display: grid;
+  gap: 24px;
+}
+.hero {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 20px;
+  flex-wrap: wrap;
+}
+.hero h1 {
+  font-family: var(--font-serif);
+  font-weight: 400;
+  font-size: clamp(34px, 4.6vw, 54px);
+  line-height: 1.02;
+  letter-spacing: -0.02em;
+}
+.hero h1 em { font-style: italic; color: var(--ink-3); margin-left: 8px; }
+.hero p { color: var(--ink-2); max-width: 460px; margin-top: 8px; }
+.state-tag {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  padding: 6px 12px;
+  border-radius: 9999px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  color: var(--ink-2);
+}
+
+.grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px; }
+.t-card {
+  background: var(--surface);
+  border-radius: var(--r-card);
+  padding: var(--pad-card);
+  border: 1px solid var(--border);
+  box-shadow: var(--shadow-card);
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  transition: transform 240ms var(--ease);
+}
+@supports (corner-shape: squircle) { .t-card { corner-shape: squircle; } }
+.t-card:hover { transform: translateY(-4px); }
+.tile {
+  border-radius: var(--r-tile);
+  padding: 18px;
+  min-height: 168px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+}
+.tile.blue { background: var(--tile-blue); }
+.tile.sage { background: var(--tile-sage); }
+.tile.lav { background: var(--tile-lav); }
+.tile.sand { background: var(--tile-sand); }
+.tile.obsidian { background: var(--tile-dark); color: #F4F7FF; }
+
+.tile-top { display: flex; justify-content: space-between; font-size: 12px; opacity: 0.78; font-family: var(--font-mono); }
+.tile-val { font-family: var(--font-mono); font-size: 30px; font-weight: 700; letter-spacing: -0.02em; }
+.bars { display: flex; align-items: flex-end; gap: 7px; height: 64px; }
+.bars i { flex: 1; border-radius: 7px; background: rgba(43, 108, 228, 0.28); display: block; }
+.bars i.hi { background: var(--accent); }
+.tile.obsidian .bars i { background: rgba(255, 255, 255, 0.16); }
+.tile.obsidian .bars i.hi { background: #609BFF; }
+
+.foot { padding: 2px 8px 6px; display: grid; gap: 4px; }
+.foot h2 { font-size: 16px; font-weight: 700; }
+.foot p { font-size: 13px; color: var(--ink-2); }
+
+@media (max-width: 960px) {
+  .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .mini-search { display: none; }
+}
+@media (max-width: 640px) {
+  .grid { grid-template-columns: 1fr; }
+  .island-pill.expanded { border-radius: 22px; height: auto; flex-wrap: wrap; padding: 8px; }
+  .island-pill.expanded .expand-wing-inner { flex-wrap: wrap; white-space: normal; padding-top: 6px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { transition-duration: 0.01ms !important; }
+}
+</style>
+</head>
+<body>
+<div class="aura-bg" aria-hidden="true"><div class="aura a1"></div><div class="aura a2"></div><div class="aura a3"></div></div>
+
+<div class="island-host">
+  <header class="island-pill" id="islandPill" aria-label="悬停展开灵动顶部导航">
+    <div class="island-core">
+      <button type="button" class="orb" id="orbToggle" title="点击固定或收起导航">15</button>
+      <div class="compact-hint">
+        <div class="compact-hint-inner">
+          <span class="live-dot"></span>
+          <span id="compactLabel">全部卡片</span>
+          <span class="hint-sub">· 悬停展开</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="expand-wing">
+      <div class="expand-wing-inner">
+        <nav class="nav-tabs" id="islandNav" role="tablist">
+          <button type="button" class="active" data-cat="all" data-lbl="全部卡片">全部</button>
+          <button type="button" data-cat="ui" data-lbl="视觉卡片">视觉卡片</button>
+          <button type="button" data-cat="metric" data-lbl="数据指标">数据指标</button>
+          <button type="button" data-cat="dark" data-lbl="深海焦点">深海焦点</button>
+        </nav>
+        <input type="search" class="mini-search" id="islandSearch" placeholder="快速过滤…">
+        <button type="button" class="pill-act" id="themeBtn">暗夜</button>
+        <button type="button" class="pill-act" id="pinBtn">固定</button>
+      </div>
+    </div>
+  </header>
+</div>
+
+<main class="stage">
+  <section class="hero">
+    <div>
+      <h1>Dynamic Island<em>Quiet until hovered</em></h1>
+      <p>默认收束成顶部极小圆润药丸，把 92% 以上的首屏空间让给暖纸圆滑卡片；鼠标轻轻移上去（或点选「15」圆标）即丝滑弹簧展开全部导航与检索。</p>
+    </div>
+    <span class="state-tag" id="stateTag">默认缩略 · 移入顶部胶囊展开完整导航</span>
+  </section>
+
+  <section class="grid" id="cardGrid"></section>
+</main>
+
+<script>
+const ITEMS = [
+  { cat: 'ui', tone: 'blue', code: '01', val: '0fr → 1fr', title: '零跳动弹簧展开引擎', desc: '采用固定悬浮层 + CSS Grid 轨道过渡，展开过程下方卡片纹丝不动。', bars: [44, 62, 74, 88, 94] },
+  { cat: 'dark', tone: 'obsidian', code: '02', val: '224 px', title: '静息极简药丸态', desc: '默认只显示当前位置与在线绿点，极大降低顶部视觉噪音。', bars: [66, 78, 94, 70, 86] },
+  { cat: 'metric', tone: 'sage', code: '03', val: '420 ms', title: '丝滑阻尼展开曲线', desc: 'cubic-bezier(0.22, 1, 0.36, 1) 配合防抖悬停热区，进出无闪烁。', bars: [52, 68, 76, 84, 92] },
+  { cat: 'ui', tone: 'lav', code: '04', val: '可固定', title: '悬停与固定双模态', desc: '桌面端悬停即用，点击「固定」或移动端轻触图标可持久展开。', bars: [48, 60, 82, 76, 88] },
+  { cat: 'metric', tone: 'sand', code: '05', val: '30 / 18px', title: '同心暖纸卡片网格', desc: '纯白卡壳配浅莫兰迪与深海黑内窗，与顶部灵动胶囊浑然一体。', bars: [56, 72, 66, 86, 90] },
+  { cat: 'dark', tone: 'obsidian', code: '06', val: '99.4%', title: '暗夜玻璃无缝同步', desc: '展开胶囊一键切换 #090D16 暗色玻璃，高光边缘清晰通透。', bars: [62, 74, 88, 92, 96] }
+];
+let curCat = 'all';
+
+const pill = document.getElementById('islandPill');
+const pinBtn = document.getElementById('pinBtn');
+const stateTag = document.getElementById('stateTag');
+
+function setPinned(next) {
+  pill.classList.toggle('expanded', next);
+  pinBtn.classList.toggle('pinned', next);
+  pinBtn.textContent = next ? '已固定' : '固定';
+  stateTag.textContent = next ? '已固定展开 · 再次点击「已固定」或 15 收起' : '默认缩略 · 移入顶部胶囊展开完整导航';
+}
+
+pinBtn.addEventListener('click', () => setPinned(!pill.classList.contains('expanded')));
+document.getElementById('orbToggle').addEventListener('click', () => setPinned(!pill.classList.contains('expanded')));
+
+function render() {
+  const q = document.getElementById('islandSearch').value.trim();
+  const rows = ITEMS.filter(x => (curCat === 'all' || x.cat === curCat) && (!q || x.title.includes(q) || x.desc.includes(q)));
+  document.getElementById('cardGrid').innerHTML = rows.map(c => `
+    <article class="t-card">
+      <div class="tile ${c.tone}">
+        <div class="tile-top"><span>CARD ${c.code}</span><span>灵动顶栏</span></div>
+        <div class="tile-val">${c.val}</div>
+        <div class="bars">${c.bars.map((h, i) => `<i style="height:${h}%" class="${i === 4 ? 'hi' : ''}"></i>`).join('')}</div>
+      </div>
+      <div class="foot"><h2>${c.title}</h2><p>${c.desc}</p></div>
+    </article>
+  `).join('');
+}
+
+document.querySelectorAll('#islandNav button').forEach(btn => {
+  btn.addEventListener('click', () => {
+    curCat = btn.dataset.cat;
+    document.querySelectorAll('#islandNav button').forEach(b => b.classList.toggle('active', b === btn));
+    document.getElementById('compactLabel').textContent = btn.dataset.lbl;
+    render();
+  });
+});
+
+document.getElementById('islandSearch').addEventListener('input', render);
+document.getElementById('themeBtn').addEventListener('click', (e) => {
+  const dark = document.documentElement.dataset.theme === 'dark';
+  document.documentElement.dataset.theme = dark ? 'light' : 'dark';
+  e.target.textContent = dark ? '暗夜' : '浅色';
+});
+
+render();
+</script>
+</body>
+</html>

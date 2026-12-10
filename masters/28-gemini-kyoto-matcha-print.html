@@ -1,0 +1,223 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>活字印刷与和纸手账 · Risograph Washi Atelier</title>
+<style>
+:root {
+  --paper: #F7F2E6;
+  --card: #FFFDF7;
+  --uji: #1B4D3E;
+  --vermilion: #D64B2F;
+  --ink: #1D1E1B;
+  --muted: #65635B;
+  --line: rgba(29, 30, 27, 0.14);
+  --ease: cubic-bezier(0.22, 1, 0.36, 1);
+  --serif: "Songti SC", "STSong", Georgia, serif;
+  --sans: -apple-system, BlinkMacSystemFont, "SF Pro Text", "PingFang SC", sans-serif;
+  --mono: ui-monospace, "SF Mono", Menlo, monospace;
+}
+* { box-sizing: border-box; margin: 0; }
+body {
+  font-family: var(--sans);
+  background-color: var(--paper);
+  background-image: radial-gradient(rgba(27, 77, 62, 0.14) 1px, transparent 1px);
+  background-size: 20px 20px;
+  color: var(--ink);
+  min-height: 100vh;
+  overflow-x: clip;
+  -webkit-font-smoothing: antialiased;
+  font-variant-numeric: tabular-nums;
+}
+button { font: inherit; color: inherit; border: 0; background: none; cursor: pointer; }
+
+.sheet {
+  max-width: 1180px;
+  margin: 0 auto;
+  padding: 24px clamp(16px, 3vw, 34px) 56px;
+  display: grid;
+  gap: 20px;
+}
+
+/* Registration Header with Crop Marks */
+.press-head {
+  position: relative;
+  background: var(--card);
+  border: 1.5px solid var(--ink);
+  border-radius: 16px;
+  padding: 16px 20px;
+  display: flex; align-items: center; justify-content: space-between; gap: 14px; flex-wrap: wrap;
+  box-shadow: 5px 5px 0 rgba(27, 77, 62, 0.16);
+}
+.hanko {
+  width: 38px; height: 38px; border-radius: 9px;
+  border: 2px solid var(--vermilion); color: var(--vermilion);
+  font-family: var(--serif); font-size: 16px; font-weight: 800;
+  display: grid; place-items: center;
+  transform: rotate(-4deg);
+}
+.press-title { display: flex; align-items: center; gap: 12px; }
+.press-title h1 { font-family: var(--serif); font-size: 20px; font-weight: 800; }
+.press-title small { display: block; font-size: 12px; color: var(--muted); }
+
+.ink-tabs { display: flex; gap: 8px; flex-wrap: wrap; }
+.ink-btn {
+  height: 34px; padding: 0 14px; border-radius: 999px;
+  border: 1.5px solid var(--line); background: var(--paper);
+  font-size: 12.5px; font-weight: 700; color: var(--muted);
+  transition: all 160ms var(--ease);
+}
+.ink-btn.active { background: var(--uji); color: #FFFDF7; border-color: var(--uji); }
+
+.grid-main { display: grid; grid-template-columns: minmax(0, 1.3fr) minmax(0, 0.9fr); gap: 18px; }
+
+.washi-card {
+  background: var(--card);
+  border: 1.5px solid var(--line);
+  border-radius: 20px;
+  padding: 22px;
+  box-shadow: 4px 4px 0 rgba(27, 77, 62, 0.10);
+  display: flex; flex-direction: column; justify-content: space-between; gap: 16px;
+}
+.riso-badge {
+  display: inline-flex; align-items: center; gap: 6px; width: fit-content;
+  padding: 4px 11px; border-radius: 6px;
+  background: rgba(214, 75, 47, 0.12); color: var(--vermilion);
+  font-family: var(--mono); font-size: 11.5px; font-weight: 700;
+}
+.editorial-h2 { font-family: var(--serif); font-size: clamp(26px, 3vw, 36px); line-height: 1.26; }
+.editorial-p { font-size: 14px; line-height: 1.75; color: var(--muted); }
+
+/* Risograph Two-Ink Overprint Illustration */
+.overprint-box {
+  border-radius: 14px;
+  background: var(--paper);
+  border: 1px dashed rgba(29,30,27,0.22);
+  padding: 16px;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+}
+.stat-stamp {
+  background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 12px;
+}
+.stat-stamp small { display: block; font-size: 11.5px; color: var(--muted); }
+.stat-stamp strong { display: block; margin-top: 4px; font-family: var(--mono); font-size: 22px; color: var(--uji); }
+.stat-stamp strong.red { color: var(--vermilion); }
+
+/* Interactive Checkable Notebook Tasks */
+.task-list { display: grid; gap: 10px; }
+.task-row {
+  width: 100%; text-align: left;
+  padding: 11px 14px; border-radius: 12px;
+  background: var(--paper); border: 1px solid var(--line);
+  display: flex; align-items: center; justify-content: space-between; gap: 10px;
+  transition: background 150ms ease;
+}
+.task-row.done { background: rgba(27, 77, 62, 0.08); border-color: rgba(27, 77, 62, 0.28); }
+.task-row strong { display: block; font-size: 13.5px; line-height: 1.35; }
+.task-row small { display: block; font-size: 11.5px; color: var(--muted); margin-top: 2px; }
+.task-row.done strong { text-decoration: line-through; color: var(--muted); }
+.stamp-mark {
+  padding: 2px 9px; border-radius: 6px; font-family: var(--serif); font-size: 11.5px; font-weight: 800;
+  border: 1.5px solid var(--line); color: var(--muted);
+}
+.task-row.done .stamp-mark { border-color: var(--vermilion); color: var(--vermilion); background: rgba(214,75,47,0.08); }
+
+/* Reading Heatmap */
+.heat-grid { display: grid; grid-template-columns: repeat(14, minmax(0, 1fr)); gap: 5px; }
+.heat-grid i { aspect-ratio: 1; border-radius: 4px; display: block; background: rgba(27, 77, 62, 0.09); }
+.heat-grid i.m1 { background: rgba(27, 77, 62, 0.32); }
+.heat-grid i.m2 { background: rgba(27, 77, 62, 0.68); }
+.heat-grid i.m3 { background: var(--uji); }
+.heat-grid i.red { background: var(--vermilion); }
+
+@media (max-width: 900px) { .grid-main { grid-template-columns: 1fr; } }
+@media (max-width: 560px) { .overprint-box { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body>
+<main class="sheet">
+  <header class="press-head">
+    <div class="press-title">
+      <span class="hanko">印</span>
+      <div>
+        <h1>和纸活字与手账工作台</h1>
+        <small>孔版双色套印 · 宇治墨绿 × 朱砂印泥 · 点阵手账格</small>
+      </div>
+    </div>
+    <div class="ink-tabs" id="inkTabs">
+      <button type="button" class="ink-btn active" data-tab="notes">手账笔记</button>
+      <button type="button" class="ink-btn" data-tab="reading">深度阅读</button>
+      <button type="button" class="ink-btn" data-tab="archive">印刷归档</button>
+    </div>
+  </header>
+
+  <section class="grid-main">
+    <article class="washi-card">
+      <span class="riso-badge">TWO-INK RISOGRAPH · #1B4D3E × #D64B2F</span>
+      <div>
+        <h2 class="editorial-h2" id="edTitle">用纸张与油墨的温度，<br>记录每天的灵感与阅读刻度。</h2>
+        <p class="editorial-p" style="margin-top:10px;" id="edSub">告别冰冷塑料卡片：采用暖调和纸底纹、双色孔版套印偏移投影与朱砂红印章反馈，让知识库、个人博客与写作手账自带实体出版物灵魂。</p>
+      </div>
+      <div class="overprint-box">
+        <div class="stat-stamp"><small>本月手账字数</small><strong id="sWords">42,860</strong></div>
+        <div class="stat-stamp"><small>朱砂批注卡片</small><strong class="red" id="sCards">128 张</strong></div>
+        <div class="stat-stamp"><small>连续打卡天数</small><strong id="sDays">64 天</strong></div>
+      </div>
+      <div>
+        <div style="display:flex;justify-content:space-between;font-size:12px;color:var(--muted);margin-bottom:8px;">
+          <span>42 日书写热力印痕</span><span>宇治绿 = 笔记 / 朱砂 = 里程碑</span>
+        </div>
+        <div class="heat-grid" id="heatGrid"></div>
+      </div>
+    </article>
+
+    <aside class="washi-card">
+      <div style="display:flex;justify-content:space-between;align-items:center;">
+        <strong style="font-family:var(--serif);font-size:17px;">今日活字清单（点击盖章）</strong>
+        <span style="font-family:var(--mono);font-size:12px;color:var(--vermilion);" id="doneCount">2 / 4 已印</span>
+      </div>
+      <div class="task-list" id="taskList">
+        <button type="button" class="task-row done"><div><strong>整理《设计物理学》第三章摘录</strong><small>分类：视觉体系</small></div><span class="stamp-mark">已阅</span></button>
+        <button type="button" class="task-row done"><div><strong>校对本周双色排版色阶表</strong><small>分类：孔版印刷</small></div><span class="stamp-mark">已阅</span></button>
+        <button type="button" class="task-row"><div><strong>撰写 10 套新设计语言复刻指南</strong><small>分类：知识库</small></div><span class="stamp-mark">待印</span></button>
+        <button type="button" class="task-row"><div><strong>归档 2026 冬季灵感纸本扫描件</strong><small>分类：归档</small></div><span class="stamp-mark">待印</span></button>
+      </div>
+      <div style="padding:12px 14px;border-radius:12px;background:var(--paper);border:1px solid var(--line);font-size:12.5px;color:var(--muted);line-height:1.6;">
+        设计纪律：全页仅保留<strong>和纸、墨绿、朱砂</strong>三色，严禁引入饱和霓虹渐变与毛玻璃模糊。
+      </div>
+    </aside>
+  </section>
+</main>
+
+<script>
+const cells = ['','m1','m2','m3','m1','m2','red','m1','m3','m2','','m1','m2','m3','m2','m1','red','m2','m3','m1','','m2','m3','m1','m2','red','m3','m1','m1','m2','m3','m2','m1','','m2','m3','m1','red','m2','m3','m2','m1'];
+document.getElementById('heatGrid').innerHTML = cells.map(c => `<i class="${c}"></i>`).join('');
+
+const tabCopy = {
+  notes: { t: '用纸张与油墨的温度，<br>记录每天的灵感与阅读刻度。', w: '42,860', c: '128 张', d: '64 天' },
+  reading: { t: '慢读与摘录的沉浸书房，<br>每一页都有朱砂批注回响。', w: '18 本', c: '316 条', d: '92 天' },
+  archive: { t: '像珍藏实体画册一样，<br>编目你的长期数字作品集。', w: '240 份', c: '54 册', d: '365 天' }
+};
+document.getElementById('inkTabs').addEventListener('click', e => {
+  const b = e.target.closest('button[data-tab]'); if (!b) return;
+  document.querySelectorAll('#inkTabs button').forEach(x => x.classList.toggle('active', x === b));
+  const d = tabCopy[b.dataset.tab];
+  document.getElementById('edTitle').innerHTML = d.t;
+  document.getElementById('sWords').textContent = d.w;
+  document.getElementById('sCards').textContent = d.c;
+  document.getElementById('sDays').textContent = d.d;
+});
+
+document.getElementById('taskList').addEventListener('click', e => {
+  const r = e.target.closest('.task-row'); if (!r) return;
+  r.classList.toggle('done');
+  r.querySelector('.stamp-mark').textContent = r.classList.contains('done') ? '已阅' : '待印';
+  const done = document.querySelectorAll('.task-row.done').length;
+  document.getElementById('doneCount').textContent = `${done} / 4 已印`;
+});
+</script>
+</body>
+</html>

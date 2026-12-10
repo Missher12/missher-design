@@ -1,0 +1,1856 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="color-scheme" content="light">
+  <title>Missher · 极简纯白与秩序感工作台</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    /* ========================================================================
+       Ultra-Clean Product Editorial — Pure White × Soft Grey × Charcoal Ink
+       Inspired by skillhub.cn visual rhythm:
+       - 95% monochrome hierarchy (#FFFFFF / #F5F5F5 / #141414)
+       - Zero background gradient fog, zero decorative borders/glows
+       - Color lives strictly inside real icons, logos & content
+       - Crisp 500-weight typography, generous whitespace, quiet micro-delight
+       ======================================================================== */
+    :root {
+      color-scheme: light;
+      --bg: #FFFFFF;
+      --surface: #F5F5F5;
+      --surface-hover: #EFEFEF;
+      --surface-btn: #F2F2F2;
+      --dark: #141414;
+      --dark-btn: #202020;
+      --dark-btn-hover: #000000;
+
+      --ink: #000000;
+      --ink-body: #1C1C1E;
+      --ink-2: #6E6E73;
+      --ink-3: #8E8E93;
+      --ink-faint: #AEAEB2;
+
+      --line: #ECECEF;
+      --line-btn: #E6E9EF;
+      --tint-bg: rgba(57, 87, 255, 0.08);
+      --tint-ink: #1F2C8F;
+
+      --r-sm: 12px;
+      --r-md: 16px;
+      --r-lg: 24px;
+      --r-pill: 9999px;
+
+      --ease: cubic-bezier(0.22, 1, 0.36, 1);
+      --font-sans: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, "SF Pro Text", "PingFang SC", "Hiragino Sans GB", sans-serif;
+      --font-mono: "JetBrains Mono", ui-monospace, "SF Mono", Menlo, monospace;
+
+      --max-w: 1240px;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    html {
+      scroll-behavior: smooth;
+      overflow-x: clip;
+      scrollbar-gutter: stable;
+    }
+
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--ink-body);
+      font-family: var(--font-sans);
+      font-size: 15px;
+      line-height: 1.55;
+      -webkit-font-smoothing: antialiased;
+      text-rendering: optimizeLegibility;
+      overflow-x: clip;
+    }
+
+    a { color: inherit; text-decoration: none; }
+    button { font-family: inherit; }
+
+    :focus-visible {
+      outline: 2px solid #202020;
+      outline-offset: 2px;
+    }
+
+    .container {
+      width: min(var(--max-w), calc(100% - 48px));
+      margin: 0 auto;
+    }
+
+    /* ========================================================================
+       Fixed Ultra-Clean Frosted White Header (60px, borderless simplicity)
+       ======================================================================== */
+    .nav-header {
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      width: 100%;
+      height: 60px;
+      background: rgba(255, 255, 255, 0.78);
+      backdrop-filter: blur(18px) saturate(1.5);
+      -webkit-backdrop-filter: blur(18px) saturate(1.5);
+      border-bottom: 1px solid rgba(0, 0, 0, 0.045);
+    }
+
+    .nav-inner {
+      width: min(var(--max-w), calc(100% - 48px));
+      height: 100%;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 24px;
+    }
+
+    .nav-left {
+      display: flex;
+      align-items: center;
+      gap: 32px;
+      min-width: 0;
+    }
+
+    .brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 9px;
+      font-size: 17px;
+      font-weight: 700;
+      letter-spacing: -0.03em;
+      color: var(--ink);
+      flex-shrink: 0;
+    }
+
+    .brand-icon {
+      width: 28px;
+      height: 28px;
+      border-radius: 8px;
+      background: #202020;
+      color: #FFFFFF;
+      display: grid;
+      place-items: center;
+      position: relative;
+      flex-shrink: 0;
+    }
+
+    .brand-icon::after {
+      content: "";
+      position: absolute;
+      top: -2px;
+      right: -2px;
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #4E6EF2;
+      border: 2px solid #FFFFFF;
+    }
+
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .nav-link {
+      font-size: 14px;
+      font-weight: 500;
+      letter-spacing: -0.01em;
+      color: rgba(0, 0, 0, 0.60);
+      padding: 8px 12px;
+      border-radius: 8px;
+      transition: color 180ms ease, background 180ms ease;
+      white-space: nowrap;
+    }
+
+    .nav-link:hover {
+      color: var(--ink);
+      background: rgba(0, 0, 0, 0.035);
+    }
+
+    .nav-right {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-shrink: 0;
+    }
+
+    .pill-tint {
+      height: 36px;
+      padding: 0 14px;
+      border: 0;
+      border-radius: var(--r-pill);
+      background: var(--tint-bg);
+      color: var(--tint-ink);
+      font-size: 14px;
+      font-weight: 500;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: background 180ms ease, transform 180ms var(--ease);
+    }
+
+    .pill-tint:hover { background: rgba(57, 87, 255, 0.13); }
+
+    .pill-black {
+      height: 36px;
+      padding: 0 16px;
+      border: 0;
+      border-radius: var(--r-pill);
+      background: var(--dark-btn);
+      color: #FFFFFF;
+      font-size: 14px;
+      font-weight: 500;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: background 180ms ease, transform 180ms var(--ease);
+    }
+
+    .pill-black:hover { background: var(--dark-btn-hover); }
+
+    .pill-black--lg {
+      height: 48px;
+      padding: 0 24px;
+      font-size: 15px;
+    }
+
+    .pill-white {
+      height: 36px;
+      padding: 0 16px;
+      border: 1px solid var(--line-btn);
+      border-radius: var(--r-pill);
+      background: #FFFFFF;
+      color: rgba(0, 0, 0, 0.88);
+      font-size: 14px;
+      font-weight: 500;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      cursor: pointer;
+      white-space: nowrap;
+      box-shadow: 0 2px 0 rgba(187, 187, 187, 0.05);
+      transition: border-color 180ms ease, background 180ms ease, transform 180ms var(--ease);
+    }
+
+    .pill-white:hover {
+      border-color: #D2D7E0;
+      background: #FAFAFA;
+    }
+
+    @media (prefers-reduced-motion: no-preference) {
+      .pill-black:active, .pill-white:active, .pill-tint:active, .circle-btn:active, .cmd-copy:active {
+        transform: scale(0.96);
+      }
+    }
+
+    /* ========================================================================
+       Hero Section — Pure White Airiness + 500-Weight Centered Headline +
+       Command Capsule + Tilted Floating Showcase Deck
+       ======================================================================== */
+    .hero {
+      padding: 84px 0 64px;
+      text-align: center;
+    }
+
+    .hero-title {
+      margin: 0 auto;
+      max-width: 1140px;
+      font-size: clamp(28px, 3.5vw, 48px);
+      font-weight: 500;
+      line-height: 1.2;
+      letter-spacing: -0.035em;
+      color: var(--ink);
+      text-wrap: balance;
+    }
+
+    /* Playful minimal inline eyes wink (clean SVG, follows pointer subtly) */
+    .inline-wink {
+      display: inline-flex;
+      align-items: center;
+      vertical-align: -0.06em;
+      margin: 0 2px 0 4px;
+    }
+
+    .hero-sub {
+      margin: 18px auto 0;
+      font-size: 17px;
+      font-weight: 400;
+      color: var(--ink-2);
+      letter-spacing: -0.01em;
+    }
+
+    .hero-actions {
+      margin: 36px auto 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 14px;
+      flex-wrap: wrap;
+    }
+
+    .cmd-capsule {
+      height: 48px;
+      padding: 5px 6px 5px 20px;
+      border-radius: var(--r-pill);
+      border: 1px solid var(--line-btn);
+      background: #FFFFFF;
+      display: inline-flex;
+      align-items: center;
+      gap: 16px;
+      max-width: 100%;
+    }
+
+    .cmd-text {
+      font-size: 14px;
+      color: var(--ink-body);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      max-width: 400px;
+    }
+
+    .cmd-text code {
+      font-family: var(--font-mono);
+      font-size: 13px;
+      color: var(--ink);
+    }
+
+    .cmd-copy {
+      height: 36px;
+      padding: 0 18px;
+      border: 0;
+      border-radius: var(--r-pill);
+      background: var(--surface);
+      color: var(--ink);
+      font-size: 14px;
+      font-weight: 500;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      cursor: pointer;
+      flex-shrink: 0;
+      transition: background 180ms ease, transform 180ms var(--ease);
+    }
+
+    .cmd-copy:hover { background: #EAEAEA; }
+
+    /* Hero Tilted Floating Showcase Carousel */
+    .showcase-wrap {
+      margin: 64px auto 0;
+      position: relative;
+      max-width: 1120px;
+    }
+
+    .showcase-stage {
+      position: relative;
+      height: 332px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .showcase-slide {
+      position: absolute;
+      width: min(620px, 88vw);
+      height: 296px;
+      border-radius: 22px;
+      padding: 28px;
+      text-align: left;
+      cursor: pointer;
+      transition:
+        transform 520ms var(--ease),
+        opacity 420ms ease,
+        box-shadow 420ms ease;
+      display: grid;
+      grid-template-columns: 0.92fr 1.15fr;
+      gap: 24px;
+      align-items: center;
+      overflow: hidden;
+    }
+
+    .showcase-slide--light {
+      background: var(--surface);
+      color: var(--ink-body);
+      border: 1px solid rgba(0, 0, 0, 0.04);
+    }
+
+    .showcase-slide--white {
+      background: #FBFBFB;
+      color: var(--ink-body);
+      border: 1px solid #EAEAEF;
+    }
+
+    .showcase-slide--dark {
+      background:
+        radial-gradient(rgba(255, 255, 255, 0.09) 1px, transparent 1px),
+        linear-gradient(145deg, #1F1F22 0%, #101012 100%);
+      background-size: 12px 12px, 100% 100%;
+      color: #FFFFFF;
+      border: 1px solid rgba(255, 255, 255, 0.08);
+    }
+
+    .showcase-slide[data-pos="0"] {
+      z-index: 3;
+      transform: translateX(-110px) translateY(0) rotate(-1.5deg) scale(1);
+      opacity: 1;
+      box-shadow: 0 24px 60px -24px rgba(0, 0, 0, 0.14);
+    }
+
+    .showcase-slide[data-pos="1"] {
+      z-index: 2;
+      transform: translateX(175px) translateY(6px) rotate(0.8deg) scale(0.95);
+      opacity: 1;
+      box-shadow: 0 20px 50px -24px rgba(0, 0, 0, 0.12);
+    }
+
+    .showcase-slide[data-pos="2"] {
+      z-index: 1;
+      transform: translateX(350px) translateY(14px) rotate(2.2deg) scale(0.88);
+      opacity: 1;
+      box-shadow: 0 18px 40px -24px rgba(0, 0, 0, 0.16);
+    }
+
+    .slide-kicker {
+      font-size: 13px;
+      color: var(--ink-2);
+      margin-bottom: 10px;
+    }
+
+    .showcase-slide--dark .slide-kicker { color: rgba(255, 255, 255, 0.58); }
+
+    .slide-title {
+      margin: 0;
+      font-size: 21px;
+      font-weight: 500;
+      line-height: 1.35;
+      letter-spacing: -0.025em;
+    }
+
+    .slide-link {
+      margin-top: 28px;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      font-size: 13.5px;
+      color: var(--ink-2);
+      font-weight: 500;
+    }
+
+    .showcase-slide--dark .slide-link { color: rgba(255, 255, 255, 0.76); }
+
+    /* Inner Floating White Mini-Window inside Slide */
+    .mini-window {
+      background: #FFFFFF;
+      border-radius: 16px;
+      padding: 16px 18px;
+      border: 1px solid rgba(0, 0, 0, 0.05);
+      box-shadow: 0 14px 36px -16px rgba(0, 0, 0, 0.12);
+      color: var(--ink-body);
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .mini-win-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 11.5px;
+      color: var(--ink-3);
+      padding-bottom: 8px;
+      border-bottom: 1px solid var(--line);
+    }
+
+    .mini-pill {
+      padding: 2px 8px;
+      border-radius: var(--r-pill);
+      background: var(--surface);
+      color: var(--ink-2);
+      font-size: 11px;
+    }
+
+    .mini-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 6px 0;
+      font-size: 12.5px;
+    }
+
+    .mini-item + .mini-item {
+      border-top: 1px solid #F3F3F5;
+    }
+
+    .mini-item-left {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      min-width: 0;
+    }
+
+    .mini-app-icon {
+      width: 26px;
+      height: 26px;
+      border-radius: 7px;
+      display: grid;
+      place-items: center;
+      color: #FFFFFF;
+      font-size: 12px;
+      font-weight: 600;
+      flex-shrink: 0;
+    }
+
+    .mini-item strong {
+      font-weight: 500;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .mini-stat {
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+      color: var(--ink-3);
+      white-space: nowrap;
+    }
+
+    /* Slide 2 Monochrome Sparkline */
+    .spark-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+    }
+
+    .spark-metric {
+      font-size: 11.5px;
+      color: var(--ink-3);
+      margin-bottom: 4px;
+    }
+
+    .spark-num {
+      font-family: var(--font-mono);
+      font-size: 22px;
+      font-weight: 500;
+      letter-spacing: -0.03em;
+      color: var(--ink);
+    }
+
+    .spark-num small {
+      font-family: var(--font-sans);
+      font-size: 12px;
+      color: var(--ink-2);
+      margin-left: 2px;
+    }
+
+    /* Carousel Circle Controls */
+    .carousel-controls {
+      margin-top: 22px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+    }
+
+    .circle-btn {
+      width: 48px;
+      height: 48px;
+      border-radius: 50%;
+      border: 0;
+      background: var(--surface-btn);
+      color: var(--ink);
+      display: grid;
+      place-items: center;
+      cursor: pointer;
+      transition: background 180ms ease, transform 180ms var(--ease);
+    }
+
+    .circle-btn:hover { background: #E7E7E7; }
+
+    /* ========================================================================
+       Section 2 — Dark Dot-Matrix Spotlight + Borderless 2-Column Ranked List
+       ======================================================================== */
+    .section {
+      padding: 72px 0;
+    }
+
+    .sec-title {
+      margin: 0;
+      font-size: clamp(24px, 2.4vw, 32px);
+      font-weight: 500;
+      letter-spacing: -0.03em;
+      color: var(--ink);
+    }
+
+    .sec-sub {
+      margin: 10px 0 0;
+      font-size: 15px;
+      color: var(--ink-2);
+    }
+
+    .tab-bar {
+      margin-top: 28px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 1px solid var(--line);
+    }
+
+    .tab-group {
+      display: flex;
+      gap: 24px;
+    }
+
+    .tab-btn {
+      position: relative;
+      border: 0;
+      background: transparent;
+      padding: 0 0 12px;
+      font-size: 15px;
+      font-weight: 500;
+      color: var(--ink-3);
+      cursor: pointer;
+      transition: color 180ms ease;
+    }
+
+    .tab-btn:hover { color: var(--ink-body); }
+
+    .tab-btn[aria-selected="true"] {
+      color: var(--ink);
+    }
+
+    .tab-btn[aria-selected="true"]::after {
+      content: "";
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: -1px;
+      height: 2px;
+      background: var(--ink);
+      border-radius: 2px;
+    }
+
+    .more-link {
+      font-size: 14px;
+      font-weight: 500;
+      color: var(--ink-2);
+      padding-bottom: 12px;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .more-link:hover { color: var(--ink); }
+
+    .board-grid {
+      margin-top: 28px;
+      display: grid;
+      grid-template-columns: 310px minmax(0, 1fr);
+      gap: 32px;
+      align-items: stretch;
+    }
+
+    /* Pure Charcoal Dot-Matrix Spotlight Card */
+    .spotlight-card {
+      border-radius: var(--r-md);
+      padding: 24px;
+      background:
+        radial-gradient(rgba(255, 255, 255, 0.11) 1px, transparent 1px),
+        linear-gradient(160deg, #1E1E21 0%, #0D0D0F 100%);
+      background-size: 10px 10px, 100% 100%;
+      color: #FFFFFF;
+      display: flex;
+      flex-direction: column;
+      cursor: pointer;
+      transition: transform 260ms var(--ease);
+    }
+
+    @media (prefers-reduced-motion: no-preference) {
+      .spotlight-card:hover { transform: translateY(-2px); }
+    }
+
+    .spot-tag {
+      font-size: 12px;
+      color: rgba(255, 255, 255, 0.56);
+      margin-bottom: 22px;
+    }
+
+    .spot-icon {
+      width: 48px;
+      height: 48px;
+      border-radius: 13px;
+      display: grid;
+      place-items: center;
+      margin-bottom: 18px;
+      font-size: 20px;
+      font-weight: 600;
+      color: #FFFFFF;
+    }
+
+    .spot-title {
+      margin: 0 0 10px;
+      font-size: 21px;
+      font-weight: 500;
+      letter-spacing: -0.02em;
+    }
+
+    .spot-desc {
+      margin: 0;
+      font-size: 13.5px;
+      line-height: 1.65;
+      color: rgba(255, 255, 255, 0.68);
+    }
+
+    .spot-foot {
+      margin-top: auto;
+      padding-top: 28px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 13px;
+      color: rgba(255, 255, 255, 0.58);
+    }
+
+    .spot-foot strong {
+      font-family: var(--font-mono);
+      font-weight: 500;
+      color: #FFFFFF;
+    }
+
+    /* Borderless 2-Column Ranked List (Only Hairline Dividers!) */
+    .rank-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      column-gap: 36px;
+      align-content: space-between;
+    }
+
+    .rank-item {
+      display: grid;
+      grid-template-columns: 24px 44px minmax(0, 1fr) auto;
+      align-items: center;
+      gap: 14px;
+      padding: 18px 0;
+      border-bottom: 1px solid var(--line);
+      cursor: pointer;
+      transition: opacity 160ms ease;
+    }
+
+    .rank-item:hover .rank-name { color: #000000; text-decoration: underline; text-underline-offset: 3px; }
+
+    .rank-num {
+      font-family: var(--font-mono);
+      font-size: 12.5px;
+      color: var(--ink-faint);
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Color lives strictly in the real app/project icon! */
+    .rank-icon {
+      width: 44px;
+      height: 44px;
+      border-radius: 12px;
+      display: grid;
+      place-items: center;
+      color: #FFFFFF;
+      font-size: 16px;
+      font-weight: 600;
+      flex-shrink: 0;
+    }
+
+    .rank-meta { min-width: 0; }
+
+    .rank-name {
+      display: block;
+      font-size: 15px;
+      font-weight: 500;
+      color: var(--ink-body);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .rank-sub {
+      display: block;
+      margin-top: 2px;
+      font-size: 12.5px;
+      color: var(--ink-3);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .rank-stat {
+      font-family: var(--font-mono);
+      font-size: 13px;
+      color: var(--ink-2);
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+    }
+
+    /* ========================================================================
+       Section 3 — Flat Soft-Grey (#F5F5F5) Feature Block (Borderless!)
+       ======================================================================== */
+    .grey-stage {
+      border-radius: var(--r-lg);
+      background: var(--surface);
+      padding: 48px 48px 40px;
+      overflow: hidden;
+    }
+
+    .grey-stage-top {
+      display: grid;
+      grid-template-columns: 0.9fr 1.25fr;
+      gap: 44px;
+      align-items: center;
+    }
+
+    .stage-label {
+      font-size: 16px;
+      font-weight: 500;
+      color: var(--ink-body);
+      margin-bottom: 6px;
+    }
+
+    .stage-heading {
+      margin: 0;
+      font-size: clamp(28px, 3vw, 40px);
+      font-weight: 500;
+      letter-spacing: -0.03em;
+      line-height: 1.15;
+      color: var(--ink);
+    }
+
+    .stage-desc {
+      margin: 16px 0 28px;
+      font-size: 15px;
+      line-height: 1.65;
+      color: var(--ink-2);
+      max-width: 400px;
+    }
+
+    .stage-btns {
+      display: flex;
+      align-items: center;
+      gap: 18px;
+      flex-wrap: wrap;
+    }
+
+    .text-link {
+      font-size: 14px;
+      font-weight: 500;
+      color: var(--ink-body);
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .text-link:hover { color: var(--ink); text-decoration: underline; text-underline-offset: 4px; }
+
+    /* Floating Pure-White Catalog Window inside #F5F5F5 */
+    .preview-board {
+      background: #FFFFFF;
+      border-radius: 18px;
+      padding: 18px;
+      box-shadow: 0 22px 54px -22px rgba(0, 0, 0, 0.14);
+      border: 1px solid rgba(0, 0, 0, 0.04);
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 12px;
+    }
+
+    .preview-tile {
+      border: 1px solid #EFEFF2;
+      border-radius: 12px;
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      background: #FFFFFF;
+      transition: border-color 180ms ease;
+    }
+
+    .preview-tile:hover { border-color: #D1D1D6; }
+
+    .preview-tile-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+    }
+
+    .preview-dot {
+      width: 22px;
+      height: 22px;
+      border-radius: 6px;
+      display: grid;
+      place-items: center;
+      color: #FFFFFF;
+      font-size: 11px;
+      font-weight: 600;
+    }
+
+    .badge-ok {
+      font-size: 10.5px;
+      padding: 2px 7px;
+      border-radius: 999px;
+      background: #EDF9F0;
+      color: #16794B;
+      font-weight: 500;
+    }
+
+    .preview-tile strong {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--ink);
+    }
+
+    .preview-tile p {
+      margin: 0;
+      font-size: 11.5px;
+      line-height: 1.5;
+      color: var(--ink-3);
+    }
+
+    .preview-tile-foot {
+      margin-top: auto;
+      padding-top: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 11px;
+      color: var(--ink-3);
+    }
+
+    .mini-install {
+      padding: 3px 10px;
+      border-radius: 6px;
+      background: #202020;
+      color: #FFFFFF;
+      font-size: 11px;
+      font-weight: 500;
+    }
+
+    /* Bottom Featured Strip inside the #F5F5F5 Stage */
+    .grey-stage-foot {
+      margin-top: 40px;
+      padding-top: 28px;
+      border-top: 1px solid rgba(0, 0, 0, 0.06);
+    }
+
+    .foot-sub-head {
+      font-size: 15px;
+      font-weight: 500;
+      color: var(--ink);
+      margin-bottom: 16px;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .foot-items {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 24px;
+    }
+
+    .foot-item {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      padding: 8px 0;
+    }
+
+    .foot-item > div strong {
+      display: block;
+      font-size: 14.5px;
+      font-weight: 600;
+      color: var(--ink);
+    }
+
+    .foot-item > div span {
+      display: block;
+      margin-top: 2px;
+      font-size: 13px;
+      color: var(--ink-2);
+    }
+
+    /* ========================================================================
+       Section 4 — 3 Equal-Height Flat #F5F5F5 Cards (Zero Border, Zero Shadow)
+       ======================================================================== */
+    .tri-cards {
+      margin-top: 28px;
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 20px;
+      align-items: stretch;
+    }
+
+    .flat-card {
+      min-height: 256px;
+      border-radius: var(--r-sm);
+      background: var(--surface);
+      padding: 26px;
+      display: flex;
+      flex-direction: column;
+      transition: background 180ms ease;
+    }
+
+    .flat-card:hover { background: var(--surface-hover); }
+
+    .flat-card-icon {
+      width: 40px;
+      height: 40px;
+      border-radius: 10px;
+      background: #FFFFFF;
+      display: grid;
+      place-items: center;
+      color: var(--ink);
+      margin-bottom: 18px;
+    }
+
+    .flat-card h3 {
+      margin: 0 0 10px;
+      font-size: 18px;
+      font-weight: 600;
+      letter-spacing: -0.02em;
+      color: var(--ink);
+    }
+
+    .flat-card p {
+      margin: 0;
+      font-size: 14px;
+      line-height: 1.65;
+      color: var(--ink-2);
+    }
+
+    .flat-card-meta {
+      margin-top: auto;
+      padding-top: 22px;
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      font-family: var(--font-mono);
+      font-size: 12px;
+      color: var(--ink-3);
+    }
+
+    .flat-card-meta b {
+      color: var(--ink);
+      font-weight: 500;
+      margin-right: 4px;
+    }
+
+    /* Footer */
+    .site-footer {
+      border-top: 1px solid var(--line);
+      padding: 28px 0 40px;
+      margin-top: 32px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      font-size: 13px;
+      color: var(--ink-3);
+    }
+
+    /* ========================================================================
+       Native <dialog> Minimal Sheet (Pure White, Clean Close)
+       ======================================================================== */
+    dialog.sheet {
+      width: min(500px, calc(100vw - 32px));
+      padding: 28px;
+      border: 1px solid var(--line);
+      border-radius: 20px;
+      background: #FFFFFF;
+      color: var(--ink-body);
+      box-shadow: 0 28px 72px -20px rgba(0, 0, 0, 0.18);
+      opacity: 0;
+      transition-property: opacity, transform, display, overlay;
+      transition-duration: 240ms;
+      transition-timing-function: var(--ease);
+      transition-behavior: allow-discrete;
+    }
+
+    @media (prefers-reduced-motion: no-preference) {
+      dialog.sheet { transform: translateY(10px) scale(0.97); }
+    }
+
+    dialog.sheet[open]:where(:not([data-closing])) {
+      opacity: 1;
+      @starting-style { opacity: 0; }
+      @media (prefers-reduced-motion: no-preference) {
+        transform: translateY(0) scale(1);
+        @starting-style { transform: translateY(10px) scale(0.97); }
+      }
+    }
+
+    dialog.sheet::backdrop {
+      background-color: transparent;
+      transition-property: background-color, display, overlay;
+      transition-duration: 240ms;
+      transition-behavior: allow-discrete;
+    }
+
+    dialog.sheet[open]:where(:not([data-closing]))::backdrop {
+      background-color: rgba(0, 0, 0, 0.28);
+      @starting-style { background-color: transparent; }
+    }
+
+    .sheet-head {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 16px;
+    }
+
+    .sheet-title {
+      margin: 0;
+      font-size: 20px;
+      font-weight: 600;
+      letter-spacing: -0.02em;
+      color: var(--ink);
+    }
+
+    .sheet-close {
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      border: 0;
+      background: var(--surface);
+      color: var(--ink-2);
+      display: grid;
+      place-items: center;
+      cursor: pointer;
+    }
+
+    .sheet-close:hover { background: #EAEAEA; color: var(--ink); }
+
+    .sheet-body {
+      margin: 14px 0 22px;
+      font-size: 14.5px;
+      line-height: 1.68;
+      color: var(--ink-2);
+    }
+
+    .sheet-specs {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+      margin-bottom: 22px;
+    }
+
+    .sheet-spec {
+      background: var(--surface);
+      border-radius: 12px;
+      padding: 12px 14px;
+    }
+
+    .sheet-spec span {
+      display: block;
+      font-size: 11.5px;
+      color: var(--ink-3);
+      margin-bottom: 3px;
+    }
+
+    .sheet-spec code {
+      font-family: var(--font-mono);
+      font-size: 12.5px;
+      color: var(--ink);
+      font-weight: 500;
+    }
+
+    /* Subtle Bottom Toast */
+    .toast {
+      position: fixed;
+      bottom: 24px;
+      left: 50%;
+      transform: translate(-50%, 14px);
+      z-index: 120;
+      padding: 10px 18px;
+      border-radius: var(--r-pill);
+      background: #141414;
+      color: #FFFFFF;
+      font-size: 13.5px;
+      font-weight: 500;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 200ms ease, transform 240ms var(--ease);
+    }
+
+    .toast.is-visible {
+      opacity: 1;
+      transform: translate(-50%, 0);
+    }
+
+    /* ========================================================================
+       Responsive (Tablet & Mobile 390px / 320px)
+       ======================================================================== */
+    @media (max-width: 1024px) {
+      .nav-links { display: none; }
+      .board-grid { grid-template-columns: 1fr; }
+      .grey-stage { padding: 32px 28px; }
+      .grey-stage-top { grid-template-columns: 1fr; gap: 28px; }
+      .foot-items, .tri-cards { grid-template-columns: 1fr; }
+      .showcase-slide[data-pos="0"] { transform: translateX(0) rotate(-0.8deg) scale(1); }
+      .showcase-slide[data-pos="1"] { transform: translateX(48px) translateY(10px) scale(0.94); opacity: 0.4; }
+      .showcase-slide[data-pos="2"] { transform: translateX(-48px) translateY(14px) scale(0.90); opacity: 0.2; }
+    }
+
+    @media (max-width: 680px) {
+      .container, .nav-inner { width: calc(100% - 32px); }
+      .pill-tint, .pill-white { display: none; }
+      .hero { padding: 48px 0 40px; }
+      .hero-sub { font-size: 15px; }
+      .cmd-capsule { width: 100%; justify-content: space-between; padding-left: 16px; gap: 8px; }
+      .cmd-text { max-width: none; font-size: 12.5px; }
+      .cmd-copy { padding: 0 12px; font-size: 13px; }
+      .pill-black--lg { width: 100%; }
+      .showcase-stage { height: 390px; }
+      .showcase-slide {
+        width: 100%;
+        height: auto;
+        min-height: 360px;
+        grid-template-columns: 1fr;
+        padding: 20px;
+        gap: 16px;
+      }
+      .showcase-slide[data-pos="0"] { transform: none; }
+      .showcase-slide[data-pos="1"],
+      .showcase-slide[data-pos="2"] { opacity: 0; pointer-events: none; transform: scale(0.96); }
+      .rank-grid { grid-template-columns: 1fr; }
+      .preview-board { grid-template-columns: 1fr; }
+      .grey-stage { padding: 24px 20px; border-radius: 18px; }
+      .site-footer { flex-direction: column; align-items: flex-start; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      html { scroll-behavior: auto; }
+      *, *::before, *::after { transition-duration: 0.08s !important; }
+    }
+  </style>
+</head>
+<body>
+  <!-- Sticky Minimal Frosted White Header -->
+  <header class="nav-header">
+    <div class="nav-inner">
+      <div class="nav-left">
+        <a href="#top" class="brand">
+          <span class="brand-icon" aria-hidden="true">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 18V6l8 8 8-8v12"/></svg>
+          </span>
+          <span>Missher</span>
+        </a>
+        <nav class="nav-links" aria-label="主导航">
+          <a class="nav-link" href="#featured">精选作品</a>
+          <a class="nav-link" href="#philosophy">设计语言</a>
+          <a class="nav-link" href="#principles">审美法则</a>
+        </nav>
+      </div>
+
+      <div class="nav-right">
+        <button class="pill-tint" id="btnCompare" title="查看黑白灰三阶色卡">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 3v18"/></svg>
+          色阶规范
+        </button>
+        <button class="pill-black" id="navCopyBtn">+ 复制审美基准</button>
+        <button class="pill-white" id="btnAbout">关于</button>
+      </div>
+    </div>
+  </header>
+
+  <main id="top">
+    <!-- Hero: Pure White Canvas + Centered 500-Weight Headline + Command Capsule -->
+    <section class="hero container">
+      <h1 class="hero-title">
+        让界面回归干净与顺手<span class="inline-wink" aria-hidden="true">
+          <svg width="42" height="30" viewBox="0 0 44 32" fill="none">
+            <ellipse cx="13" cy="16" rx="9" ry="12" fill="#FFFFFF" stroke="#111111" stroke-width="2"/>
+            <ellipse cx="31" cy="16" rx="9" ry="12" fill="#FFFFFF" stroke="#111111" stroke-width="2"/>
+            <circle class="pupil" cx="15" cy="15" r="4" fill="#111111"/>
+            <circle class="pupil" cx="33" cy="15" r="4" fill="#111111"/>
+          </svg>
+        </span>，把色彩留给内容
+      </h1>
+      <p class="hero-sub">纯白留白、黑白灰三阶层级、轻盈字重与零冗余装饰</p>
+
+      <div class="hero-actions">
+        <div class="cmd-capsule">
+          <span class="cmd-text">纯白底 <code>#FFFFFF</code> · 软灰面 <code>#F5F5F5</code> · 炭黑锚点 <code>#141414</code></span>
+          <button class="cmd-copy" id="heroCopyBtn">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+            复制给 AI 复用
+          </button>
+        </div>
+        <a href="#featured" class="pill-black pill-black--lg">浏览全部作品 →</a>
+      </div>
+
+      <!-- Tilted Overlapping Real-Product Showcase Deck -->
+      <div class="showcase-wrap">
+        <div class="showcase-stage" id="showcaseStage">
+          <!-- Slide 0: Soft Grey Surface + Floating White Plugin List -->
+          <article class="showcase-slide showcase-slide--light" data-slide="0" data-pos="0">
+            <div>
+              <div class="slide-kicker">DeepSeek Harness</div>
+              <h2 class="slide-title">插件生态矩阵<br>复杂能力收进极简入口</h2>
+              <span class="slide-link">浏览插件列表 →</span>
+            </div>
+            <div class="mini-window">
+              <div class="mini-win-head">
+                <span>本地优先 · 真实宿主验收</span>
+                <span class="mini-pill">运行中</span>
+              </div>
+              <div class="mini-item">
+                <div class="mini-item-left">
+                  <span class="mini-app-icon" style="background:#3B82F6">S</span>
+                  <strong>Missher-DSH-Superagent</strong>
+                </div>
+                <span class="mini-stat">v2.0</span>
+              </div>
+              <div class="mini-item">
+                <div class="mini-item-left">
+                  <span class="mini-app-icon" style="background:#6366F1">M</span>
+                  <strong>DSH-Memory-Native</strong>
+                </div>
+                <span class="mini-stat">v1.13</span>
+              </div>
+              <div class="mini-item">
+                <div class="mini-item-left">
+                  <span class="mini-app-icon" style="background:#10B981">C</span>
+                  <strong>dsh-context-manager</strong>
+                </div>
+                <span class="mini-stat">v1.0.14</span>
+              </div>
+            </div>
+          </article>
+
+          <!-- Slide 1: Crisp White Monochrome Metrics Card -->
+          <article class="showcase-slide showcase-slide--white" data-slide="1" data-pos="1">
+            <div>
+              <div class="slide-kicker">极简数据呈现</div>
+              <h2 class="slide-title">克制克制再克制<br>数字本身就是主角</h2>
+              <span class="slide-link">查看数据规范 →</span>
+            </div>
+            <div class="mini-window">
+              <div class="mini-win-head">
+                <span>克制单色趋势</span>
+                <span class="mini-pill">示例数据</span>
+              </div>
+              <div class="spark-grid">
+                <div>
+                  <div class="spark-metric">净空统一</div>
+                  <div class="spark-num">10<small>px</small></div>
+                  <svg viewBox="0 0 120 44" width="100%" height="44" style="margin-top:8px">
+                    <path d="M2 34 L18 30 L32 33 L48 22 L64 26 L82 14 L98 18 L118 8" fill="none" stroke="#1C1C1E" stroke-width="1.6" stroke-linecap="round"/>
+                  </svg>
+                </div>
+                <div>
+                  <div class="spark-metric">留白占比</div>
+                  <div class="spark-num">95<small>%</small></div>
+                  <svg viewBox="0 0 120 44" width="100%" height="44" style="margin-top:8px">
+                    <path d="M2 28 L20 26 L38 22 L56 24 L74 16 L94 17 L118 12" fill="none" stroke="#1C1C1E" stroke-width="1.6" stroke-linecap="round"/>
+                  </svg>
+                </div>
+              </div>
+            </div>
+          </article>
+
+          <!-- Slide 2: Dark Charcoal Dot-Matrix Spotlight -->
+          <article class="showcase-slide showcase-slide--dark" data-slide="2" data-pos="2">
+            <div>
+              <div class="slide-kicker">视觉锚点</div>
+              <h2 class="slide-title">纯白画布里的一块黑<br>稳住整屏质感与重量</h2>
+              <span class="slide-link">拆解黑卡肌理 →</span>
+            </div>
+            <div class="mini-window" style="background: rgba(255,255,255,0.06); border-color: rgba(255,255,255,0.12); color: #FFFFFF; box-shadow: none;">
+              <div class="mini-win-head" style="color: rgba(255,255,255,0.55); border-color: rgba(255,255,255,0.1);">
+                <span>微点阵黑曜表面</span>
+                <span class="mini-pill" style="background: rgba(255,255,255,0.12); color: #fff;">#141414</span>
+              </div>
+              <div style="font-size:13px; line-height:1.65; color:rgba(255,255,255,0.78);">
+                不需要五颜六色的背景雾，只在页面关键位置放一张高反差深炭黑卡片，整页立刻高级且克制。
+              </div>
+            </div>
+          </article>
+        </div>
+
+        <div class="carousel-controls">
+          <button class="circle-btn" id="prevSlide" aria-label="上一张展示卡">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M12 19l-7-7 7-7"/></svg>
+          </button>
+          <button class="circle-btn" id="nextSlide" aria-label="下一张展示卡">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Section 2: Spotlight Dark Card + Borderless 2-Column Ranked List -->
+    <section class="section container" id="featured">
+      <h2 class="sec-title">发现当下正在打磨的作品</h2>
+      <p class="sec-sub">用去框化的清爽榜单排列，彩色只留给每个项目自己的图标。</p>
+
+      <div class="tab-bar">
+        <div class="tab-group" role="tablist" aria-label="作品分类">
+          <button class="tab-btn" role="tab" aria-selected="true" data-board="projects">核心生态</button>
+          <button class="tab-btn" role="tab" aria-selected="false" data-board="aesthetics">风格基准</button>
+        </div>
+        <a href="#philosophy" class="more-link">设计理念 →</a>
+      </div>
+
+      <div class="board-grid" id="boardGrid">
+        <!-- Populated cleanly via JS -->
+      </div>
+    </section>
+
+    <!-- Section 3: Flat Soft-Grey (#F5F5F5) Feature Block (Like SkillHub Plugin Plaza) -->
+    <section class="section container" id="philosophy" style="padding-top: 24px;">
+      <div class="grey-stage">
+        <div class="grey-stage-top">
+          <div>
+            <div class="stage-label">纯白 × 软灰 × 炭黑</div>
+            <h2 class="stage-heading">把视觉噪音降到零</h2>
+            <p class="stage-desc">
+              不再给每张卡片强行套外框、加渐变底色和厚重投影。背景就是纯白，功能分区用一块极干净的 #F5F5F5 软灰兜住，真实产品界面像纸片一样自然浮在上面。
+            </p>
+            <div class="stage-btns">
+              <button class="pill-black" id="stageCopyBtn">复制这套纯白规范</button>
+              <a href="#principles" class="text-link">查看三条原则 →</a>
+            </div>
+          </div>
+
+          <div class="preview-board" aria-label="极简界面卡片示例">
+            <div class="preview-tile">
+              <div class="preview-tile-head">
+                <span class="preview-dot" style="background:#2563EB">D</span>
+                <span class="badge-ok">已验证</span>
+              </div>
+              <strong>Output Renderer</strong>
+              <p>单列叙事时间线，所有相邻净空严格锁定 10px。</p>
+              <div class="preview-tile-foot"><span>v1.2.4</span><span class="mini-install">查看</span></div>
+            </div>
+
+            <div class="preview-tile">
+              <div class="preview-tile-head">
+                <span class="preview-dot" style="background:#10B981">C</span>
+                <span class="badge-ok">已验证</span>
+              </div>
+              <strong>Context Manager</strong>
+              <p>Rust/WASM 上下文压缩与可视化容量总览。</p>
+              <div class="preview-tile-foot"><span>v1.0.14</span><span class="mini-install">查看</span></div>
+            </div>
+
+            <div class="preview-tile">
+              <div class="preview-tile-head">
+                <span class="preview-dot" style="background:#7C5CFA">M</span>
+                <span class="badge-ok">已验证</span>
+              </div>
+              <strong>MacHelper</strong>
+              <p>原生电池控制与菜单栏读数，移除冗余假折射。</p>
+              <div class="preview-tile-foot"><span>macOS</span><span class="mini-install">查看</span></div>
+            </div>
+
+            <div class="preview-tile">
+              <div class="preview-tile-head">
+                <span class="preview-dot" style="background:#F59E0B">S</span>
+                <span class="badge-ok">已验证</span>
+              </div>
+              <strong>SuperAgent</strong>
+              <p>多角色协作编排、流程图与原生宿主闭环。</p>
+              <div class="preview-tile-foot"><span>v2.0.42</span><span class="mini-install">查看</span></div>
+            </div>
+
+            <div class="preview-tile">
+              <div class="preview-tile-head">
+                <span class="preview-dot" style="background:#0EA5E9">V</span>
+                <span class="badge-ok">已验证</span>
+              </div>
+              <strong>FFACG Verify</strong>
+              <p>展会现场证件核验、分组发证与实时工作台。</p>
+              <div class="preview-tile-foot"><span>V17.0</span><span class="mini-install">查看</span></div>
+            </div>
+
+            <div class="preview-tile">
+              <div class="preview-tile-head">
+                <span class="preview-dot" style="background:#EC4899">E</span>
+                <span class="badge-ok">已验证</span>
+              </div>
+              <strong>Media@Missher</strong>
+              <p>多平台社媒采集与 IP 运营工作流中枢。</p>
+              <div class="preview-tile-foot"><span>v17.0</span><span class="mini-install">查看</span></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="grey-stage-foot">
+          <div class="foot-sub-head">为什么你一眼就喜欢这种感觉 →</div>
+          <div class="foot-items">
+            <div class="foot-item">
+              <span class="rank-icon" style="background:#202020">白</span>
+              <div>
+                <strong>零背景负担</strong>
+                <span>去掉彩雾与发光边框，视线只停在文字和产品上</span>
+              </div>
+            </div>
+            <div class="foot-item">
+              <span class="rank-icon" style="background:#3B82F6">轻</span>
+              <div>
+                <strong>500 中等字重</strong>
+                <span>不靠粗黑大字压人，靠字号反差和宽裕留白撑气场</span>
+              </div>
+            </div>
+            <div class="foot-item">
+              <span class="rank-icon" style="background:#10B981">净</span>
+              <div>
+                <strong>无框榜单 + 黑卡锚点</strong>
+                <span>该平铺的用细线排开，该突出的用一块黑卡稳住</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Section 4: 3 Flat #F5F5F5 Equal-Height Cards -->
+    <section class="section container" id="principles" style="padding-top: 16px;">
+      <h2 class="sec-title">重新校准后的个人审美公式</h2>
+      <p class="sec-sub">对比上一版「炫技感过重」的样板，这套才是真正耐看、越用越顺手的基准。</p>
+
+      <div class="tri-cards">
+        <article class="flat-card">
+          <div class="flat-card-icon">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="3" width="18" height="18" rx="4"/></svg>
+          </div>
+          <h3>95% 纯白与软灰骨架</h3>
+          <p>整页只用 #FFFFFF 画布、#F5F5F5 软灰区块与 #141414 墨黑锚点建立层次，不再给背景铺渐变光雾，也绝不滥用投影。</p>
+          <div class="flat-card-meta"><span><b>#FFFFFF</b>底色</span><span><b>#F5F5F5</b>区块</span></div>
+        </article>
+
+        <article class="flat-card">
+          <div class="flat-card-icon">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3"/></svg>
+          </div>
+          <h3>色彩克制地交给内容</h3>
+          <p>按钮、顶栏、分割线全部保持黑白灰中性；只有项目图标、Logo 和极少数状态标签带颜色，多内容并发也毫不杂乱。</p>
+          <div class="flat-card-meta"><span><b>5%</b>点缀色</span><span><b>0</b>多余眉标</span></div>
+        </article>
+
+        <article class="flat-card">
+          <div class="flat-card-icon">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 7h16M4 12h10M4 17h14"/></svg>
+          </div>
+          <h3>克制里藏一点灵气</h3>
+          <p>主体像苹果与现代开发者官网一样冷静克制，只在细节里保留轻微的倾斜展示卡、丝滑圆钮和一丝人情味，绝不呆板。</p>
+          <div class="flat-card-meta"><span><b>500</b>字重</span><span><b>1px</b>细线分层</span></div>
+        </article>
+      </div>
+    </section>
+  </main>
+
+  <footer class="container site-footer">
+    <span>Missher · 极简纯白产品官网审美样板</span>
+    <span>#FFFFFF · #F5F5F5 · #141414 · Plus Jakarta Sans / PingFang SC</span>
+  </footer>
+
+  <!-- Native <dialog> Minimal Detail Sheet -->
+  <dialog class="sheet" id="detailSheet" closedby="any" aria-labelledby="sheetTitle">
+    <div class="sheet-head">
+      <h3 class="sheet-title" id="sheetTitle">详情</h3>
+      <button class="sheet-close" id="sheetClose" aria-label="关闭弹窗">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg>
+      </button>
+    </div>
+    <p class="sheet-body" id="sheetBody"></p>
+    <div class="sheet-specs" id="sheetSpecs"></div>
+    <div style="display:flex; justify-content:flex-end; gap:10px;">
+      <button class="pill-white" id="sheetDismiss">关闭</button>
+      <button class="pill-black" id="sheetCopy">复制这套审美提示词</button>
+    </div>
+  </dialog>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    (function () {
+      const toastEl = document.getElementById('toast');
+      let toastTimer = null;
+
+      function showToast(msg) {
+        toastEl.textContent = msg;
+        toastEl.classList.add('is-visible');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => toastEl.classList.remove('is-visible'), 2200);
+      }
+
+      const ultraCleanPrompt = [
+        '【Missher 极简纯白产品官网风（SkillHub 风格校准版）】',
+        '1. 极净黑白灰三阶（95% 中性面）：页面画布用纯白 #FFFFFF（禁止大面积背景渐变雾与彩色底块）；功能大区块用无边框、无投影的平涂浅灰 #F5F5F5（圆角 12–24px）；只用 1 块深炭黑 #141414（可配极轻点阵肌理）作为视觉锚点，主按钮用 #202020 实心黑胶囊。',
+        '2. 顶栏与排版：60px 固定白透轻磨砂顶栏（rgba(255,255,255,0.78) + blur(18px)），纯文字平铺导航、右侧极简胶囊按钮；大标题采用 500 中等字重 + 紧字距（-0.035em）配巨量留白，不堆粗黑块、不加装饰性全大写英文眉标。',
+        '3. 去框化布局：高频列表不强行套一层层卡片壳，直接用 1px 极细分割线（#ECECEF）+ 序号 + 圆角彩色图标 + 名称 + 右侧等宽数据排开；色彩严格收敛到真实图标与产品内容本身。',
+        '4. 克制质感与灵气：绝大多数卡片靠纯白与 #F5F5F5 明度差分层，只把极柔和投影留给核心产品预览浮窗；辅以轻巧的圆钮切换和微交互，整体清爽、透气、耐看。'
+      ].join('\n');
+
+      function copyText(text, msg) {
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(text).then(() => showToast(msg)).catch(() => fallbackCopy(text, msg));
+        } else {
+          fallbackCopy(text, msg);
+        }
+      }
+
+      function fallbackCopy(text, msg) {
+        const ta = document.createElement('textarea');
+        ta.value = text;
+        ta.style.cssText = 'position:fixed;opacity:0;';
+        document.body.appendChild(ta);
+        ta.select();
+        try { document.execCommand('copy'); showToast(msg); } catch (e) {}
+        ta.remove();
+      }
+
+      ['navCopyBtn', 'heroCopyBtn', 'stageCopyBtn', 'sheetCopy'].forEach(id => {
+        document.getElementById(id).addEventListener('click', () => copyText(ultraCleanPrompt, '已复制极简纯白审美提示词'));
+      });
+
+      /* ------------------------------------------------------------------
+         1. Hero Tilted Showcase Carousel
+         ------------------------------------------------------------------ */
+      const slides = Array.from(document.querySelectorAll('.showcase-slide'));
+      let head = 0;
+
+      function renderSlides() {
+        const n = slides.length;
+        slides.forEach((s, i) => {
+          s.dataset.pos = String((i - head + n) % n);
+        });
+      }
+
+      function stepSlide(delta) {
+        head = (head + delta + slides.length) % slides.length;
+        renderSlides();
+      }
+
+      document.getElementById('prevSlide').addEventListener('click', () => stepSlide(-1));
+      document.getElementById('nextSlide').addEventListener('click', () => stepSlide(1));
+      slides.forEach(s => {
+        s.addEventListener('click', () => {
+          const idx = Number(s.dataset.slide);
+          if (idx === head) stepSlide(1);
+          else { head = idx; renderSlides(); }
+        });
+      });
+
+      /* Subtle interactive eyes follow pointer */
+      const pupils = Array.from(document.querySelectorAll('.pupil'));
+      if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+        window.addEventListener('pointermove', (e) => {
+          const nx = (e.clientX / window.innerWidth - 0.5) * 4;
+          const ny = (e.clientY / window.innerHeight - 0.5) * 4;
+          if (pupils[0]) { pupils[0].setAttribute('cx', String(13 + nx)); pupils[0].setAttribute('cy', String(16 + ny)); }
+          if (pupils[1]) { pupils[1].setAttribute('cx', String(31 + nx)); pupils[1].setAttribute('cy', String(16 + ny)); }
+        }, { passive: true });
+      }
+
+      /* ------------------------------------------------------------------
+         2. Spotlight + Borderless 2-Column Ranked Board Data
+         ------------------------------------------------------------------ */
+      const boards = {
+        projects: {
+          spot: {
+            tag: '重点打磨',
+            iconBg: '#4E5B7C',
+            iconText: 'S',
+            title: 'Missher · DSH 插件矩阵',
+            desc: '围绕 DeepSeek Harness 构建的本地优先扩展集合：涵盖多角色编排、长期记忆、上下文压缩与单列叙事渲染，全部经过真实宿主闭环验收。',
+            author: 'local-first · macOS',
+            stat: '8 个核心模块',
+            specs: [['定位', 'AI 工作流基建'], ['运行方式', '本地宿主优先'], ['验收标准', '实机逐屏核验'], ['设计基调', '原生极简一致']]
+          },
+          items: [
+            { n: '01', bg: '#3B82F6', ch: 'S', name: 'SuperAgent 工作台', sub: '多角色编排 · 流程图与团队协同', stat: 'v2.0.42' },
+            { n: '02', bg: '#6366F1', ch: 'M', name: 'DSH Memory Native', sub: '本地长期记忆与 Obsidian 双向沉淀', stat: 'v1.13.3' },
+            { n: '03', bg: '#10B981', ch: 'C', name: 'Context Manager', sub: 'Rust/WASM 压缩 · 上下文容量总览', stat: 'v1.0.14' },
+            { n: '04', bg: '#1C1C1E', ch: 'R', name: 'Output Renderer', sub: '单列叙事时间线 · 绝对 10px 净空', stat: 'v1.2.4' },
+            { n: '05', bg: '#0EA5E9', ch: 'V', name: 'FFACG Verify', sub: '展会现场证件核验与摊位发证台', stat: 'V17.0' },
+            { n: '06', bg: '#F59E0B', ch: 'H', name: 'MacHelper 原生版', sub: '菜单栏电池、功率与充电上限控制', stat: 'macOS' },
+            { n: '07', bg: '#EC4899', ch: 'E', name: 'Media@Missher', sub: '多平台社媒采集与 IP 运营闭环', stat: 'v17.0' },
+            { n: '08', bg: '#7C5CFA', ch: 'D', name: 'Session Bridge', sub: '跨会话上下文桥接与工作区维护', stat: 'v1.1.0' }
+          ]
+        },
+        aesthetics: {
+          spot: {
+            tag: '核心锚点',
+            iconBg: '#27272A',
+            iconText: '白',
+            title: '纯白留白 · 零特效负担',
+            desc: '真正让你一眼舒服的并不是堆满特效的炫技页，而是像 SkillHub 这样把 95% 画面交给纯白、软灰与炭黑，靠留白和排版比例自然显高级。',
+            author: 'skillhub.cn 校准',
+            stat: '#FFFFFF / #F5F5F5',
+            specs: [['画布底色', '#FFFFFF 纯白'], ['内容区块', '#F5F5F5 软灰'], ['锚点色', '#141414 炭黑'], ['标题字重', '500 · 紧字距']]
+          },
+          items: [
+            { n: '01', bg: '#18181B', ch: '头', name: '白透轻磨砂顶栏', sub: 'rgba(255,255,255,0.78) + blur(18px)', stat: '60px' },
+            { n: '02', bg: '#2563EB', ch: '字', name: '500 中等字重标题', sub: '紧字距 -0.035em · 轻盈不笨重', stat: '54px' },
+            { n: '03', bg: '#10B981', ch: '线', name: '去框化细线榜单', sub: '1px #ECECEF 分割 · 不乱套卡片壳', stat: '1px' },
+            { n: '04', bg: '#F59E0B', ch: '黑', name: '单张炭黑点阵主卡', sub: '压住整屏重心 · 提升明暗对比', stat: '#141414' },
+            { n: '05', bg: '#7C5CFA', ch: '灰', name: '无边框软灰大区块', sub: '#F5F5F5 平涂分区 · 零投影杂音', stat: '24px 圆角' },
+            { n: '06', bg: '#0EA5E9', ch: '色', name: '色彩只留给真实图标', sub: '容器保持中性 · 内容自然跳出来', stat: '5% 彩度' },
+            { n: '07', bg: '#EC4899', ch: '钮', name: '实心黑胶囊主按钮', sub: '#202020 全圆角 · 一眼找到主动作', stat: '9999px' },
+            { n: '08', bg: '#4B5563', ch: '空', name: '大胆留白与呼吸感', sub: '不填满每一像素 · 越看越耐看', stat: '零拥挤' }
+          ]
+        }
+      };
+
+      const boardGrid = document.getElementById('boardGrid');
+      const tabBtns = Array.from(document.querySelectorAll('.tab-btn'));
+
+      function renderBoard(key) {
+        const data = boards[key];
+        const s = data.spot;
+        boardGrid.innerHTML = `
+          <article class="spotlight-card" id="spotTrigger">
+            <div class="spot-tag">${s.tag}</div>
+            <div class="spot-icon" style="background:${s.iconBg}">${s.iconText}</div>
+            <h3 class="spot-title">${s.title}</h3>
+            <p class="spot-desc">${s.desc}</p>
+            <div class="spot-foot">
+              <span>${s.author}</span>
+              <strong>${s.stat}</strong>
+            </div>
+          </article>
+          <div class="rank-grid">
+            ${data.items.map((it, idx) => `
+              <div class="rank-item" data-board-key="${key}" data-item-idx="${idx}" tabindex="0" role="button">
+                <span class="rank-num">${it.n}</span>
+                <span class="rank-icon" style="background:${it.bg}">${it.ch}</span>
+                <div class="rank-meta">
+                  <span class="rank-name">${it.name}</span>
+                  <span class="rank-sub">${it.sub}</span>
+                </div>
+                <span class="rank-stat">${it.stat}</span>
+              </div>
+            `).join('')}
+          </div>
+        `;
+
+        document.getElementById('spotTrigger').addEventListener('click', () => {
+          openSheet(s.title, s.desc, s.specs);
+        });
+
+        boardGrid.querySelectorAll('.rank-item').forEach(el => {
+          const open = () => {
+            const it = boards[el.dataset.boardKey].items[Number(el.dataset.itemIdx)];
+            openSheet(it.name, `${it.sub}。在极简纯白界面中，这类高频条目去掉多余外框，仅靠 1px 细线与圆角彩色图标保持清晰扫描节奏。`, [
+              ['序号位次', it.n],
+              ['版本 / 规格', it.stat],
+              ['容器策略', '去框化 + 1px 细线'],
+              ['色彩职责', '仅图标承载识别色']
+            ]);
+          };
+          el.addEventListener('click', open);
+          el.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); open(); } });
+        });
+      }
+
+      tabBtns.forEach(btn => {
+        btn.addEventListener('click', () => {
+          tabBtns.forEach(b => b.setAttribute('aria-selected', String(b === btn)));
+          renderBoard(btn.dataset.board);
+        });
+      });
+
+      renderBoard('projects');
+
+      /* ------------------------------------------------------------------
+         3. Native <dialog> Sheet with Top-Layer Exit Fallback + Light Dismiss
+         ------------------------------------------------------------------ */
+      const sheet = document.getElementById('detailSheet');
+      const sheetTitle = document.getElementById('sheetTitle');
+      const sheetBody = document.getElementById('sheetBody');
+      const sheetSpecs = document.getElementById('sheetSpecs');
+
+      function openSheet(title, body, specs) {
+        sheetTitle.textContent = title;
+        sheetBody.textContent = body;
+        sheetSpecs.innerHTML = specs.map(([k, v]) => `<div class="sheet-spec"><span>${k}</span><code>${v}</code></div>`).join('');
+        sheet.removeAttribute('data-closing');
+        sheet.showModal();
+      }
+
+      let supportsDisplayTransition;
+      function canTransitionDisplay() {
+        if (supportsDisplayTransition !== undefined) return supportsDisplayTransition;
+        if (!window.CSS || !CSS.supports || !CSS.supports('transition-behavior', 'allow-discrete') || !document.body) return false;
+        const p = document.createElement('div');
+        p.style.cssText = 'transition: display 1s allow-discrete !important; display: block;';
+        document.body.appendChild(p);
+        getComputedStyle(p).display;
+        p.style.display = 'none';
+        supportsDisplayTransition = getComputedStyle(p).display === 'block';
+        p.remove();
+        return supportsDisplayTransition;
+      }
+
+      async function closeSheet() {
+        if (!sheet.open) return;
+        const nativeExit = Boolean(window.CSS && CSS.supports && CSS.supports('overlay', 'auto') && canTransitionDisplay());
+        if (!nativeExit) {
+          sheet.setAttribute('data-closing', '');
+          const anims = sheet.getAnimations ? sheet.getAnimations({ subtree: true }) : [];
+          if (anims.length) {
+            await Promise.race([Promise.allSettled(anims.map(a => a.finished)), new Promise(r => setTimeout(r, 350))]);
+          }
+          if (!sheet.hasAttribute('data-closing')) return;
+          sheet.removeAttribute('data-closing');
+        }
+        sheet.close();
+      }
+
+      sheet.addEventListener('cancel', (e) => { e.preventDefault(); closeSheet(); });
+      if (!('closedBy' in HTMLDialogElement.prototype)) {
+        sheet.addEventListener('click', (e) => {
+          if (e.target !== sheet) return;
+          const r = sheet.getBoundingClientRect();
+          if (!(r.top <= e.clientY && e.clientY <= r.top + r.height && r.left <= e.clientX && e.clientX <= r.left + r.width)) {
+            closeSheet();
+          }
+        });
+      }
+
+      document.getElementById('sheetClose').addEventListener('click', closeSheet);
+      document.getElementById('sheetDismiss').addEventListener('click', closeSheet);
+
+      document.getElementById('btnCompare').addEventListener('click', () => {
+        openSheet('黑白灰三阶色卡规范', '彻底告别满屏渐变雾与多余框线：整页只靠纯白画布、软灰区块和炭黑锚点拉开空间，彩色全部留给真实图标。', [
+          ['纯白画布', '#FFFFFF'],
+          ['软灰区块', '#F5F5F5'],
+          ['炭黑主按钮', '#202020'],
+          ['细分割线', '#ECECEF']
+        ]);
+      });
+
+      document.getElementById('btnAbout').addEventListener('click', () => {
+        openSheet('关于这份校准样板', '根据你给出的 skillhub.cn 参考重新校准：把上一版过重的液态玻璃和彩色块全部做减法，还原你真正觉得耐看、清爽、无负担的极简产品官网质感。', [
+          ['参考基准', 'skillhub.cn 视觉节奏'],
+          ['核心字重', '400 / 500 轻盈体系'],
+          ['卡片策略', '无框榜单 + 软灰大区'],
+          ['离线可用', '纯原生单文件 HTML']
+        ]);
+      });
+    })();
+  </script>
+</body>
+</html>

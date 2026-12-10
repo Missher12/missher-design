@@ -1,0 +1,788 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>暗调光学折射液态玻璃</title>
+<style>
+:root {
+  --ink: rgba(255, 255, 255, 0.94);
+  --ink-2: rgba(255, 255, 255, 0.58);
+  --ink-3: rgba(255, 255, 255, 0.36);
+  --card-bg: rgba(15, 16, 22, 0.56);
+  --card-solid: #111319;
+  --accent-red: #EF4444;
+  --accent-green: #22E556;
+  --accent-blue: #60A5FA;
+  --font: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "PingFang SC", sans-serif;
+  --mono: ui-monospace, "SF Mono", Menlo, monospace;
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body {
+  font-family: var(--font);
+  min-height: 100vh;
+  background: #07080F;
+  color: var(--ink);
+  overflow-x: hidden;
+  -webkit-font-smoothing: antialiased;
+  font-variant-numeric: tabular-nums;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 18px 16px 48px;
+  gap: 18px;
+  position: relative;
+}
+button, input { font: inherit; color: inherit; }
+button { cursor: pointer; border: none; background: none; }
+
+/* Realistic High-Contrast Diagonal Ribbon Wallpapers (so glass refraction shines!) */
+.wallpaper {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  overflow: hidden;
+  background: radial-gradient(circle at 22% 18%, #1C213D 0%, #0D0F1D 48%, #07080F 100%);
+  transition: background 320ms ease;
+}
+.wallpaper[data-wp="aurora"] {
+  background: radial-gradient(circle at 18% 22%, rgba(56,189,248,0.42), transparent 46%),
+              radial-gradient(circle at 82% 76%, rgba(168,85,247,0.44), transparent 48%),
+              radial-gradient(circle at 55% 88%, rgba(52,211,153,0.34), transparent 45%),
+              #090B14;
+}
+.wallpaper[data-wp="prism"] {
+  background: radial-gradient(circle at 75% 24%, rgba(96,165,250,0.36), transparent 45%),
+              radial-gradient(circle at 28% 82%, rgba(244,114,182,0.28), transparent 48%),
+              #0A0D18;
+}
+.wp-svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0.96;
+}
+
+/* Interactive Configurator Ribbon */
+.ctrl-bar {
+  position: relative;
+  z-index: 20;
+  width: min(920px, 100%);
+  padding: 9px 14px;
+  border-radius: 9999px;
+  background: rgba(16, 18, 28, 0.72);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  backdrop-filter: blur(24px) saturate(160%);
+  -webkit-backdrop-filter: blur(24px) saturate(160%);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+  box-shadow: inset 0 1px 0 rgba(255,255,255,0.18), 0 16px 36px rgba(0,0,0,0.45);
+}
+.ctrl-group { display: flex; align-items: center; gap: 7px; flex-wrap: wrap; }
+.seg {
+  display: inline-flex;
+  padding: 3px;
+  border-radius: 9999px;
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid rgba(255, 255, 255, 0.09);
+  gap: 2px;
+}
+.seg button {
+  height: 27px;
+  padding: 0 11px;
+  border-radius: 9999px;
+  font-size: 11.5px;
+  font-weight: 600;
+  color: rgba(255,255,255,0.62);
+  transition: background 160ms ease, color 160ms ease;
+}
+.seg button.active { background: rgba(255,255,255,0.92); color: #0B0D14; }
+.slider-wrap {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 11.5px;
+  color: rgba(255,255,255,0.72);
+  padding: 0 8px;
+}
+.slider-wrap input[type="range"] { width: 78px; accent-color: #60A5FA; }
+.copy-pill {
+  height: 30px;
+  padding: 0 12px;
+  border-radius: 9999px;
+  background: rgba(96, 165, 250, 0.2);
+  border: 1px solid rgba(147, 197, 253, 0.35);
+  font-size: 11.5px;
+  font-weight: 700;
+  color: #DBEAFE;
+  transition: background 150ms ease;
+}
+.copy-pill:hover { background: rgba(96, 165, 250, 0.35); }
+
+/* ========================================================================
+   TRUE OPTICAL REFRACTIVE LIQUID GLASS WINDOW SHELL
+   Mirrors macOS 26+ .glassEffect(.clear, in: RoundedRectangle(26, .continuous))
+   + 24-step smoothstep dark feathering + refractive bent-light bottom lens rim
+   ======================================================================== */
+.stage-wrap {
+  position: relative;
+  z-index: 10;
+  width: min(520px, 100%);
+  margin: 6px auto 0;
+}
+
+.lg-window {
+  position: relative;
+  border-radius: 28px;
+  overflow: hidden;
+  isolation: isolate;
+  box-shadow:
+    0 34px 80px -18px rgba(0, 0, 0, 0.78),
+    0 12px 28px -10px rgba(0, 0, 0, 0.55),
+    inset 0 0 0 1px rgba(255, 255, 255, 0.16);
+}
+
+/* Layer 1: Optical Clear Backdrop Glass (backdrop-filter blur + chromatic saturation) */
+.lg-backdrop {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  backdrop-filter: blur(22px) saturate(185%) brightness(1.06);
+  -webkit-backdrop-filter: blur(22px) saturate(185%) brightness(1.06);
+  transition: backdrop-filter 220ms ease;
+}
+
+/* Layer 2: Bent-Light Optical Edge Refraction Ring (simulating WindowServer SDF curved lens caustics) */
+.lg-refract-caustics {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  border-radius: 28px;
+  background:
+    radial-gradient(120% 24% at 62% 100%, rgba(196, 206, 255, 0.34), rgba(124, 138, 224, 0.12) 48%, transparent 74%),
+    radial-gradient(28% 58% at 100% 78%, rgba(188, 200, 255, 0.24), transparent 72%),
+    radial-gradient(24% 48% at 0% 82%, rgba(162, 180, 255, 0.16), transparent 72%);
+  mix-blend-mode: screen;
+}
+.lg-refract-svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 1;
+  pointer-events: none;
+  opacity: 0.78;
+}
+
+/* Layer 3: 24-Step Smoothstep Feathered Dark Gradient (Top solid charcoal -> Bottom clear optical glass) */
+.lg-feather {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  pointer-events: none;
+  transition: background 180ms ease;
+}
+
+/* Layer 4: Razor-Thin Specular Rim (0.8px inner continuous highlight) */
+.lg-rim {
+  position: absolute;
+  inset: 0;
+  z-index: 5;
+  pointer-events: none;
+  border-radius: 28px;
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.28),
+    inset 0 -1.5px 2px rgba(215, 225, 255, 0.26);
+}
+
+/* Reduce Transparency fallback mode */
+.lg-window.reduced .lg-backdrop { backdrop-filter: none; -webkit-backdrop-filter: none; }
+.lg-window.reduced .lg-refract-caustics,
+.lg-window.reduced .lg-refract-svg { opacity: 0; }
+.lg-window.reduced .lg-feather { background: #14161D !important; }
+
+/* Content inside Liquid Glass Window */
+.lg-content {
+  position: relative;
+  z-index: 4;
+  padding: 16px 18px 14px;
+  display: grid;
+  gap: 14px;
+}
+
+/* Top Chrome Capsules (.glassEffect(.clear) separated dark tint) */
+.top-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.glass-cap {
+  height: 28px;
+  padding: 0 11px;
+  border-radius: 9999px;
+  background: rgba(255, 255, 255, 0.08);
+  border: 0.5px solid rgba(255, 255, 255, 0.16);
+  box-shadow: inset 0 1px 0 rgba(255,255,255,0.16);
+  font-size: 12px;
+  font-weight: 600;
+  color: rgba(255,255,255,0.88);
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  transition: background 150ms ease, border-color 150ms ease;
+}
+.glass-cap:hover { background: rgba(255,255,255,0.14); border-color: rgba(255,255,255,0.28); }
+.glass-cir {
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.08);
+  border: 0.5px solid rgba(255, 255, 255, 0.16);
+  box-shadow: inset 0 1px 0 rgba(255,255,255,0.16);
+  display: grid;
+  place-items: center;
+  font-size: 12px;
+  color: rgba(255,255,255,0.86);
+}
+.glass-cir:hover { background: rgba(255,255,255,0.16); }
+
+/* Provider / Module Pill Strip */
+.pill-strip {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+.agent-pill {
+  height: 28px;
+  padding: 0 11px 0 6px;
+  border-radius: 9999px;
+  background: rgba(255, 255, 255, 0.06);
+  border: 0.5px solid rgba(255, 255, 255, 0.11);
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12px;
+  font-weight: 600;
+  color: rgba(255,255,255,0.72);
+  transition: background 160ms ease, color 160ms ease, border-color 160ms ease;
+}
+.agent-pill.active {
+  background: rgba(255, 255, 255, 0.15);
+  border-color: rgba(255, 255, 255, 0.28);
+  color: #FFFFFF;
+  box-shadow: inset 0 1px 0 rgba(255,255,255,0.24);
+}
+.p-dot {
+  width: 17px;
+  height: 17px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  font-size: 10px;
+  font-weight: 800;
+}
+
+.brand-line {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 14px;
+  font-weight: 700;
+}
+.brand-sq {
+  width: 20px;
+  height: 20px;
+  border-radius: 6px;
+  background: #FFFFFF;
+  color: #0B0D14;
+  display: grid;
+  place-items: center;
+  font-size: 11px;
+  font-weight: 900;
+}
+
+/* Top Split Row: Quota / Metric left + Account Metal Card right */
+.split-grid {
+  display: grid;
+  grid-template-columns: 1.55fr 1fr;
+  gap: 14px;
+  align-items: stretch;
+}
+.metric-block {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 4px 2px;
+}
+.row-sb { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }
+.lbl { font-size: 12px; color: var(--ink-2); font-weight: 500; }
+.lbl-s { font-size: 11px; color: var(--ink-3); }
+.big-num { font-size: 30px; font-weight: 800; letter-spacing: -0.03em; line-height: 1; }
+.prog-track {
+  height: 5px;
+  border-radius: 9999px;
+  background: rgba(255,255,255,0.12);
+  overflow: hidden;
+}
+.prog-track > i {
+  display: block;
+  height: 100%;
+  border-radius: 9999px;
+  transition: width 360ms cubic-bezier(0.22,1,0.36,1), background 200ms ease;
+}
+.tri-row {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+}
+.tri-row strong { display: block; font-size: 14px; font-weight: 700; margin-top: 2px; }
+
+/* Restrained Dark Translucent Inner Card (NO double-refraction haze!) */
+.inner-card {
+  background: var(--card-bg);
+  border-radius: 16px;
+  padding: 13px 14px;
+  border: 0.5px solid rgba(255, 255, 255, 0.12);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.14);
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 10px;
+}
+.metal-chip {
+  width: 46px;
+  height: 30px;
+  border-radius: 7px;
+  background: linear-gradient(135deg, #F8FAFC 0%, #CBD5E1 48%, #E2E8F0 72%, #94A3B8 100%);
+  box-shadow: inset 0 1px 0 #FFFFFF, 0 4px 12px rgba(0,0,0,0.35);
+  display: grid;
+  place-items: center;
+  color: #334155;
+  font-size: 13px;
+  font-weight: 900;
+}
+
+/* Borderless Crisp Sparkline Cost Section (Zero glass on chart bars!) */
+.cost-row {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  gap: 14px;
+  align-items: end;
+  padding: 6px 2px;
+}
+.bars {
+  display: grid;
+  grid-template-columns: repeat(22, minmax(0, 1fr));
+  gap: 3px;
+  align-items: end;
+  height: 52px;
+}
+.bars i {
+  display: block;
+  border-radius: 3px 3px 1.5px 1.5px;
+  background: rgba(255, 255, 255, 0.24);
+  transition: height 320ms cubic-bezier(0.22,1,0.36,1);
+}
+.bars i.hi { background: rgba(255, 255, 255, 0.90); }
+.bars i.mid { background: rgba(255, 255, 255, 0.52); }
+
+/* Activity Heatmap (Pure Crisp Cells — Zero Glass Blur) */
+.heat-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+}
+.heat-grid {
+  display: grid;
+  grid-template-columns: repeat(28, minmax(0, 1fr));
+  gap: 3px;
+  margin-top: 8px;
+}
+.heat-grid i {
+  aspect-ratio: 1;
+  border-radius: 2.5px;
+  background: rgba(255, 255, 255, 0.08);
+  display: block;
+}
+.heat-grid i.l1 { background: rgba(255, 255, 255, 0.22); }
+.heat-grid i.l2 { background: rgba(255, 255, 255, 0.48); }
+.heat-grid i.l3 { background: rgba(255, 255, 255, 0.88); }
+.months {
+  display: flex;
+  justify-content: space-between;
+  font-size: 10px;
+  color: var(--ink-3);
+  margin-top: 6px;
+}
+
+.foot-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding-top: 4px;
+}
+
+/* Spec Caption Card below */
+.spec-note {
+  position: relative;
+  z-index: 10;
+  width: min(520px, 100%);
+  padding: 12px 15px;
+  border-radius: 18px;
+  background: rgba(14, 16, 24, 0.66);
+  border: 1px solid rgba(255,255,255,0.1);
+  backdrop-filter: blur(18px);
+  font-size: 12px;
+  color: rgba(255,255,255,0.72);
+  line-height: 1.55;
+}
+.spec-note code {
+  font-family: var(--mono);
+  font-size: 11px;
+  padding: 1px 6px;
+  border-radius: 5px;
+  background: rgba(255,255,255,0.09);
+  color: #BFDBFE;
+}
+
+.toast {
+  position: fixed; left: 50%; bottom: 20px; transform: translateX(-50%) translateY(12px);
+  background: #FFFFFF; color: #090B12; padding: 9px 16px; border-radius: 9999px;
+  font-size: 12.5px; font-weight: 700; opacity: 0; pointer-events: none;
+  transition: opacity 180ms ease, transform 180ms ease; z-index: 60;
+}
+.toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+@media (max-width: 560px) {
+  .ctrl-bar { border-radius: 22px; }
+  .split-grid { grid-template-columns: minmax(0, 1fr); }
+  .cost-row { grid-template-columns: minmax(0, 1fr); }
+  .heat-grid { grid-template-columns: repeat(16, minmax(0, 1fr)); }
+}
+</style>
+</head>
+<body>
+
+<!-- High-contrast wallpaper with glowing diagonal ribbon for true optical glass refraction -->
+<div class="wallpaper" id="wallpaper" data-wp="ribbon" aria-hidden="true">
+  <svg class="wp-svg" viewBox="0 0 1440 900" preserveAspectRatio="xMidYMid slice">
+    <defs>
+      <linearGradient id="beam1" x1="0" y1="1" x2="1" y2="0">
+        <stop offset="0%" stop-color="#312E81" stop-opacity="0.1"/>
+        <stop offset="45%" stop-color="#C7D2FE" stop-opacity="0.88"/>
+        <stop offset="70%" stop-color="#E0E7FF" stop-opacity="0.95"/>
+        <stop offset="100%" stop-color="#4338CA" stop-opacity="0.1"/>
+      </linearGradient>
+      <filter id="glow" x="-20%" y="-20%" width="140%" height="140%">
+        <feGaussianBlur stdDeviation="12" result="b"/>
+        <feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
+      </filter>
+    </defs>
+    <!-- Glowing diagonal structural glass ribbons matching macOS dark wallpaper -->
+    <path d="M-80 860 L1180 340 L1520 510 L260 1020 Z" fill="rgba(79,70,229,0.12)"/>
+    <path d="M-40 845 L1190 335" stroke="url(#beam1)" stroke-width="5" filter="url(#glow)" fill="none"/>
+    <path d="M-40 845 L1190 335" stroke="#EEF2FF" stroke-width="1.6" fill="none"/>
+    <path d="M360 980 L1500 500" stroke="url(#beam1)" stroke-width="4" filter="url(#glow)" fill="none"/>
+    <path d="M360 980 L1500 500" stroke="#E0E7FF" stroke-width="1.3" fill="none"/>
+    <circle cx="140" cy="340" r="210" fill="none" stroke="rgba(165,180,252,0.14)" stroke-width="16"/>
+  </svg>
+</div>
+
+<!-- Live Control Bar -->
+<div class="ctrl-bar">
+  <div class="ctrl-group">
+    <div class="seg" id="sceneSeg" role="tablist" aria-label="切换展示场景">
+      <button type="button" class="active" data-scene="quota">AI 用量监控</button>
+      <button type="button" data-scene="machelper">MacHelper 系统监控</button>
+    </div>
+    <div class="seg" id="wpSeg" role="tablist" aria-label="切换背景壁纸">
+      <button type="button" class="active" data-wp="ribbon">深紫斜光</button>
+      <button type="button" data-wp="aurora">极光流体</button>
+      <button type="button" data-wp="prism">棱镜蓝紫</button>
+    </div>
+  </div>
+  <div class="ctrl-group">
+    <label class="slider-wrap">
+      <span>通透</span>
+      <input type="range" id="degreeRng" min="20" max="80" value="54">
+    </label>
+    <button type="button" class="glass-cap" id="reduceBtn" style="height:28px;">减少透明度: 关</button>
+    <button type="button" class="copy-pill" id="copySwiftBtn">复制提示词</button>
+  </div>
+</div>
+
+<!-- Main Dark Optical Refractive Liquid Glass Floating Panel -->
+<main class="stage-wrap">
+  <section class="lg-window" id="lgWindow">
+    <div class="lg-backdrop"></div>
+    <div class="lg-refract-caustics"></div>
+    <!-- Bent optical caustic wave mimicking WindowServer continuous-corner lens bending -->
+    <svg class="lg-refract-svg" viewBox="0 0 520 560" preserveAspectRatio="none" aria-hidden="true">
+      <defs>
+        <linearGradient id="causticLine" x1="0" y1="0" x2="1" y2="0">
+          <stop offset="0%" stop-color="rgba(199,210,254,0)"/>
+          <stop offset="35%" stop-color="rgba(224,231,255,0.52)"/>
+          <stop offset="68%" stop-color="rgba(255,255,255,0.75)"/>
+          <stop offset="100%" stop-color="rgba(165,180,252,0)"/>
+        </linearGradient>
+        <filter id="softRefract"><feGaussianBlur stdDeviation="2.4"/></filter>
+      </defs>
+      <path d="M 160 554 Q 250 515 390 482 T 518 430" fill="none" stroke="url(#causticLine)" stroke-width="4.5" filter="url(#softRefract)"/>
+      <path d="M 178 556 Q 275 524 415 488 T 518 446" fill="none" stroke="rgba(255,255,255,0.42)" stroke-width="1.2"/>
+    </svg>
+    <div class="lg-feather" id="lgFeather"></div>
+    <div class="lg-rim"></div>
+
+    <div class="lg-content">
+      <div class="top-row">
+        <button type="button" class="glass-cap" id="backCap">‹ 返回任务</button>
+        <div style="display:flex;gap:6px;">
+          <button type="button" class="glass-cir" title="置顶窗口">📌</button>
+          <button type="button" class="glass-cir" title="收起面板">⌃</button>
+        </div>
+      </div>
+
+      <div class="pill-strip" id="pillStrip"></div>
+
+      <div class="brand-line">
+        <span class="brand-sq" id="activeSq">C</span>
+        <span id="activeTitle">Codex</span>
+      </div>
+
+      <div class="split-grid">
+        <div class="metric-block">
+          <div class="row-sb">
+            <span class="lbl" id="mLabel">每周额度</span>
+            <span class="lbl-s" id="mReset">4天21时重置</span>
+          </div>
+          <div class="row-sb">
+            <div><span class="big-num" id="mBig">4%</span> <span class="lbl-s" id="mSub">剩余</span></div>
+            <span class="lbl-s" id="mUsed">已用 96%</span>
+          </div>
+          <div class="prog-track"><i id="mBar" style="width:12%;background:#EF4444;"></i></div>
+          <div class="tri-row">
+            <div><span class="lbl-s" id="t1Lbl">近 1 天 Tokens</span><strong id="t1Val">136M</strong></div>
+            <div><span class="lbl-s" id="t2Lbl">30 天 Tokens</span><strong id="t2Val">2.7B</strong></div>
+            <div><span class="lbl-s" id="t3Lbl">累计 Tokens</span><strong id="t3Val">14.6B</strong></div>
+          </div>
+        </div>
+
+        <div class="inner-card">
+          <div>
+            <div class="lbl-s" id="accTop">账户</div>
+            <strong style="font-size:16px;display:block;margin-top:2px;" id="accTier">Pro 100</strong>
+          </div>
+          <div class="row-sb"><span class="lbl-s" id="accSubLbl">积分</span><strong style="font-size:13px;" id="accSubVal">0</strong></div>
+          <div class="row-sb" style="align-items:flex-end;">
+            <span class="metal-chip">✦</span>
+            <div style="text-align:right;">
+              <div class="lbl-s" id="accFootLbl">额度重置</div>
+              <strong style="font-size:13px;" id="accFootVal">2次</strong>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="cost-row">
+        <div>
+          <div class="lbl" id="cLeftLbl">成本估算</div>
+          <strong style="font-size:18px;display:block;margin-top:2px;" id="cLeftVal">$1,345</strong>
+          <div class="lbl-s" id="cLeftSub">近 30 天</div>
+        </div>
+        <div class="bars" id="barsBox"></div>
+        <div style="text-align:right;">
+          <div class="lbl-s" id="cRightLbl">近 1 天</div>
+          <strong style="font-size:16px;display:block;margin-top:2px;" id="cRightVal">$68.00</strong>
+          <div class="lbl-s" id="cRightSub">估算值</div>
+        </div>
+      </div>
+
+      <div>
+        <div class="heat-head">
+          <span class="lbl" id="heatTitle">Token 活动</span>
+          <div class="seg" id="heatSeg" style="padding:2px;">
+            <button type="button" class="active" style="height:22px;padding:0 9px;font-size:10.5px;" data-h="day">每天</button>
+            <button type="button" style="height:22px;padding:0 9px;font-size:10.5px;" data-h="week">每周</button>
+            <button type="button" style="height:22px;padding:0 9px;font-size:10.5px;" data-h="all">累计</button>
+          </div>
+        </div>
+        <div class="heat-grid" id="heatGrid"></div>
+        <div class="months"><span>4月</span><span>5月</span><span>6月</span><span>7月</span><span>8月</span><span>9月</span><span>10月</span><span>11月</span></div>
+      </div>
+
+      <div class="foot-row">
+        <span class="lbl-s" id="updateTxt">更新于 20:27</span>
+        <div style="display:flex;gap:6px;">
+          <button type="button" class="glass-cir" id="refreshBtn" title="刷新数据">↻</button>
+          <button type="button" class="glass-cir" title="面板设置">⚙</button>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<div class="spec-note">
+  <strong>核心实现秘诀：</strong>外窗使用解析级连续超圆角 <code>RoundedRectangle(cornerRadius: 24, style: .continuous)</code> 搭配 <code>.glassEffect(.clear)</code>（禁止用 <code>.regular</code> 或带尖角自定义 Path），上方叠加 24 阶 smoothstep 暗色羽化渐变，底部露出真实壁纸光学折射，内部卡片用暗透 0.5pt 微边，图表柱条保持纯净无玻璃。
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+const toastEl = document.getElementById('toast');
+let tt;
+function toast(m) { toastEl.textContent = m; toastEl.classList.add('show'); clearTimeout(tt); tt = setTimeout(() => toastEl.classList.remove('show'), 2100); }
+
+// Exact 24-step smoothstep dark feathering algorithm (matches macOS 26+ Liquid Glass floor fade)
+const featherEl = document.getElementById('lgFeather');
+function applyFeather(degreeVal) {
+  const d = Math.min(0.8, Math.max(0.2, degreeVal / 100));
+  const floor = 0.24;
+  const u = (0.8 - d) / 0.6;
+  const blackEnd = 0.06 + Math.pow(u, 1.35) * 0.58;
+  const fadeEnd = 0.68 + u * 0.28;
+  const exp = 2.0 - u * 0.6;
+  const stops = [`rgba(10,11,16,0.92) 0%`];
+  for (let i = 0; i <= 24; i++) {
+    const t = i / 24;
+    const smooth = t * t * (3 - 2 * t);
+    const weight = Math.pow(1 - smooth, exp);
+    const op = floor + (0.90 - floor) * weight;
+    const loc = ((blackEnd + (fadeEnd - blackEnd) * t) * 100).toFixed(1);
+    stops.push(`rgba(10,11,16,${op.toFixed(3)}) ${loc}%`);
+  }
+  stops.push(`rgba(10,11,16,${floor}) 100%`);
+  featherEl.style.background = `linear-gradient(180deg, ${stops.join(', ')})`;
+}
+const degreeRng = document.getElementById('degreeRng');
+applyFeather(Number(degreeRng.value));
+degreeRng.addEventListener('input', () => applyFeather(Number(degreeRng.value)));
+
+// Data sets: Quota Monitoring vs MacHelper System Utility Preview
+const SCENES = {
+  quota: {
+    back: '‹ 返回任务',
+    pills: [
+      { id: 'codex', sq: 'C', bg: '#FFFFFF', fg: '#0B0D14', name: 'Codex', mLabel: '每周额度', mReset: '4天21时重置', mBig: '4%', mSub: '剩余', mUsed: '已用 96%', barW: 12, barC: '#EF4444', t1L: '近 1 天 Tokens', t1V: '136M', t2L: '30 天 Tokens', t2V: '2.7B', t3L: '累计 Tokens', t3V: '14.6B', accTop: '账户', accTier: 'Pro 100', accSL: '积分', accSV: '0', accFL: '额度重置', accFV: '2次', cLL: '成本估算', cLV: '$1,345', cLS: '近 30 天', cRL: '近 1 天', cRV: '$68.00', cRS: '估算值', hT: 'Token 活动', bars: [8,12,10,32,14,42,46,16,30,12,56,42,68,20,86,80,18,40,56,24,18,12] },
+      { id: 'claude', sq: '✳', bg: '#E07A5F', fg: '#FFF', name: '主引擎集群', mLabel: '每周额度', mReset: '6天14时重置', mBig: '86%', mSub: '剩余', mUsed: '已用 14%', barW: 86, barC: '#22E556', t1L: '近 1 天 Tokens', t1V: '42.4M', t2L: '30 天 Tokens', t2V: '980M', t3L: '累计 Tokens', t3V: '6.2B', accTop: '账户', accTier: 'Max 5x', accSL: '积分', accSV: '1,240', accFL: '额度重置', accFV: '1次', cLL: '成本估算', cLV: '$412', cLS: '近 30 天', cRL: '近 1 天', cRV: '$14.20', cRS: '估算值', hT: 'Token 活动', bars: [22,34,28,46,52,38,64,72,48,58,66,44,82,76,54,48,62,70,58,42,36,28] },
+      { id: 'agy', sq: 'A', bg: '#38BDF8', fg: '#071320', name: 'Antigravity', mLabel: '每周额度', mReset: '5天08时重置', mBig: '92%', mSub: '剩余', mUsed: '已用 8%', barW: 92, barC: '#22E556', t1L: '近 1 天 Tokens', t1V: '19.8M', t2L: '30 天 Tokens', t2V: '640M', t3L: '累计 Tokens', t3V: '3.9B', accTop: '账户', accTier: 'Studio Pro', accSL: '积分', accSV: '860', accFL: '额度重置', accFV: '0次', cLL: '成本估算', cLV: '$218', cLS: '近 30 天', cRL: '近 1 天', cRV: '$8.40', cRS: '估算值', hT: 'Token 活动', bars: [14,18,26,32,28,44,38,52,60,48,42,56,64,70,58,46,52,40,48,36,30,24] }
+    ]
+  },
+  machelper: {
+    back: '‹ 系统概览',
+    pills: [
+      { id: 'bat', sq: '⚡', bg: '#22E556', fg: '#07130B', name: '电池与供电', mLabel: '电池健康与电量', mReset: '已接入电源 · 保护上限 80%', mBig: '80%', mSub: '已锁定', mUsed: '循环 142 次', barW: 80, barC: '#22E556', t1L: '实时功耗', t1V: '14.2 W', t2L: '电池温度', t2V: '32.4°C', t3L: '最大容量', t3V: '98.6%', accTop: '供电策略', accTier: '充电上限 80%', accSL: '适配器', accSV: '96W PD', accFL: '风扇转速', accFV: '1,420 RPM', cLL: '实时网速峰值', cLV: '148 MB/s', cLS: '近 60 秒', cRL: '当前下行', cRV: '24.6 MB/s', cRS: 'Wi-Fi 6E', hT: 'CPU / 热负载历史', bars: [24,30,28,44,52,64,48,36,40,72,88,62,46,38,54,68,52,44,34,42,38,28] },
+      { id: 'net', sq: '⇅', bg: '#60A5FA', fg: '#07111F', name: '网络遥测', mLabel: '通道健康与延迟', mReset: '千兆直连 · 丢包 0.0%', mBig: '12ms', mSub: 'P50', mUsed: '上行 18.4 MB/s', barW: 72, barC: '#60A5FA', t1L: '今日下行', t1V: '14.8 GB', t2L: '今日上行', t2V: '2.6 GB', t3L: '活跃连接', t3V: '186', accTop: '接口状态', accTier: 'en0 · Wi-Fi', accSL: '内网地址', accSV: '192.168.1.24', accFL: 'DNS 响应', accFV: '8 ms', cLL: '带宽吞吐分布', cLV: '286 Mbps', cLS: '近 10 分钟', cRL: '瞬时速率', cRV: '42.1 Mbps', cRS: '稳定', hT: '网络负载活跃度', bars: [18,22,40,56,74,62,48,34,28,46,66,82,90,64,52,40,36,48,58,44,32,26] },
+      { id: 'fan', sq: '❖', bg: '#F59E0B', fg: '#160E03', name: '温控与风扇', mLabel: 'SoC 封装温度', mReset: '静音温控曲线运行中', mBig: '44°C', mSub: '凉爽', mUsed: '双风扇平衡', barW: 44, barC: '#34D399', t1L: 'CPU 温度', t1V: '44.1°C', t2L: 'GPU 温度', t2V: '41.8°C', t3L: '左 / 右风扇', t3V: '1420 RPM', accTop: '温控方案', accTier: '智能静音', accSL: '内存压力', accSV: '38%', accFL: '散热余量', accFV: '充足', cLL: '整机散热功率', cLV: '18.6 W', cLS: '平均负载', cRL: '峰值功率', cRV: '34.2 W', cRS: '正常', hT: '散热与负载热力', bars: [26,28,32,36,42,48,54,46,40,38,44,52,60,56,48,42,38,34,36,40,34,30] }
+    ]
+  }
+};
+
+let curScene = 'quota', curPillIdx = 0;
+function renderScene() {
+  const sc = SCENES[curScene];
+  document.getElementById('backCap').textContent = sc.back;
+  document.getElementById('pillStrip').innerHTML = sc.pills.map((p, idx) => `
+    <button type="button" class="agent-pill ${idx === curPillIdx ? 'active' : ''}" data-idx="${idx}">
+      <span class="p-dot" style="background:${p.bg};color:${p.fg};">${p.sq}</span>
+      <span>${p.name}</span>
+    </button>
+  `).join('');
+  const p = sc.pills[curPillIdx] || sc.pills[0];
+  document.getElementById('activeSq').textContent = p.sq;
+  document.getElementById('activeSq').style.background = p.bg;
+  document.getElementById('activeSq').style.color = p.fg;
+  document.getElementById('activeTitle').textContent = p.name;
+  document.getElementById('mLabel').textContent = p.mLabel;
+  document.getElementById('mReset').textContent = p.mReset;
+  document.getElementById('mBig').textContent = p.mBig;
+  document.getElementById('mSub').textContent = p.mSub;
+  document.getElementById('mUsed').textContent = p.mUsed;
+  const bar = document.getElementById('mBar');
+  bar.style.width = p.barW + '%';
+  bar.style.background = p.barC;
+  document.getElementById('t1Lbl').textContent = p.t1L; document.getElementById('t1Val').textContent = p.t1V;
+  document.getElementById('t2Lbl').textContent = p.t2L; document.getElementById('t2Val').textContent = p.t2V;
+  document.getElementById('t3Lbl').textContent = p.t3L; document.getElementById('t3Val').textContent = p.t3V;
+  document.getElementById('accTop').textContent = p.accTop; document.getElementById('accTier').textContent = p.accTier;
+  document.getElementById('accSubLbl').textContent = p.accSL; document.getElementById('accSubVal').textContent = p.accSV;
+  document.getElementById('accFootLbl').textContent = p.accFL; document.getElementById('accFootVal').textContent = p.accFV;
+  document.getElementById('cLeftLbl').textContent = p.cLL; document.getElementById('cLeftVal').textContent = p.cLV; document.getElementById('cLeftSub').textContent = p.cLS;
+  document.getElementById('cRightLbl').textContent = p.cRL; document.getElementById('cRightVal').textContent = p.cRV; document.getElementById('cRightSub').textContent = p.cRS;
+  document.getElementById('heatTitle').textContent = p.hT;
+  const maxB = Math.max(...p.bars);
+  document.getElementById('barsBox').innerHTML = p.bars.map(v => {
+    const cls = v > maxB * 0.72 ? 'hi' : v > maxB * 0.42 ? 'mid' : '';
+    return `<i class="${cls}" style="height:${Math.max(10, Math.round((v / maxB) * 100))}%"></i>`;
+  }).join('');
+}
+
+function renderHeat(seed = 1) {
+  const cells = [];
+  for (let i = 0; i < 168; i++) {
+    const col = i % 28;
+    const density = col < 6 ? 0.12 : col < 14 ? 0.45 : 0.78;
+    const v = ((Math.sin(i * 1.7 + seed * 3.1) + 1) * 0.5) * density;
+    const cls = v > 0.62 ? 'l3' : v > 0.36 ? 'l2' : v > 0.16 ? 'l1' : '';
+    cells.push(`<i class="${cls}"></i>`);
+  }
+  document.getElementById('heatGrid').innerHTML = cells.join('');
+}
+
+renderScene();
+renderHeat(1);
+
+document.getElementById('pillStrip').addEventListener('click', e => {
+  const b = e.target.closest('[data-idx]');
+  if (!b) return;
+  curPillIdx = Number(b.dataset.idx);
+  renderScene();
+  renderHeat(curPillIdx + 1);
+});
+document.querySelectorAll('#sceneSeg button').forEach(btn => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('#sceneSeg button').forEach(b => b.classList.toggle('active', b === btn));
+    curScene = btn.dataset.scene;
+    curPillIdx = 0;
+    renderScene();
+    renderHeat(curScene === 'machelper' ? 5 : 1);
+  });
+});
+document.querySelectorAll('#wpSeg button').forEach(btn => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('#wpSeg button').forEach(b => b.classList.toggle('active', b === btn));
+    document.getElementById('wallpaper').dataset.wp = btn.dataset.wp;
+  });
+});
+document.querySelectorAll('#heatSeg button').forEach((btn, idx) => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('#heatSeg button').forEach(b => b.classList.toggle('active', b === btn));
+    renderHeat(idx + 3);
+  });
+});
+document.getElementById('reduceBtn').addEventListener('click', function () {
+  const on = document.getElementById('lgWindow').classList.toggle('reduced');
+  this.textContent = on ? '减少透明度: 开' : '减少透明度: 关';
+});
+document.getElementById('refreshBtn').addEventListener('click', () => {
+  const now = new Date();
+  document.getElementById('updateTxt').textContent = `更新于 ${String(now.getHours()).padStart(2,'0')}:${String(now.getMinutes()).padStart(2,'0')}`;
+  toast('已刷新实时光学玻璃面板数据 ✓');
+});
+document.getElementById('copySwiftBtn').addEventListener('click', () => {
+  const txt = `请严格实现 macOS 26+ 原生解析级暗调光学折射液态玻璃：外窗使用 RoundedRectangle(cornerRadius: 24, style: .continuous) + .glassEffect(.clear, in: bodyShape)（禁止 .regular 与尖角 Path），上叠 24 阶 smoothstep 暗色羽化渐变，内卡使用 Color(white: 0.06, opacity: 0.56) + 0.5pt 顶高光细边，图表与热力格纯净无玻璃。`;
+  navigator.clipboard?.writeText(txt).catch(() => {});
+  toast('已复制 macOS 26+ SwiftUI 液态玻璃提示词 ✓');
+});
+</script>
+</body>
+</html>

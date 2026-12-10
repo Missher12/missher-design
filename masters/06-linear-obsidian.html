@@ -1,0 +1,296 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>06 · 曜石双框暗夜玻璃面板（Obsidian Double-Bezel Dashboard）</title>
+<style>
+:root {
+  --bg: #0D0F14;
+  --bezel: #13161E;
+  --surface: #181C26;
+  --well: #1E2433;
+  --border: rgba(255, 255, 255, 0.075);
+  --border-hi: rgba(255, 255, 255, 0.13);
+  --rim: rgba(255, 255, 255, 0.09);
+
+  --ink-1: #F3F6FC;
+  --ink-2: #9EAAC0;
+  --ink-3: #68758E;
+
+  --blue: #0A84FF;
+  --blue-soft: rgba(10, 132, 255, 0.16);
+  --green: #32D74B;
+  --green-soft: rgba(50, 215, 75, 0.14);
+  --amber: #FFD60A;
+  --amber-soft: rgba(255, 214, 10, 0.14);
+
+  /* Exact concentric double-bezel geometry: 28 - 10 = 18 */
+  --r-outer: 28px;
+  --pad-bezel: 10px;
+  --r-inner: max(0px, calc(var(--r-outer) - var(--pad-bezel)));
+  --ease: cubic-bezier(0.22, 1, 0.36, 1);
+  --font-sans: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Inter", "PingFang SC", sans-serif;
+  --font-mono: ui-monospace, "SF Mono", Menlo, monospace;
+  color-scheme: dark;
+}
+
+* { box-sizing: border-box; margin: 0; }
+body {
+  font-family: var(--font-sans);
+  background-color: var(--bg);
+  background-image:
+    radial-gradient(50% 45% at 15% 6%, rgba(10, 132, 255, 0.14), transparent 68%),
+    radial-gradient(45% 45% at 88% 12%, rgba(124, 92, 255, 0.11), transparent 68%);
+  background-attachment: fixed;
+  color: var(--ink-1);
+  min-height: 100vh;
+  font-size: 14px;
+  line-height: 1.55;
+  overflow-x: hidden;
+  -webkit-font-smoothing: antialiased;
+  font-variant-numeric: tabular-nums;
+}
+button, input { font: inherit; color: inherit; border: 0; background: none; }
+button { cursor: pointer; }
+
+.shell {
+  max-width: 1280px;
+  margin: 0 auto;
+  padding: 20px clamp(16px, 3vw, 36px) 56px;
+  display: grid;
+  gap: 20px;
+}
+
+/* Frosted Floating Dark Topbar */
+.topbar {
+  background: rgba(19, 22, 30, 0.84);
+  backdrop-filter: blur(22px);
+  border: 1px solid var(--border);
+  box-shadow: inset 0 1px 0 var(--rim), 0 18px 42px -20px rgba(0, 0, 0, 0.65);
+  border-radius: 9999px;
+  padding: 8px 10px 8px 18px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  flex-wrap: wrap;
+}
+.brand { display: flex; align-items: center; gap: 10px; font-weight: 700; }
+.orb {
+  width: 30px;
+  height: 30px;
+  border-radius: 10px;
+  background: var(--blue);
+  display: grid;
+  place-items: center;
+  font-family: var(--font-mono);
+  font-size: 12px;
+  font-weight: 800;
+}
+.seg {
+  display: inline-flex;
+  padding: 3px;
+  border-radius: 9999px;
+  background: rgba(255, 255, 255, 0.05);
+  gap: 2px;
+}
+.seg button {
+  height: 32px;
+  padding: 0 16px;
+  border-radius: 9999px;
+  font-size: 13px;
+  color: var(--ink-2);
+  transition: all 180ms var(--ease);
+}
+.seg button.active { background: #F3F6FC; color: #0B0F19; font-weight: 600; }
+.blue-cta {
+  height: 36px;
+  padding: 0 16px;
+  border-radius: 9999px;
+  background: var(--blue);
+  color: #FFFFFF;
+  font-size: 13px;
+  font-weight: 600;
+  box-shadow: 0 8px 20px -8px rgba(10, 132, 255, 0.65);
+}
+
+/* Signature Concentric Double-Bezel Dark Cards (Libraries.dev + Apple Pro aesthetic) */
+.kpi-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; }
+.bezel-card {
+  background: var(--bezel);
+  border-radius: var(--r-outer);
+  padding: var(--pad-bezel);
+  border: 1px solid var(--border);
+  box-shadow: inset 0 1px 0 var(--rim), 0 20px 44px -24px rgba(0, 0, 0, 0.65);
+  transition: transform 220ms var(--ease), border-color 180ms ease;
+}
+.bezel-card:hover { transform: translateY(-3px); border-color: var(--border-hi); }
+.inner-tile {
+  background: var(--surface);
+  border-radius: var(--r-inner);
+  padding: 18px;
+  border: 1px solid rgba(255, 255, 255, 0.045);
+  display: grid;
+  gap: 10px;
+  height: 100%;
+}
+.k-top { display: flex; justify-content: space-between; align-items: center; font-size: 13px; color: var(--ink-2); }
+.k-num { font-family: var(--font-mono); font-size: 30px; font-weight: 700; letter-spacing: -0.025em; }
+.pill {
+  padding: 2px 9px;
+  border-radius: 9999px;
+  font-size: 11px;
+  font-weight: 600;
+  font-family: var(--font-mono);
+}
+.pill.ok { background: var(--green-soft); color: var(--green); }
+.pill.blue { background: var(--blue-soft); color: #64B2FF; }
+.pill.warn { background: var(--amber-soft); color: var(--amber); }
+
+.main-grid { display: grid; grid-template-columns: 1.35fr 0.65fr; gap: 18px; }
+.bars {
+  display: grid;
+  grid-template-columns: repeat(8, minmax(0, 1fr));
+  gap: 10px;
+  height: 204px;
+  align-items: end;
+  padding: 16px 14px 12px;
+  border-radius: 14px;
+  background: var(--bg);
+  border: 1px solid var(--border);
+}
+.col { height: 100%; display: flex; flex-direction: column; justify-content: flex-end; align-items: center; gap: 8px; }
+.track { flex: 1; width: 100%; display: flex; align-items: flex-end; }
+.bar {
+  width: 100%;
+  border-radius: 8px;
+  background: rgba(255, 255, 255, 0.12);
+  transition: height 280ms var(--ease), background 160ms ease;
+}
+.col.on .bar {
+  background: linear-gradient(180deg, #4CA9FF, #0A84FF);
+  box-shadow: 0 8px 20px -6px rgba(10, 132, 255, 0.55);
+}
+.lbl { font-family: var(--font-mono); font-size: 11px; color: var(--ink-3); }
+
+.queue { display: grid; gap: 8px; }
+.q-row {
+  width: 100%;
+  text-align: left;
+  background: var(--well);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  padding: 12px 14px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  transition: border-color 140ms ease;
+}
+.q-row:hover { border-color: var(--blue); }
+.q-row strong { display: block; font-size: 13.5px; }
+.q-row small { color: var(--ink-3); font-size: 12px; }
+
+@media (max-width: 960px) {
+  .kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .main-grid { grid-template-columns: 1fr; }
+}
+@media (max-width: 560px) {
+  .kpi-grid { grid-template-columns: 1fr; }
+  .topbar { border-radius: 22px; }
+}
+</style>
+</head>
+<body>
+<div class="shell">
+  <header class="topbar">
+    <div class="brand"><span class="orb">06</span><span>Obsidian Glass Pro · 双框暗夜面板</span></div>
+    <nav class="seg" id="rangeSeg">
+      <button type="button" class="active" data-r="day">今日实时</button>
+      <button type="button" data-r="week">近 7 天</button>
+      <button type="button" data-r="month">近 30 天</button>
+    </nav>
+    <button type="button" class="blue-cta" id="pingBtn">运行健康探针</button>
+  </header>
+
+  <section class="kpi-grid">
+    <article class="bezel-card"><div class="inner-tile"><div class="k-top"><span>请求吞吐</span><span class="pill ok" id="t1">+14.2%</span></div><div class="k-num" id="v1">28.4k</div><div style="font-size:12px;color:var(--ink-3);">双框深色玻璃 · 零炫光刺眼</div></div></article>
+    <article class="bezel-card"><div class="inner-tile"><div class="k-top"><span>平均延迟</span><span class="pill blue" id="t2">P95</span></div><div class="k-num" id="v2">124 ms</div><div style="font-size:12px;color:var(--ink-3);">全球边缘节点均衡</div></div></article>
+    <article class="bezel-card"><div class="inner-tile"><div class="k-top"><span>可用率 SLA</span><span class="pill ok" id="t3">正常</span></div><div class="k-num" id="v3">99.98%</div><div style="font-size:12px;color:var(--ink-3);">连续 90 天零中断</div></div></article>
+    <article class="bezel-card"><div class="inner-tile"><div class="k-top"><span>待核对告警</span><span class="pill warn" id="t4">低风险</span></div><div class="k-num" id="v4">02</div><div style="font-size:12px;color:var(--ink-3);">点击右侧队列一键处理</div></div></article>
+  </section>
+
+  <section class="main-grid">
+    <article class="bezel-card">
+      <div class="inner-tile">
+        <div style="display:flex;justify-content:space-between;align-items:baseline;flex-wrap:wrap;gap:8px;">
+          <div><h2 style="font-size:17px;font-weight:700;">模型与接口实时负载</h2><p style="font-size:12.5px;color:var(--ink-3);margin-top:2px;">外框 28px + 内槽 18px 同心双层暗玻璃，点击任意柱条切焦点</p></div>
+          <span class="pill blue" id="barInfo">14:00 · 92% 负载</span>
+        </div>
+        <div class="bars" id="bars"></div>
+      </div>
+    </article>
+
+    <aside class="bezel-card">
+      <div class="inner-tile">
+        <h2 style="font-size:17px;font-weight:700;">实时节点队列（点击切换状态）</h2>
+        <div class="queue" id="queue"></div>
+      </div>
+    </aside>
+  </section>
+</div>
+
+<script>
+const RANGES = {
+  day: { v: ['28.4k', '124 ms', '99.98%', '02'], bars: [['08h', 46], ['10h', 62], ['12h', 74], ['14h', 92], ['16h', 84], ['18h', 78], ['20h', 68], ['22h', 54]] },
+  week: { v: ['194.2k', '138 ms', '99.96%', '01'], bars: [['周一', 58], ['周二', 72], ['周三', 66], ['周四', 88], ['周五', 95], ['周六', 70], ['周日', 62], ['均值', 76]] },
+  month: { v: ['842.0k', '119 ms', '99.99%', '00'], bars: [['W1', 64], ['W2', 78], ['W3', 84], ['W4', 96], ['缓存', 90], ['边缘', 86], ['队列', 72], ['峰值', 98]] }
+};
+const NODES = [
+  { name: '东京推理集群 #01', meta: '24ms · 32 副本', ok: true },
+  { name: '新加坡视觉网关 #04', meta: '41ms · 自动扩缩容', ok: true },
+  { name: '法兰克福备份池 #02', meta: '118ms · 预热中', ok: false },
+  { name: '本地 Codex 桥接节点', meta: '6ms · 已连接', ok: true }
+];
+let curR = 'day';
+let onCol = 3;
+
+function render() {
+  const d = RANGES[curR];
+  d.v.forEach((x, i) => document.getElementById(`v${i + 1}`).textContent = x);
+  const el = document.getElementById('bars');
+  el.innerHTML = d.bars.map(([l, p], i) => `
+    <button type="button" class="col ${i === onCol ? 'on' : ''}" data-i="${i}">
+      <span class="track"><span class="bar" style="height:${p}%"></span></span>
+      <span class="lbl">${l}</span>
+    </button>
+  `).join('');
+  document.getElementById('barInfo').textContent = `${d.bars[onCol][0]} · ${d.bars[onCol][1]}% 负载`;
+  el.querySelectorAll('.col').forEach(b => b.addEventListener('click', () => { onCol = Number(b.dataset.i); render(); }));
+
+  const q = document.getElementById('queue');
+  q.innerHTML = NODES.map((n, i) => `
+    <button type="button" class="q-row" data-i="${i}">
+      <div><strong>${n.name}</strong><small>${n.meta}</small></div>
+      <span class="pill ${n.ok ? 'ok' : 'warn'}">${n.ok ? '在线' : '待检'}</span>
+    </button>
+  `).join('');
+  q.querySelectorAll('.q-row').forEach(b => b.addEventListener('click', () => { const idx = Number(b.dataset.i); NODES[idx].ok = !NODES[idx].ok; render(); }));
+}
+
+document.querySelectorAll('#rangeSeg button').forEach(b => {
+  b.addEventListener('click', () => {
+    curR = b.dataset.r;
+    document.querySelectorAll('#rangeSeg button').forEach(x => x.classList.toggle('active', x === b));
+    render();
+  });
+});
+document.getElementById('pingBtn').addEventListener('click', (e) => {
+  e.target.textContent = '全部节点健康 ✓';
+  setTimeout(() => e.target.textContent = '运行健康探针', 1400);
+});
+render();
+</script>
+</body>
+</html>

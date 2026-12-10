@@ -1,0 +1,398 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<title>11 · 暖纸顶部通栏导航 · 圆滑卡片工作台</title>
+<style>
+:root {
+  --canvas: #F2F1EC;
+  --surface: #FFFFFF;
+  --frosted: rgba(253, 253, 253, 0.86);
+  --well: #F7F6F1;
+  --ink-1: #1C1C1A;
+  --ink-2: #62605A;
+  --ink-3: #8F8D86;
+  --pill-bg: #111111;
+  --pill-ink: #FFFFFF;
+  --accent: #2B6CE4;
+  --accent-soft: rgba(43, 108, 228, 0.11);
+  --ok: #138A4B;
+  --ok-soft: rgba(19, 138, 75, 0.12);
+  --border: rgba(17, 17, 17, 0.06);
+  --rim: rgba(255, 255, 255, 0.96);
+  --shadow-card:
+    inset 0 1px 0 var(--rim),
+    0 1px 2px rgba(24, 24, 22, 0.04),
+    0 10px 24px -12px rgba(24, 24, 22, 0.08),
+    0 28px 54px -26px rgba(24, 24, 22, 0.11);
+  --shadow-nav:
+    inset 0 1px 0 var(--rim),
+    0 8px 24px -10px rgba(24, 24, 22, 0.09),
+    0 20px 44px -22px rgba(24, 24, 22, 0.12);
+  --tile-blue: #DCE5F4;
+  --tile-sage: #E1ECE6;
+  --tile-lav: #E8E6F5;
+  --tile-sand: #EFEAE0;
+  --tile-dark: #0D1220;
+  --r-card: 28px;
+  --pad-card: 12px;
+  --r-tile: max(0px, calc(var(--r-card) - var(--pad-card)));
+  --ease: cubic-bezier(0.22, 1, 0.36, 1);
+  --font-sans: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Plus Jakarta Sans", "PingFang SC", sans-serif;
+  --font-mono: ui-monospace, "SF Mono", "JetBrains Mono", Menlo, monospace;
+  --a1: rgba(195, 213, 244, 0.72);
+  --a2: rgba(244, 206, 198, 0.60);
+  --a3: rgba(238, 229, 196, 0.60);
+}
+[data-theme="dark"] {
+  --canvas: #090D16;
+  --surface: #121826;
+  --frosted: rgba(18, 24, 38, 0.86);
+  --well: #171F31;
+  --ink-1: #F3F6FC;
+  --ink-2: #A2AEC4;
+  --ink-3: #6F7C94;
+  --pill-bg: #F3F6FC;
+  --pill-ink: #0B0F19;
+  --accent: #609BFF;
+  --accent-soft: rgba(96, 155, 255, 0.16);
+  --ok: #46DA8F;
+  --ok-soft: rgba(70, 218, 143, 0.14);
+  --border: rgba(255, 255, 255, 0.085);
+  --rim: rgba(255, 255, 255, 0.10);
+  --shadow-card:
+    inset 0 1px 0 var(--rim),
+    0 2px 4px rgba(0, 0, 0, 0.25),
+    0 18px 38px -16px rgba(0, 0, 0, 0.50),
+    0 32px 64px -24px rgba(0, 0, 0, 0.56);
+  --shadow-nav:
+    inset 0 1px 0 var(--rim),
+    0 16px 40px -14px rgba(0, 0, 0, 0.56);
+  --tile-blue: #182338;
+  --tile-sage: #152624;
+  --tile-lav: #1E1D33;
+  --tile-sand: #22201C;
+  --tile-dark: #070B13;
+  --a1: rgba(64, 116, 220, 0.24);
+  --a2: rgba(154, 108, 214, 0.18);
+  --a3: rgba(56, 160, 148, 0.16);
+}
+
+* { box-sizing: border-box; margin: 0; }
+body {
+  font-family: var(--font-sans);
+  background: var(--canvas);
+  color: var(--ink-1);
+  min-height: 100vh;
+  font-size: 14px;
+  line-height: 1.55;
+  overflow-x: hidden;
+  -webkit-font-smoothing: antialiased;
+  font-variant-numeric: tabular-nums;
+  transition: background 260ms var(--ease), color 260ms var(--ease);
+}
+button, input { font: inherit; color: inherit; border: 0; background: none; }
+button { cursor: pointer; }
+
+.aura-bg { position: fixed; inset: 0; pointer-events: none; z-index: 0; overflow: hidden; }
+.aura { position: absolute; border-radius: 50%; filter: blur(88px); }
+.a1 { width: 520px; height: 520px; top: -180px; left: -140px; background: radial-gradient(circle, var(--a1), transparent 72%); }
+.a2 { width: 460px; height: 460px; top: -140px; right: -120px; background: radial-gradient(circle, var(--a2), transparent 72%); }
+.a3 { width: 480px; height: 480px; bottom: -200px; left: 12%; background: radial-gradient(circle, var(--a3), transparent 72%); }
+
+.shell {
+  position: relative;
+  z-index: 1;
+  max-width: 1280px;
+  margin: 0 auto;
+  padding: 18px clamp(16px, 3vw, 32px) 64px;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 22px;
+}
+
+/* Full-width Sticky Tactile Top Bar */
+.top-nav {
+  position: sticky;
+  top: 14px;
+  z-index: 20;
+  width: 100%;
+  min-width: 0;
+  max-width: 100%;
+  background: var(--frosted);
+  border: 1px solid var(--border);
+  box-shadow: var(--shadow-nav);
+  backdrop-filter: blur(22px);
+  -webkit-backdrop-filter: blur(22px);
+  border-radius: 9999px;
+  padding: 8px 10px 8px 16px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+}
+.brand { display: flex; align-items: center; gap: 10px; font-weight: 700; white-space: nowrap; }
+.brand-dot {
+  width: 34px;
+  height: 34px;
+  border-radius: 9999px;
+  background: var(--pill-bg);
+  color: var(--pill-ink);
+  display: grid;
+  place-items: center;
+  font-family: var(--font-mono);
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.nav-rail {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  padding: 4px;
+  border-radius: 9999px;
+  background: var(--well);
+  gap: 2px;
+}
+.nav-slider {
+  position: absolute;
+  top: 4px;
+  left: 4px;
+  height: 34px;
+  border-radius: 9999px;
+  background: var(--pill-bg);
+  transition: transform 320ms var(--ease), width 320ms var(--ease);
+  z-index: 0;
+}
+.nav-rail button {
+  position: relative;
+  z-index: 1;
+  height: 34px;
+  padding: 0 16px;
+  border-radius: 9999px;
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--ink-2);
+  white-space: nowrap;
+  transition: color 200ms ease;
+}
+.nav-rail button.active { color: var(--pill-ink); font-weight: 600; }
+
+.nav-right { display: flex; align-items: center; gap: 8px; }
+.search-pill {
+  height: 38px;
+  width: 210px;
+  padding: 0 14px;
+  border-radius: 9999px;
+  background: var(--well);
+  border: 1px solid var(--border);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.search-pill input { width: 100%; min-width: 0; outline: 0; font-size: 13px; }
+.theme-pill {
+  height: 38px;
+  padding: 0 14px;
+  border-radius: 9999px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  font-size: 13px;
+  font-weight: 500;
+  white-space: nowrap;
+  transition: transform 150ms var(--ease);
+}
+.theme-pill:active { transform: scale(0.97); }
+
+/* Page Header */
+.page-head {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+  padding: 4px 4px 0;
+}
+.page-head h1 { font-size: clamp(24px, 3vw, 32px); font-weight: 700; letter-spacing: -0.02em; }
+.page-head p { color: var(--ink-2); margin-top: 4px; }
+.count-chip {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  padding: 6px 12px;
+  border-radius: 9999px;
+  background: var(--accent-soft);
+  color: var(--accent);
+  font-weight: 600;
+}
+
+/* KPI Strip (alternating pastel + obsidian) */
+.kpi-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; }
+.t-card {
+  background: var(--surface);
+  border-radius: var(--r-card);
+  padding: var(--pad-card);
+  border: 1px solid var(--border);
+  box-shadow: var(--shadow-card);
+  transition: transform 240ms var(--ease);
+}
+@supports (corner-shape: squircle) { .t-card { corner-shape: squircle; } }
+.t-card:hover { transform: translateY(-3px); }
+.tile {
+  border-radius: var(--r-tile);
+  padding: 18px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 14px;
+}
+.tile.blue { background: var(--tile-blue); }
+.tile.sage { background: var(--tile-sage); }
+.tile.lav { background: var(--tile-lav); }
+.tile.sand { background: var(--tile-sand); }
+.tile.obsidian { background: var(--tile-dark); color: #F4F7FF; }
+
+.k-top { display: flex; justify-content: space-between; align-items: center; font-size: 13px; color: var(--ink-2); }
+.tile.obsidian .k-top { color: rgba(244, 247, 255, 0.72); }
+.delta {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 600;
+  padding: 3px 8px;
+  border-radius: 9999px;
+  background: rgba(255, 255, 255, 0.72);
+  color: var(--ok);
+}
+[data-theme="dark"] .delta { background: rgba(255, 255, 255, 0.08); }
+.tile.obsidian .delta { background: rgba(96, 155, 255, 0.22); color: #9AC2FF; }
+.k-num { font-family: var(--font-mono); font-size: 32px; font-weight: 700; letter-spacing: -0.025em; }
+.mini-spark { display: flex; align-items: flex-end; gap: 5px; height: 32px; }
+.mini-spark i { flex: 1; border-radius: 5px; background: rgba(43, 108, 228, 0.28); display: block; }
+.mini-spark i.hi { background: var(--accent); }
+.tile.obsidian .mini-spark i { background: rgba(255, 255, 255, 0.16); }
+.tile.obsidian .mini-spark i.hi { background: #609BFF; }
+
+/* Card Showcase Grid */
+.card-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px; }
+.proj-tile { min-height: 156px; }
+.proj-bars { display: flex; align-items: flex-end; gap: 8px; height: 72px; }
+.proj-bars i { flex: 1; border-radius: 8px; background: rgba(28, 28, 26, 0.14); display: block; }
+.proj-bars i.hi { background: var(--accent); }
+.tile.obsidian .proj-bars i { background: rgba(255, 255, 255, 0.15); }
+.tile.obsidian .proj-bars i.hi { background: #609BFF; }
+
+.card-foot { padding: 12px 8px 4px; display: grid; gap: 6px; }
+.card-foot-top { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }
+.card-foot h2 { font-size: 16px; font-weight: 700; }
+.card-foot p { font-size: 13px; color: var(--ink-2); }
+.mono-badge { font-family: var(--font-mono); font-size: 12px; color: var(--ink-3); }
+
+@media (max-width: 1020px) {
+  .kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .card-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .search-pill { display: none; }
+}
+@media (max-width: 680px) {
+  .top-nav { border-radius: 24px; flex-wrap: wrap; padding: 10px 12px; }
+  .nav-rail { order: 3; width: 100%; overflow-x: auto; scrollbar-width: none; }
+  .kpi-grid, .card-grid { grid-template-columns: 1fr; }
+}
+</style>
+</head>
+<body>
+<div class="aura-bg" aria-hidden="true"><div class="aura a1"></div><div class="aura a2"></div><div class="aura a3"></div></div>
+
+<div class="shell">
+  <header class="top-nav">
+    <div class="brand"><span class="brand-dot">11</span><span>顶部通栏 · 暖纸卡片</span></div>
+    <nav class="nav-rail" id="navRail" role="tablist">
+      <span class="nav-slider" id="navSlider" aria-hidden="true"></span>
+      <button type="button" class="active" data-cat="all">全部工作流</button>
+      <button type="button" data-cat="design">视觉系统</button>
+      <button type="button" data-cat="ops">运行监控</button>
+      <button type="button" data-cat="ai">模型路由</button>
+    </nav>
+    <div class="nav-right">
+      <label class="search-pill"><input type="search" id="qInput" placeholder="搜索卡片…"></label>
+      <button type="button" class="theme-pill" id="themeBtn">暗夜玻璃</button>
+    </div>
+  </header>
+
+  <div class="page-head">
+    <div>
+      <h1>通栏顶导航 · 圆滑触感工作台</h1>
+      <p>100% 满宽磨砂悬浮顶栏 + 弹簧滑块，下方采用 28/12/16 同心卡片网格与深海黑焦点锚点。</p>
+    </div>
+    <span class="count-chip" id="countChip">6 张活跃卡片</span>
+  </div>
+
+  <section class="kpi-grid">
+    <article class="t-card"><div class="tile blue"><div class="k-top"><span>本周调用总量</span><span class="delta">+18.4%</span></div><div class="k-num">14,820</div><div class="mini-spark"><i style="height:40%"></i><i style="height:64%"></i><i style="height:55%"></i><i style="height:82%"></i><i class="hi" style="height:96%"></i></div></div></article>
+    <article class="t-card"><div class="tile obsidian"><div class="k-top"><span>本月算力预算</span><span class="delta">已用 64%</span></div><div class="k-num">$384.20</div><div class="mini-spark"><i style="height:52%"></i><i style="height:48%"></i><i style="height:70%"></i><i class="hi" style="height:90%"></i><i style="height:76%"></i></div></div></article>
+    <article class="t-card"><div class="tile sage"><div class="k-top"><span>首字响应 P95</span><span class="delta">-14.2%</span></div><div class="k-num">392 ms</div><div class="mini-spark"><i style="height:76%"></i><i style="height:66%"></i><i style="height:54%"></i><i style="height:44%"></i><i class="hi" style="height:36%"></i></div></div></article>
+    <article class="t-card"><div class="tile lav"><div class="k-top"><span>视觉自检通过</span><span class="delta">稳定</span></div><div class="k-num">99.4%</div><div class="mini-spark"><i style="height:80%"></i><i style="height:85%"></i><i style="height:90%"></i><i style="height:94%"></i><i class="hi" style="height:98%"></i></div></div></article>
+  </section>
+
+  <section class="card-grid" id="cardGrid"></section>
+</div>
+
+<script>
+const ITEMS = [
+  { cat: 'design', tone: 'blue', code: '01', title: '同心曲率卡片引擎', desc: '统一 28/12/16 嵌套圆角与三层柔光扩散阴影。', bars: [45, 72, 60, 92, 80] },
+  { cat: 'ai', tone: 'obsidian', code: '02', title: '多模型路由策略', desc: '按延迟与成本自动分流多引擎并发推理任务。', bars: [62, 84, 96, 70, 88] },
+  { cat: 'ops', tone: 'sage', code: '03', title: '双端截图回归池', desc: '每次发布自动核对 1440px 与 390px 零横向溢出。', bars: [52, 68, 74, 86, 94] },
+  { cat: 'design', tone: 'sand', code: '04', title: '静默单语排版规范', desc: '剥离冗余全大写英文眉标，让中文指标清晰透气。', bars: [40, 58, 76, 66, 84] },
+  { cat: 'ai', tone: 'lav', code: '05', title: '一键提示词装配器', desc: '输入业务名即时绑定本地母版路径与色板约束。', bars: [68, 54, 88, 78, 92] },
+  { cat: 'ops', tone: 'obsidian', code: '06', title: '暗夜玻璃主题同步', desc: '一键切换 #090D16 暗房玻璃并保持高对比可读。', bars: [50, 74, 66, 94, 82] }
+];
+let curCat = 'all';
+
+const navRail = document.getElementById('navRail');
+const navSlider = document.getElementById('navSlider');
+function syncSlider() {
+  const act = navRail.querySelector('button.active');
+  if (!act) return;
+  navSlider.style.width = act.offsetWidth + 'px';
+  navSlider.style.transform = `translateX(${act.offsetLeft - 4}px)`;
+}
+
+function renderCards() {
+  const q = document.getElementById('qInput').value.trim();
+  const rows = ITEMS.filter(x => (curCat === 'all' || x.cat === curCat) && (!q || x.title.includes(q) || x.desc.includes(q)));
+  document.getElementById('countChip').textContent = `${rows.length} 张活跃卡片`;
+  document.getElementById('cardGrid').innerHTML = rows.map(item => `
+    <article class="t-card">
+      <div class="tile ${item.tone} proj-tile">
+        <div class="k-top"><span>模块 #${item.code}</span><span class="delta">运行中</span></div>
+        <div class="proj-bars">${item.bars.map((h, i) => `<i style="height:${h}%" class="${i === 3 || i === 4 ? 'hi' : ''}"></i>`).join('')}</div>
+      </div>
+      <div class="card-foot">
+        <div class="card-foot-top"><h2>${item.title}</h2><span class="mono-badge">${item.code} / 06</span></div>
+        <p>${item.desc}</p>
+      </div>
+    </article>
+  `).join('');
+}
+
+navRail.querySelectorAll('button').forEach(btn => {
+  btn.addEventListener('click', () => {
+    curCat = btn.dataset.cat;
+    navRail.querySelectorAll('button').forEach(b => b.classList.toggle('active', b === btn));
+    syncSlider();
+    renderCards();
+  });
+});
+document.getElementById('qInput').addEventListener('input', renderCards);
+document.getElementById('themeBtn').addEventListener('click', (e) => {
+  const dark = document.documentElement.dataset.theme === 'dark';
+  document.documentElement.dataset.theme = dark ? 'light' : 'dark';
+  e.target.textContent = dark ? '暗夜玻璃' : '暖纸浅色';
+});
+
+renderCards();
+syncSlider();
+window.addEventListener('resize', syncSlider);
+</script>
+</body>
+</html>

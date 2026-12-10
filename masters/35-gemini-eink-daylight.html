@@ -1,0 +1,191 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>电子墨水屏专注纸感 · E-Ink Daylight Paper</title>
+<style>
+:root {
+  --paper: #EAEAE5;
+  --sheet: #F3F3EE;
+  --ink: #161614;
+  --muted: #585852;
+  --line: #161614;
+  --hair: rgba(22, 22, 20, 0.22);
+  --serif: "Songti SC", "STSong", Georgia, serif;
+  --sans: -apple-system, BlinkMacSystemFont, "SF Pro Text", "PingFang SC", sans-serif;
+  --mono: ui-monospace, "SF Mono", Menlo, monospace;
+}
+body[data-light="warm"] {
+  --paper: #EDE5D4;
+  --sheet: #F5EEDF;
+  --ink: #221E17;
+  --muted: #665E50;
+  --line: #221E17;
+  --hair: rgba(34, 30, 23, 0.24);
+}
+body[data-light="invert"] {
+  --paper: #171715;
+  --sheet: #1F1F1C;
+  --ink: #E5E5DF;
+  --muted: #9C9C93;
+  --line: #D5D5CE;
+  --hair: rgba(229, 229, 223, 0.24);
+}
+* { box-sizing: border-box; margin: 0; }
+body {
+  font-family: var(--sans);
+  background: var(--paper);
+  color: var(--ink);
+  min-height: 100vh;
+  overflow-x: clip;
+  -webkit-font-smoothing: antialiased;
+  font-variant-numeric: tabular-nums;
+}
+/* Subtle paper micro-grain without expensive blur */
+body::before {
+  content: "";
+  position: fixed; inset: 0; pointer-events: none; z-index: 0;
+  background-image: radial-gradient(rgba(0,0,0,0.035) 1px, transparent 0);
+  background-size: 6px 6px;
+}
+button { font: inherit; color: inherit; border: 0; background: none; cursor: pointer; }
+
+.tablet {
+  position: relative; z-index: 1;
+  max-width: 1140px;
+  margin: 0 auto;
+  padding: 24px clamp(16px, 3vw, 36px) 56px;
+  display: grid;
+  gap: 18px;
+}
+
+.status-bar {
+  display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap;
+  padding: 10px 16px;
+  background: var(--sheet);
+  border: 1.5px solid var(--line);
+  border-radius: 10px;
+}
+.brand { display: flex; align-items: center; gap: 10px; }
+.brand strong { font-family: var(--serif); font-size: 17px; }
+.brand small { font-family: var(--mono); font-size: 11.5px; color: var(--muted); }
+
+.light-seg { display: inline-flex; border: 1.5px solid var(--line); border-radius: 8px; overflow: hidden; }
+.light-seg button { height: 30px; padding: 0 12px; font-size: 12px; font-weight: 700; border-right: 1px solid var(--hair); }
+.light-seg button:last-child { border-right: 0; }
+.light-seg button.active { background: var(--ink); color: var(--sheet); }
+
+.eink-grid { display: grid; grid-template-columns: minmax(0, 1.35fr) minmax(0, 0.85fr); gap: 18px; }
+.page-box {
+  background: var(--sheet);
+  border: 1.5px solid var(--line);
+  border-radius: 12px;
+  padding: 24px;
+  display: flex; flex-direction: column; justify-content: space-between; gap: 18px;
+}
+.meta-line {
+  display: flex; justify-content: space-between; align-items: center;
+  padding-bottom: 10px; border-bottom: 1px solid var(--hair);
+  font-family: var(--mono); font-size: 11.5px; color: var(--muted);
+}
+.article h1 { font-family: var(--serif); font-size: clamp(26px, 3.2vw, 36px); line-height: 1.28; margin-bottom: 14px; }
+.article p { font-family: var(--serif); font-size: 15.5px; line-height: 1.9; color: var(--ink); }
+.article p + p { margin-top: 12px; }
+
+.reading-stats {
+  display: grid; grid-template-columns: repeat(3, minmax(0, 1fr));
+  border: 1px solid var(--line); border-radius: 8px; overflow: hidden;
+}
+.rs { padding: 11px 14px; border-right: 1px solid var(--hair); }
+.rs:last-child { border-right: 0; }
+.rs small { display: block; font-size: 11px; color: var(--muted); }
+.rs strong { display: block; margin-top: 3px; font-family: var(--mono); font-size: 19px; }
+
+.note-list { display: grid; gap: 10px; }
+.note-item {
+  width: 100%; text-align: left;
+  padding: 12px 14px; border: 1px solid var(--hair); border-radius: 8px;
+  display: grid; gap: 4px;
+}
+.note-item.active { border: 1.5px solid var(--line); background: var(--paper); }
+.note-item strong { font-size: 13.5px; }
+.note-item small { font-family: var(--mono); font-size: 11px; color: var(--muted); }
+
+.eink-prog { display: grid; gap: 6px; padding-top: 10px; border-top: 1px solid var(--hair); }
+.eink-bar { height: 8px; border: 1px solid var(--line); border-radius: 2px; overflow: hidden; }
+.eink-bar i { display: block; height: 100%; width: 74%; background: var(--ink); }
+
+@media (max-width: 900px) { .eink-grid { grid-template-columns: 1fr; } }
+@media (max-width: 560px) { .reading-stats { grid-template-columns: 1fr; } .rs { border-right: 0; border-bottom: 1px solid var(--hair); } }
+</style>
+</head>
+<body data-light="day">
+<main class="tablet">
+  <header class="status-bar">
+    <div class="brand">
+      <strong>纸墨专注阅读与知识台</strong>
+      <small>300 PPI · 零刺眼蓝光 · 漫反射灰阶</small>
+    </div>
+    <div class="light-seg" id="lightSeg">
+      <button type="button" class="active" data-l="day">日光灰纸</button>
+      <button type="button" data-l="warm">暖色前光</button>
+      <button type="button" data-l="invert">反色夜读</button>
+    </div>
+  </header>
+
+  <section class="eink-grid">
+    <article class="page-box">
+      <div class="meta-line"><span id="chapLabel">第 04 节 · 克制与静默</span><span>页码 118 / 160</span></div>
+      <div class="article">
+        <h1 id="artTitle">当界面褪去彩色躁动，思考才真正浮现。</h1>
+        <p id="artP1">电子墨水屏美学把一切多余阴影、渐变与霓虹全部剥离，只留下高对比铅笔墨线、漫反射暖灰纸面与舒展的衬线行距，让深度阅读、写作与个人知识库回归纸质书般的安静秩序。</p>
+        <p id="artP2">点击右侧摘录卡片可即时切换当前阅读章节，并在顶部一键切换日光灰纸、护眼暖前光与夜间反色墨水模式。</p>
+      </div>
+      <div class="reading-stats">
+        <div class="rs"><small>今日深度专注</small><strong>2h 14m</strong></div>
+        <div class="rs"><small>手写划线摘录</small><strong>46 条</strong></div>
+        <div class="rs"><small>设备续航余量</small><strong>19 天</strong></div>
+      </div>
+    </article>
+
+    <aside class="page-box">
+      <div class="meta-line"><span>划线与知识索引</span><span>3 条摘录</span></div>
+      <div class="note-list" id="noteList">
+        <button type="button" class="note-item active" data-c="第 04 节 · 克制与静默" data-t="当界面褪去彩色躁动，思考才真正浮现。" data-p="电子墨水屏美学把一切多余阴影、渐变与霓虹全部剥离，只留下高对比铅笔墨线、漫反射暖灰纸面与舒展的衬线行距，让深度阅读、写作与个人知识库回归纸质书般的安静秩序。">
+          <strong>01 · 克制与漫反射纸感哲学</strong>
+          <small>P.118 · 专注阅读原则</small>
+        </button>
+        <button type="button" class="note-item" data-c="第 07 节 · 零延迟排印" data-t="纯靠 1.5px 墨线与留白建立版面层次。" data-p="没有毛玻璃与发光动画，反而倒逼排版做到毫米级严谨：标题字号、正文行高 1.9、等宽页码与清晰分割线，本身就是最高级的视觉装饰。">
+          <strong>02 · 纯墨线与版心网格纪律</strong>
+          <small>P.134 · 排版结构规范</small>
+        </button>
+        <button type="button" class="note-item" data-c="第 11 节 · 长周期知识沉淀" data-t="让你的数字笔记十年后依然耐看。" data-p="潮流特效每两年就会过时，而接近纸张与活字的灰阶阅读体验永远不会过时，极度适合个人知识库、文档站与长文博客。">
+          <strong>03 · 跨越周期的数字知识库美学</strong>
+          <small>P.152 · 长期主义设计</small>
+        </button>
+      </div>
+      <div class="eink-prog">
+        <div style="display:flex;justify-content:space-between;font-family:var(--mono);font-size:11.5px;"><span>阅读进度</span><strong>74%</strong></div>
+        <div class="eink-bar"><i></i></div>
+      </div>
+    </aside>
+  </section>
+</main>
+
+<script>
+document.getElementById('lightSeg').addEventListener('click', e => {
+  const b = e.target.closest('button[data-l]'); if (!b) return;
+  document.body.dataset.light = b.dataset.l;
+  document.querySelectorAll('#lightSeg button').forEach(x => x.classList.toggle('active', x === b));
+});
+document.getElementById('noteList').addEventListener('click', e => {
+  const b = e.target.closest('.note-item'); if (!b) return;
+  document.querySelectorAll('.note-item').forEach(x => x.classList.toggle('active', x === b));
+  document.getElementById('chapLabel').textContent = b.dataset.c;
+  document.getElementById('artTitle').textContent = b.dataset.t;
+  document.getElementById('artP1').textContent = b.dataset.p;
+});
+</script>
+</body>
+</html>

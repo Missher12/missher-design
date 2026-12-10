@@ -1,0 +1,246 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>09 · 焦糖暖杏圆滑触感看板（Warm Apricot & Espresso）</title>
+<style>
+:root {
+  --canvas: #F8F4EE;
+  --surface: #FFFFFF;
+  --latte: #F2EAE0;
+  --apricot-soft: #F9E9DC;
+  --honey: #F3E9D8;
+  --espresso: #1E1714;
+  --ink-1: #1F1916;
+  --ink-2: #6B5E55;
+  --ink-3: #9C8E83;
+  --amber: #C96432;
+  --amber-soft: #FAE8DD;
+  --border: rgba(31, 25, 22, 0.065);
+  --shadow: 0 1px 2px rgba(31, 25, 22, 0.04), 0 12px 30px -16px rgba(48, 30, 18, 0.11);
+  --r-card: 28px;
+  --pad-card: 12px;
+  --r-tile: max(0px, calc(var(--r-card) - var(--pad-card)));
+  --ease: cubic-bezier(0.22, 1, 0.36, 1);
+  --font-sans: -apple-system, BlinkMacSystemFont, "SF Pro Display", "PingFang SC", sans-serif;
+  --font-mono: ui-monospace, "SF Mono", Menlo, monospace;
+}
+
+* { box-sizing: border-box; margin: 0; }
+body {
+  font-family: var(--font-sans);
+  background-color: var(--canvas);
+  background-image:
+    radial-gradient(50% 45% at 10% 8%, rgba(244, 206, 178, 0.56), transparent 66%),
+    radial-gradient(45% 42% at 92% 10%, rgba(240, 218, 186, 0.52), transparent 66%);
+  background-attachment: fixed;
+  color: var(--ink-1);
+  min-height: 100vh;
+  font-size: 14px;
+  line-height: 1.55;
+  overflow-x: hidden;
+  -webkit-font-smoothing: antialiased;
+  font-variant-numeric: tabular-nums;
+}
+button { font: inherit; color: inherit; border: 0; background: none; cursor: pointer; }
+
+.wrap {
+  max-width: 1240px;
+  margin: 0 auto;
+  padding: 18px clamp(16px, 3vw, 36px) 60px;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 20px;
+}
+
+.topbar {
+  background: rgba(255, 255, 255, 0.86);
+  backdrop-filter: blur(18px);
+  border: 1px solid var(--border);
+  box-shadow: var(--shadow);
+  border-radius: 9999px;
+  padding: 8px 14px 8px 16px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.brand { display: flex; align-items: center; gap: 10px; font-weight: 700; }
+.mark {
+  width: 34px;
+  height: 34px;
+  border-radius: 9999px;
+  background: var(--espresso);
+  color: #FAF3EB;
+  display: grid;
+  place-items: center;
+  font-family: var(--font-mono);
+  font-size: 12px;
+  font-weight: 700;
+}
+.seg { display: inline-flex; padding: 4px; border-radius: 9999px; background: var(--latte); gap: 2px; }
+.seg button { height: 32px; padding: 0 14px; border-radius: 9999px; font-size: 13px; color: var(--ink-2); }
+.seg button.active { background: var(--espresso); color: #FAF3EB; font-weight: 600; }
+
+.kpi-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; }
+.t-card {
+  background: var(--surface);
+  border-radius: var(--r-card);
+  padding: var(--pad-card);
+  border: 1px solid var(--border);
+  box-shadow: var(--shadow);
+  transition: transform 220ms var(--ease);
+}
+.t-card:hover { transform: translateY(-3px); }
+.t-tile {
+  border-radius: var(--r-tile);
+  padding: 18px;
+  display: grid;
+  gap: 10px;
+  height: 100%;
+}
+.t-tile.latte { background: var(--latte); }
+.t-tile.apricot { background: var(--apricot-soft); }
+.t-tile.honey { background: var(--honey); }
+.t-tile.dark { background: var(--espresso); color: #FAF3EB; }
+.t-tile.dark .k-label, .t-tile.dark .k-foot { color: rgba(250, 243, 235, 0.68); }
+.k-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+.k-label { font-size: 12.5px; color: var(--ink-2); }
+.k-val { font-family: var(--font-mono); font-size: 30px; font-weight: 700; letter-spacing: -0.02em; }
+.k-foot { font-size: 12px; color: var(--ink-3); }
+.pill { padding: 2px 9px; border-radius: 9999px; font-size: 11px; font-weight: 600; background: rgba(255, 255, 255, 0.78); color: var(--amber); font-family: var(--font-mono); }
+.t-tile.dark .pill { background: rgba(201, 100, 50, 0.24); color: #F5B48C; }
+
+.main-grid { display: grid; grid-template-columns: minmax(0, 1.35fr) minmax(0, 0.65fr); gap: 18px; }
+.chart-well {
+  background: var(--latte);
+  border-radius: var(--r-tile);
+  padding: 16px;
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 10px;
+  height: 186px;
+  align-items: end;
+}
+.c-col { height: 100%; display: flex; flex-direction: column; justify-content: flex-end; align-items: center; gap: 8px; cursor: pointer; }
+.c-t { flex: 1; width: 100%; display: flex; align-items: flex-end; }
+.c-f { width: 100%; border-radius: 10px; background: #DFC3AE; transition: height 280ms var(--ease), background 160ms ease; }
+.c-col.on .c-f { background: var(--amber); box-shadow: 0 8px 20px -8px rgba(201, 100, 50, 0.55); }
+.c-l { font-size: 11px; color: var(--ink-2); }
+
+.note-list { display: grid; gap: 10px; margin-top: 12px; }
+.note-row {
+  padding: 13px 14px;
+  border-radius: 14px;
+  background: var(--latte);
+  display: grid;
+  gap: 3px;
+  text-align: left;
+  transition: background 180ms ease, transform 180ms var(--ease);
+}
+.note-row:hover { transform: translateX(2px); }
+.note-row.on { background: var(--espresso); color: #FAF3EB; }
+.note-row.on small { color: rgba(250, 243, 235, 0.68); }
+.note-row small { font-size: 12px; color: var(--ink-2); }
+
+@media (max-width: 960px) {
+  .kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .main-grid { grid-template-columns: minmax(0, 1fr); }
+}
+@media (max-width: 560px) {
+  .kpi-grid { grid-template-columns: minmax(0, 1fr); }
+  .topbar { border-radius: 22px; }
+  .chart-well { gap: 6px; padding: 12px 10px; }
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="topbar">
+    <div class="brand"><span class="mark">09</span><span>焦糖暖杏 · 奶油触感工作台</span></div>
+    <div class="seg" id="seg">
+      <button type="button" class="active" data-r="week">本周节律</button>
+      <button type="button" data-r="month">月度归档</button>
+    </div>
+    <span style="font-size:12px;color:var(--ink-2);font-family:var(--font-mono);">28 − 12 = 16px</span>
+  </header>
+
+  <section class="kpi-grid">
+    <div class="t-card"><div class="t-tile apricot">
+      <div class="k-top"><span class="k-label">灵感卡片沉淀</span><span class="pill">+18</span></div>
+      <div class="k-val" id="k1">164</div>
+      <div class="k-foot">暖杏奶油底，温和耐看</div>
+    </div></div>
+    <div class="t-card"><div class="t-tile dark">
+      <div class="k-top"><span class="k-label">本月深度创作</span><span class="pill">达成 94%</span></div>
+      <div class="k-val" id="k2">52.4h</div>
+      <div class="k-foot">深烘焙咖啡锚点卡</div>
+    </div></div>
+    <div class="t-card"><div class="t-tile honey">
+      <div class="k-top"><span class="k-label">设计专题进度</span><span class="pill">Q4</span></div>
+      <div class="k-val" id="k3">23 / 24</div>
+      <div class="k-foot">暖蜂蜜沙色辅助窗</div>
+    </div></div>
+    <div class="t-card"><div class="t-tile latte">
+      <div class="k-top"><span class="k-label">组件复用率</span><span class="pill">极佳</span></div>
+      <div class="k-val" id="k4">93.2%</div>
+      <div class="k-foot">全端零溢出同心曲率</div>
+    </div></div>
+  </section>
+
+  <section class="main-grid">
+    <div class="t-card" style="padding:20px;">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;gap:10px;flex-wrap:wrap;">
+        <div><strong style="font-size:16px;">每日专注阅读与创作时长</strong><div style="font-size:12.5px;color:var(--ink-2);">点击焦糖圆角柱条切换焦点日</div></div>
+        <span class="pill" id="chartTag" style="background:var(--amber-soft);color:var(--amber);">周四 · 4.2 小时</span>
+      </div>
+      <div class="chart-well" id="chart"></div>
+    </div>
+
+    <div class="t-card" style="padding:20px;">
+      <strong style="font-size:16px;">精选专题手记（点选高亮）</strong>
+      <div class="note-list" id="notes">
+        <button type="button" class="note-row on"><strong>暖杏奶油纸底与焦糖强调色体系</strong><small>色彩研究 · 12月05日</small></button>
+        <button type="button" class="note-row"><strong>深咖啡锚点卡如何稳住浅色画面重心</strong><small>排版构图 · 12月03日</small></button>
+        <button type="button" class="note-row"><strong>28 / 12 / 16 同心曲率在多屏中的呼吸感</strong><small>几何规范 · 12月01日</small></button>
+      </div>
+    </div>
+  </section>
+</div>
+<script>
+const days = ['周一','周二','周三','周四','周五','周六','周日'];
+const sets = {
+  week: { h: [48, 72, 60, 94, 80, 62, 74], v: ['2.1h','3.2h','2.6h','4.2h','3.5h','2.7h','3.3h'], k: ['164','52.4h','23 / 24','93.2%'] },
+  month: { h: [64, 58, 86, 78, 96, 82, 70], v: ['9.8h','8.9h','13.4h','12.0h','14.8h','12.6h','10.8h'], k: ['428','196.0h','24 / 24','96.1%'] }
+};
+let cur = 'week', active = 3;
+function render() {
+  const s = sets[cur];
+  document.getElementById('chart').innerHTML = days.map((d, i) => `
+    <div class="c-col ${i === active ? 'on' : ''}" data-i="${i}">
+      <div class="c-t"><div class="c-f" style="height:${s.h[i]}%"></div></div>
+      <span class="c-l">${d}</span>
+    </div>`).join('');
+  document.getElementById('chartTag').textContent = `${days[active]} · ${s.v[active]}`;
+}
+document.getElementById('chart').addEventListener('click', e => {
+  const col = e.target.closest('.c-col'); if (!col) return;
+  active = Number(col.dataset.i); render();
+});
+document.getElementById('seg').addEventListener('click', e => {
+  const b = e.target.closest('button[data-r]'); if (!b) return;
+  cur = b.dataset.r;
+  document.querySelectorAll('#seg button').forEach(x => x.classList.toggle('active', x === b));
+  sets[cur].k.forEach((val, i) => { document.getElementById('k' + (i + 1)).textContent = val; });
+  render();
+});
+document.getElementById('notes').addEventListener('click', e => {
+  const row = e.target.closest('.note-row'); if (!row) return;
+  document.querySelectorAll('.note-row').forEach(x => x.classList.toggle('on', x === row));
+});
+render();
+</script>
+</body>
+</html>

@@ -1,0 +1,527 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>16 · Nintendo eShop 风格掌机数字商店母版</title>
+<style>
+:root {
+  --eshop-orange: #FF6B00;
+  --eshop-orange-deep: #E65600;
+  --eshop-red: #E60012;
+  --focus-cyan: #00C3E3;
+  --focus-glow: rgba(0, 195, 227, 0.34);
+
+  --canvas: #F5F5F7;
+  --surface: #FFFFFF;
+  --line: #E4E4E8;
+  --ink-1: #222226;
+  --ink-2: #62626B;
+  --ink-3: #8E8E98;
+
+  --font: -apple-system, BlinkMacSystemFont, "SF Pro Text", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+  --ease: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+* { box-sizing: border-box; margin: 0; }
+body {
+  font-family: var(--font);
+  background: var(--canvas);
+  color: var(--ink-1);
+  min-height: 100vh;
+  font-size: 14px;
+  line-height: 1.5;
+  overflow-x: hidden;
+  -webkit-font-smoothing: antialiased;
+  font-variant-numeric: tabular-nums;
+}
+button, input { font: inherit; color: inherit; border: 0; background: none; }
+button { cursor: pointer; }
+[hidden] { display: none !important; }
+svg.i { width: 18px; height: 18px; flex: none; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+
+.store-shell {
+  display: grid;
+  grid-template-columns: 236px minmax(0, 1fr);
+  min-height: 100vh;
+}
+
+/* Signature Vibrant Orange-Red Left eShop Rail */
+.eshop-rail {
+  background: linear-gradient(180deg, var(--eshop-orange) 0%, var(--eshop-orange-deep) 100%);
+  color: #FFFFFF;
+  padding: 20px 12px 76px;
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  position: sticky;
+  top: 0;
+  height: 100vh;
+}
+.rail-logo {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 6px 10px;
+  font-size: 17px;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+}
+.bag-mark {
+  width: 34px;
+  height: 34px;
+  border-radius: 10px;
+  background: #FFFFFF;
+  color: var(--eshop-orange);
+  display: grid;
+  place-items: center;
+  font-weight: 900;
+}
+
+.rail-search {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  height: 40px;
+  padding: 0 12px;
+  border-radius: 8px;
+  background: rgba(255, 255, 255, 0.22);
+  color: #FFFFFF;
+}
+.rail-search input { width: 100%; min-width: 0; outline: 0; color: #FFFFFF; font-size: 13px; }
+.rail-search input::placeholder { color: rgba(255, 255, 255, 0.8); }
+
+.rail-nav { display: grid; gap: 6px; }
+.rail-item {
+  height: 46px;
+  padding: 0 14px;
+  border-radius: 8px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  color: rgba(255, 255, 255, 0.92);
+  font-weight: 600;
+  text-align: left;
+  position: relative;
+  transition: background 140ms ease, transform 140ms ease;
+}
+.rail-item:hover { background: rgba(255, 255, 255, 0.18); }
+.rail-item.active {
+  background: #FFFFFF;
+  color: var(--eshop-orange-deep);
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.14);
+}
+.rail-item.active::before {
+  content: "";
+  position: absolute;
+  left: -12px;
+  top: 8px;
+  bottom: 8px;
+  width: 5px;
+  border-radius: 0 4px 4px 0;
+  background: #FFFFFF;
+}
+
+.wallet-box {
+  margin-top: auto;
+  background: rgba(0, 0, 0, 0.16);
+  border-radius: 10px;
+  padding: 12px 14px;
+  display: grid;
+  gap: 4px;
+}
+.wallet-box small { font-size: 11px; opacity: 0.84; }
+.wallet-box strong { font-size: 18px; font-weight: 800; }
+
+/* Main Storefront Canvas */
+.store-main {
+  padding: 24px clamp(18px, 3vw, 36px) 84px;
+  min-width: 0;
+  display: grid;
+  align-content: start;
+  gap: 22px;
+}
+
+.store-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  flex-wrap: wrap;
+}
+.store-top h1 { font-size: 24px; font-weight: 800; letter-spacing: -0.02em; }
+.user-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  padding: 6px 14px 6px 8px;
+  border-radius: 9999px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  font-weight: 600;
+  font-size: 13px;
+}
+.mii-avatar {
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background: var(--eshop-red);
+  color: #FFFFFF;
+  display: grid;
+  place-items: center;
+  font-size: 12px;
+  font-weight: 800;
+}
+
+/* Featured Switch Hero Banner */
+.hero-banner {
+  background: var(--surface);
+  border-radius: 12px;
+  padding: 20px;
+  border: 2px solid transparent;
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.05);
+  display: grid;
+  grid-template-columns: 1.35fr 0.85fr;
+  gap: 20px;
+  align-items: center;
+}
+.hero-art {
+  height: 200px;
+  border-radius: 8px;
+  padding: 20px;
+  color: #FFFFFF;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  position: relative;
+  overflow: hidden;
+  background: linear-gradient(135deg, #FF3E4D 0%, #FF6B00 55%, #FFB700 100%);
+}
+.hero-art::after {
+  content: "";
+  position: absolute;
+  right: -36px;
+  bottom: -48px;
+  width: 220px;
+  height: 220px;
+  border-radius: 36px;
+  border: 18px solid rgba(255, 255, 255, 0.22);
+  transform: rotate(18deg);
+}
+.sale-ribbon {
+  width: fit-content;
+  background: #FFFFFF;
+  color: var(--eshop-red);
+  font-size: 12px;
+  font-weight: 800;
+  padding: 4px 10px;
+  border-radius: 4px;
+}
+.hero-art h2 { font-size: 28px; font-weight: 900; line-height: 1.15; position: relative; z-index: 1; }
+.hero-info { display: grid; gap: 12px; }
+.hero-price { display: flex; align-items: baseline; gap: 10px; }
+.hero-price strong { font-size: 28px; font-weight: 900; color: var(--ink-1); }
+.hero-price del { color: var(--ink-3); font-size: 14px; }
+.buy-btn {
+  height: 44px;
+  border-radius: 8px;
+  background: var(--eshop-orange);
+  color: #FFFFFF;
+  font-weight: 800;
+  font-size: 14px;
+  transition: transform 140ms var(--ease), background 140ms ease;
+}
+.buy-btn:hover { background: var(--eshop-orange-deep); }
+.buy-btn:active { transform: scale(0.98); }
+
+/* Store Game Tile Grid with Iconic Animated Cyan Switch Focus Ring */
+@keyframes switchPulse {
+  0%, 100% { box-shadow: 0 0 0 3px var(--focus-cyan), 0 0 18px var(--focus-glow); }
+  50% { box-shadow: 0 0 0 4px #45E3FF, 0 0 24px rgba(0, 195, 227, 0.52); }
+}
+.tile-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 16px;
+}
+.game-tile {
+  background: var(--surface);
+  border-radius: 10px;
+  overflow: hidden;
+  border: 1px solid var(--line);
+  text-align: left;
+  display: flex;
+  flex-direction: column;
+  transition: transform 160ms var(--ease), box-shadow 160ms ease;
+  outline: 0;
+}
+.game-tile:hover,
+.game-tile:focus-visible,
+.game-tile.focused {
+  transform: translateY(-3px) scale(1.015);
+  border-color: var(--focus-cyan);
+  animation: switchPulse 1.6s ease-in-out infinite;
+  position: relative;
+  z-index: 2;
+}
+.cover {
+  aspect-ratio: 16 / 10;
+  padding: 12px;
+  color: #FFFFFF;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  position: relative;
+}
+.discount-badge {
+  width: fit-content;
+  background: var(--eshop-red);
+  color: #FFFFFF;
+  font-size: 11px;
+  font-weight: 800;
+  padding: 2px 7px;
+  border-radius: 4px;
+}
+.cover-tag {
+  font-size: 11px;
+  font-weight: 700;
+  background: rgba(0, 0, 0, 0.28);
+  padding: 2px 8px;
+  border-radius: 4px;
+  width: fit-content;
+}
+.tile-meta { padding: 12px; display: grid; gap: 8px; flex: 1; }
+.tile-title { font-weight: 700; font-size: 14px; line-height: 1.35; }
+.tile-foot { display: flex; align-items: center; justify-content: space-between; margin-top: auto; }
+.price-now { font-weight: 800; font-size: 15px; }
+.price-old { font-size: 12px; color: var(--ink-3); text-decoration: line-through; margin-left: 6px; }
+.platform-pill {
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--ink-2);
+  background: var(--canvas);
+  padding: 2px 6px;
+  border-radius: 4px;
+}
+
+/* Bottom Joy-Con Status Bar */
+.joycon-bar {
+  position: fixed;
+  bottom: 0;
+  left: 236px;
+  right: 0;
+  height: 52px;
+  background: rgba(255, 255, 255, 0.94);
+  backdrop-filter: blur(12px);
+  border-top: 1px solid var(--line);
+  padding: 0 24px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  z-index: 20;
+  font-size: 13px;
+  color: var(--ink-2);
+}
+.jc-hints { display: flex; align-items: center; gap: 18px; flex-wrap: wrap; }
+.jc-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-weight: 600;
+  color: var(--ink-1);
+}
+.jc-btn i {
+  font-style: normal;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: var(--ink-1);
+  color: #FFFFFF;
+  display: grid;
+  place-items: center;
+  font-size: 11px;
+  font-weight: 800;
+}
+
+@media (max-width: 1080px) {
+  .tile-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .hero-banner { grid-template-columns: 1fr; }
+}
+@media (max-width: 760px) {
+  .store-shell { grid-template-columns: minmax(0, 1fr); }
+  .eshop-rail { position: static; height: auto; padding: 14px; }
+  .rail-nav { display: flex; overflow-x: auto; scrollbar-width: none; }
+  .rail-item { flex: none; white-space: nowrap; }
+  .rail-item.active::before, .wallet-box { display: none; }
+  .joycon-bar { left: 0; padding: 0 14px; font-size: 12px; }
+}
+@media (max-width: 480px) {
+  .tile-grid { grid-template-columns: 1fr; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .game-tile:hover, .game-tile.focused { animation: none; }
+}
+</style>
+</head>
+<body>
+<div class="store-shell">
+  <aside class="eshop-rail">
+    <div class="rail-logo"><span class="bag-mark">e</span><span>Switch 商店</span></div>
+    <label class="rail-search">
+      <svg class="i" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg>
+      <input type="search" id="searchInput" placeholder="搜索作品或分类…">
+    </label>
+    <nav class="rail-nav" id="railNav">
+      <button type="button" class="rail-item active" data-cat="all"><svg class="i" viewBox="0 0 24 24"><path d="M12 2l3 7h7l-5.5 4.5 2 7L12 16l-6.5 4.5 2-7L2 9h7Z"/></svg><span>精选推荐</span></button>
+      <button type="button" class="rail-item" data-cat="sale"><svg class="i" viewBox="0 0 24 24"><path d="M20.59 13.41 13.42 20.58a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82Z"/><circle cx="7" cy="7" r="1.5"/></svg><span>近期特惠</span></button>
+      <button type="button" class="rail-item" data-cat="indie"><svg class="i" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg><span>独立精品</span></button>
+      <button type="button" class="rail-item" data-cat="top"><svg class="i" viewBox="0 0 24 24"><path d="M4 19h16M7 16V9m5 7V5m5 11v-6"/></svg><span>热门榜单</span></button>
+      <button type="button" class="rail-item" data-cat="dash"><svg class="i" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="3"/><path d="M8 15v-4m4 4V8m4 7v-2"/></svg><span>数据看板</span></button>
+    </nav>
+    <div class="wallet-box">
+      <small>黄金点数余额</small>
+      <strong>480 pt</strong>
+    </div>
+  </aside>
+
+  <main class="store-main">
+    <div class="store-top">
+      <h1 id="catTitle">精选推荐 · 数字内容库</h1>
+      <div class="user-chip"><span class="mii-avatar">M</span><span>Missher · 港区</span></div>
+    </div>
+
+    <section class="hero-banner" id="heroBanner"></section>
+
+    <section class="tile-grid" id="tileGrid" aria-label="商品磁贴列表"></section>
+
+    <section id="eshopDash" hidden style="display:grid;gap:16px;">
+      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:14px;">
+        <div style="background:#FFF;border:1px solid var(--line);border-radius:12px;padding:18px;"><div style="font-size:12px;color:var(--ink-2);">本月游玩总时长</div><div style="font-size:30px;font-weight:900;margin-top:4px;">64.5 h</div><span class="discount-badge" style="background:var(--eshop-orange);margin-top:8px;display:inline-block;">+14% 环比</span></div>
+        <div style="background:#FFF;border:1px solid var(--line);border-radius:12px;padding:18px;"><div style="font-size:12px;color:var(--ink-2);">数字库收藏数</div><div style="font-size:30px;font-weight:900;margin-top:4px;">42 款</div><span class="discount-badge" style="background:var(--focus-cyan);margin-top:8px;display:inline-block;">NS 港区</span></div>
+        <div style="background:#FFF;border:1px solid var(--line);border-radius:12px;padding:18px;"><div style="font-size:12px;color:var(--ink-2);">特惠累计节省</div><div style="font-size:30px;font-weight:900;margin-top:4px;">¥682</div><span class="discount-badge" style="margin-top:8px;display:inline-block;">史低 8 笔</span></div>
+        <div style="background:#FFF;border:1px solid var(--line);border-radius:12px;padding:18px;"><div style="font-size:12px;color:var(--ink-2);">黄金点数余额</div><div style="font-size:30px;font-weight:900;margin-top:4px;">480 pt</div><span class="discount-badge" style="background:#222226;margin-top:8px;display:inline-block;">可抵 ¥48</span></div>
+      </div>
+      <div style="background:#FFF;border:1px solid var(--line);border-radius:12px;padding:20px;">
+        <div style="font-weight:800;font-size:16px;margin-bottom:14px;">近 7 日掌机游玩与下载分布（eShop Dashboard）</div>
+        <div style="display:grid;grid-template-columns:repeat(7,1fr);gap:10px;height:150px;align-items:end;background:var(--canvas);padding:14px;border-radius:10px;">
+          <div style="height:52%;background:#FFAA66;border-radius:6px;"></div>
+          <div style="height:68%;background:#FFAA66;border-radius:6px;"></div>
+          <div style="height:44%;background:#FFAA66;border-radius:6px;"></div>
+          <div style="height:94%;background:var(--eshop-orange);border-radius:6px;box-shadow:0 0 0 2px var(--focus-cyan);"></div>
+          <div style="height:78%;background:#FFAA66;border-radius:6px;"></div>
+          <div style="height:86%;background:#FFAA66;border-radius:6px;"></div>
+          <div style="height:70%;background:#FFAA66;border-radius:6px;"></div>
+        </div>
+      </div>
+    </section>
+  </main>
+</div>
+
+<footer class="joycon-bar">
+  <span id="focusReadout">已聚焦：星海浮岛物语 · 方向键或点击切换亮蓝焦点框</span>
+  <div class="jc-hints">
+    <span class="jc-btn"><i>A</i>查看 / 购买</span>
+    <span class="jc-btn"><i>X</i>加入心愿单</span>
+    <span class="jc-btn"><i>←</i><i>→</i>切换焦点</span>
+  </div>
+</footer>
+
+<script>
+const GAMES = [
+  { id: 1, cat: 'sale', title: '星海浮岛物语：完整版', genre: '动作冒险', price: '¥198', old: '¥298', off: '-34%', bg: 'linear-gradient(135deg,#FF3E4D,#FF6B00 58%,#FFB700)', desc: '自由探索浮空群岛与古代机械遗迹，支持本地双人协作与 60 帧掌机流畅体验。' },
+  { id: 2, cat: 'top', title: '极速赛道 99：霓虹季', genre: '多人竞速', price: '¥248', old: '', off: '', bg: 'linear-gradient(135deg,#0066FF,#00C3E3)', desc: '32 条全新霓虹都市赛道与零延迟联机匹配，随时随地开启一局爽快漂移。' },
+  { id: 3, cat: 'indie', title: '像素茶馆与猫', genre: '模拟经营', price: '¥68', old: '¥98', off: '-30%', bg: 'linear-gradient(135deg,#18B685,#54D9A0)', desc: '在雨夜巷口经营一间治愈小茶馆，调配季节茶饮并收集 40 只性格各异的流浪猫。' },
+  { id: 4, cat: 'sale', title: '空洞机械城：重制版', genre: '银河恶魔城', price: '¥88', old: '¥148', off: '-40%', bg: 'linear-gradient(135deg,#5A4BFF,#9B6BFF)', desc: '精密手绘地下蒸汽都市，爽快弹反战斗手感与多结局分支探索。' },
+  { id: 5, cat: 'top', title: '节奏方舟 DX', genre: '音乐节拍', price: '¥168', old: '', off: '', bg: 'linear-gradient(135deg,#FF2E93,#FF7A59)', desc: '收录 120 首原创电子与交响曲目，支持体感挥动与触屏双模式演奏。' },
+  { id: 6, cat: 'indie', title: '雪原列车调度员', genre: '策略解谜', price: '¥54', old: '¥78', off: '-31%', bg: 'linear-gradient(135deg,#1E3A5F,#3A86FF)', desc: '在暴风雪极夜里铺设铁轨、调度能源车厢，用极简几何拼图打通冰原航线。' },
+  { id: 7, cat: 'top', title: '奇幻农场物语：四季', genre: '休闲养成', price: '¥218', old: '', off: '', bg: 'linear-gradient(135deg,#F59E0B,#EF4444)', desc: '耕种、垂钓与岛屿布置合二为一，打造属于你的四季海滨小镇。' },
+  { id: 8, cat: 'sale', title: '微光地下城合集', genre: '肉鸽地牢', price: '¥72', old: '¥120', off: '-40%', bg: 'linear-gradient(135deg,#111827,#374151)', desc: '每次进入随机生成武器词条与机关房间，单局 15 分钟爽感拉满。' }
+];
+
+let curCat = 'all';
+let focusedId = 1;
+const wishlist = new Set();
+
+function render() {
+  const isDash = curCat === 'dash';
+  document.getElementById('heroBanner').hidden = isDash;
+  document.getElementById('tileGrid').hidden = isDash;
+  document.getElementById('eshopDash').hidden = !isDash;
+  if (isDash) {
+    document.getElementById('focusReadout').textContent = '已切换至 eShop 配套数据看板 Dashboard';
+    return;
+  }
+  const q = document.getElementById('searchInput').value.trim();
+  const list = GAMES.filter(g => (curCat === 'all' || g.cat === curCat || (curCat === 'sale' && g.off)) && (!q || g.title.includes(q) || g.genre.includes(q)));
+  if (list.length && !list.some(g => g.id === focusedId)) focusedId = list[0].id;
+  const active = GAMES.find(g => g.id === focusedId) || GAMES[0];
+
+  document.getElementById('heroBanner').innerHTML = `
+    <div class="hero-art" style="background:${active.bg}">
+      <span class="sale-ribbon">${active.off ? `限时特惠 ${active.off}` : active.genre}</span>
+      <h2>${active.title}</h2>
+    </div>
+    <div class="hero-info">
+      <div style="font-size:12px;color:var(--eshop-orange-deep);font-weight:700;">当前焦点作品 · ${active.genre}</div>
+      <p style="color:var(--ink-2);line-height:1.65;">${active.desc}</p>
+      <div class="hero-price">
+        <strong>${active.price}</strong>
+        ${active.old ? `<del>${active.old}</del>` : ''}
+      </div>
+      <div style="display:flex;gap:10px;">
+        <button type="button" class="buy-btn" style="flex:1;" id="heroBuyBtn">前往购买下载</button>
+        <button type="button" class="buy-btn" style="background:var(--canvas);color:var(--ink-1);padding:0 16px;" id="wishBtn">${wishlist.has(active.id) ? '♥ 已收藏' : '♡ 心愿单'}</button>
+      </div>
+    </div>
+  `;
+  document.getElementById('heroBuyBtn').onclick = (e) => { e.target.textContent = '已加入下载队列'; setTimeout(() => e.target.textContent = '前往购买下载', 1500); };
+  document.getElementById('wishBtn').onclick = () => { wishlist.has(active.id) ? wishlist.delete(active.id) : wishlist.add(active.id); render(); };
+
+  document.getElementById('focusReadout').textContent = `已聚焦：${active.title}（${active.price}）· 点击任意磁贴体验 Switch 亮蓝呼吸焦点框`;
+
+  const grid = document.getElementById('tileGrid');
+  grid.innerHTML = list.map(g => `
+    <button type="button" class="game-tile ${g.id === focusedId ? 'focused' : ''}" data-id="${g.id}">
+      <div class="cover" style="background:${g.bg}">
+        ${g.off ? `<span class="discount-badge">${g.off}</span>` : '<span></span>'}
+        <span class="cover-tag">${g.genre}</span>
+      </div>
+      <div class="tile-meta">
+        <div class="tile-title">${g.title}</div>
+        <div class="tile-foot">
+          <div><span class="price-now">${g.price}</span>${g.old ? `<span class="price-old">${g.old}</span>` : ''}</div>
+          <span class="platform-pill">NS</span>
+        </div>
+      </div>
+    </button>
+  `).join('');
+
+  grid.querySelectorAll('.game-tile').forEach(btn => {
+    btn.addEventListener('click', () => { focusedId = Number(btn.dataset.id); render(); });
+  });
+}
+
+document.querySelectorAll('#railNav .rail-item').forEach(btn => {
+  btn.addEventListener('click', () => {
+    curCat = btn.dataset.cat;
+    document.querySelectorAll('#railNav .rail-item').forEach(b => b.classList.toggle('active', b === btn));
+    document.getElementById('catTitle').textContent = `${btn.textContent.trim()} · 数字内容库`;
+    render();
+  });
+});
+
+document.getElementById('searchInput').addEventListener('input', render);
+document.addEventListener('keydown', (e) => {
+  if (document.activeElement.tagName === 'INPUT') return;
+  if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') {
+    const idx = GAMES.findIndex(g => g.id === focusedId);
+    const next = (idx + (e.key === 'ArrowRight' ? 1 : -1) + GAMES.length) % GAMES.length;
+    focusedId = GAMES[next].id;
+    render();
+  }
+});
+
+render();
+</script>
+</body>
+</html>

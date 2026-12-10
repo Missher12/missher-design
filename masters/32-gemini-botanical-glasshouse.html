@@ -1,0 +1,230 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>晨雾温室玻璃房 · Botanical Conservatory</title>
+<style>
+:root {
+  --mist: #EAF2EC;
+  --pane: rgba(255, 255, 255, 0.84);
+  --well: #DFECE3;
+  --iron: #1F392E;
+  --muted: #526E61;
+  --leaf: #188B57;
+  --pollen: #E5B222;
+  --mullion: rgba(31, 57, 46, 0.16);
+  --ease: cubic-bezier(0.22, 1, 0.36, 1);
+  --sans: -apple-system, BlinkMacSystemFont, "SF Pro Text", "PingFang SC", sans-serif;
+  --mono: ui-monospace, "SF Mono", Menlo, monospace;
+}
+* { box-sizing: border-box; margin: 0; }
+body {
+  font-family: var(--sans);
+  background:
+    radial-gradient(56% 52% at 15% 10%, rgba(167, 232, 193, 0.45), transparent 62%),
+    radial-gradient(48% 46% at 88% 16%, rgba(247, 224, 152, 0.36), transparent 58%),
+    var(--mist);
+  color: var(--iron);
+  min-height: 100vh;
+  overflow-x: clip;
+  -webkit-font-smoothing: antialiased;
+  font-variant-numeric: tabular-nums;
+}
+button { font: inherit; color: inherit; border: 0; background: none; cursor: pointer; }
+
+.wrap { max-width: 1200px; margin: 0 auto; padding: 24px clamp(16px, 3vw, 34px) 56px; display: grid; gap: 20px; }
+
+.conservatory-nav {
+  background: var(--pane);
+  backdrop-filter: blur(18px);
+  border: 1.5px solid var(--mullion);
+  border-radius: 999px;
+  padding: 9px 14px 9px 18px;
+  display: flex; align-items: center; justify-content: space-between; gap: 14px; flex-wrap: wrap;
+}
+.brand { display: flex; align-items: center; gap: 10px; }
+.leaf-mark {
+  width: 34px; height: 34px; border-radius: 14px 4px 14px 4px;
+  background: var(--leaf); color: #FFFFFF;
+  display: grid; place-items: center; font-size: 16px;
+}
+.brand h1 { font-size: 16px; font-weight: 750; }
+.brand small { display: block; font-size: 11.5px; color: var(--muted); }
+
+.zone-pills { display: flex; gap: 6px; flex-wrap: wrap; }
+.z-btn {
+  height: 34px; padding: 0 14px; border-radius: 999px;
+  background: var(--well); border: 1px solid var(--mullion);
+  font-size: 12.5px; font-weight: 600; color: var(--muted);
+}
+.z-btn.active { background: var(--iron); color: #FFFFFF; border-color: var(--iron); }
+
+/* Iron-Mullion Glasshouse Frame */
+.glasshouse-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.95fr);
+  gap: 18px;
+}
+.pane-card {
+  background: var(--pane);
+  backdrop-filter: blur(20px);
+  border: 1.5px solid var(--mullion);
+  border-radius: 26px;
+  padding: 22px;
+  box-shadow: inset 0 1.5px 0 rgba(255,255,255,0.95), 0 16px 38px -24px rgba(31,57,46,0.22);
+  display: flex; flex-direction: column; justify-content: space-between; gap: 18px;
+}
+
+.gauge-row { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+.gauge {
+  background: rgba(255,255,255,0.75);
+  border: 1px solid var(--mullion);
+  border-radius: 18px;
+  padding: 14px;
+  display: grid; justify-items: center; gap: 8px;
+}
+.ring {
+  width: 72px; height: 72px; border-radius: 50%;
+  display: grid; place-items: center;
+  background: conic-gradient(var(--c, var(--leaf)) 0 calc(var(--p, 72) * 1%), rgba(31,57,46,0.10) 0);
+}
+.ring span {
+  width: 54px; height: 54px; border-radius: 50%; background: #FFFFFF;
+  display: grid; place-items: center; font-family: var(--mono); font-size: 13px; font-weight: 800;
+}
+.gauge small { font-size: 12px; color: var(--muted); font-weight: 600; }
+
+.ctrl-panel { display: grid; gap: 12px; }
+.ctrl-item {
+  background: var(--well); border: 1px solid var(--mullion); border-radius: 16px; padding: 13px 15px;
+  display: grid; gap: 8px;
+}
+.ctrl-item label { display: flex; justify-content: space-between; font-size: 13px; font-weight: 600; }
+.ctrl-item input[type="range"] { width: 100%; accent-color: var(--leaf); }
+
+.habit-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
+.habit-tile {
+  background: var(--pane); border: 1.5px solid var(--mullion); border-radius: 22px; padding: 18px;
+  display: flex; flex-direction: column; justify-content: space-between; gap: 12px;
+}
+.h-badge {
+  width: fit-content; padding: 3px 10px; border-radius: 999px;
+  background: rgba(24, 139, 87, 0.13); color: var(--leaf); font-size: 11.5px; font-weight: 700;
+}
+.h-badge.sun { background: rgba(229, 178, 34, 0.22); color: #8A6500; }
+.check-btn {
+  height: 34px; border-radius: 999px; background: var(--well); border: 1px solid var(--mullion);
+  font-size: 12.5px; font-weight: 700; color: var(--iron);
+}
+.check-btn.done { background: var(--leaf); color: #FFFFFF; border-color: var(--leaf); }
+
+@media (max-width: 920px) { .glasshouse-grid, .habit-grid { grid-template-columns: 1fr; } }
+@media (max-width: 560px) { .conservatory-nav { border-radius: 24px; } .gauge-row { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body>
+<main class="wrap">
+  <header class="conservatory-nav">
+    <div class="brand">
+      <span class="leaf-mark">✦</span>
+      <div><h1>晨雾温室生态与健康仪</h1><small>铁艺细窗格 × 清透植物玻璃 × 呼吸感浅绿仪表盘</small></div>
+    </div>
+    <div class="zone-pills" id="zonePills">
+      <button type="button" class="z-btn active" data-z="fern">蕨类微雾区</button>
+      <button type="button" class="z-btn" data-z="orchid">兰花恒温馆</button>
+      <button type="button" class="z-btn" data-z="citrus">日光柑橘廊</button>
+    </div>
+  </header>
+
+  <section class="glasshouse-grid">
+    <article class="pane-card">
+      <div>
+        <h2 style="font-size:clamp(24px,3vw,34px);line-height:1.22;letter-spacing:-0.02em;">清透如晨露玻璃房，<br>让健康、生态与习惯数据自然呼吸。</h2>
+        <p style="font-size:13.5px;color:var(--muted);margin-top:10px;line-height:1.68;">以晨雾浅绿与纤细铁艺框线构筑通透玻璃感，配合叶绿与花粉暖黄微点缀，自带治愈生命力。</p>
+      </div>
+      <div class="gauge-row">
+        <div class="gauge">
+          <div class="ring" id="ringHum" style="--p:76;--c:#188B57;"><span id="vHum">76%</span></div>
+          <small>相对湿度</small>
+        </div>
+        <div class="gauge">
+          <div class="ring" id="ringSun" style="--p:68;--c:#E5B222;"><span id="vSun">680lx</span></div>
+          <small>自然光照</small>
+        </div>
+        <div class="gauge">
+          <div class="ring" id="ringAir" style="--p:94;--c:#1F392E;"><span id="vAir">94</span></div>
+          <small>空气洁净</small>
+        </div>
+      </div>
+    </article>
+
+    <aside class="pane-card">
+      <strong style="font-size:16px;">环境微气候实时调节</strong>
+      <div class="ctrl-panel">
+        <div class="ctrl-item">
+          <label><span>喷雾加湿目标</span><span id="lblHum" style="font-family:var(--mono);color:var(--leaf);">76%</span></label>
+          <input type="range" id="slHum" min="40" max="95" value="76">
+        </div>
+        <div class="ctrl-item">
+          <label><span>遮阳帘透光率</span><span id="lblSun" style="font-family:var(--mono);color:#9B7400;">68%</span></label>
+          <input type="range" id="slSun" min="20" max="100" value="68">
+        </div>
+      </div>
+      <div style="font-size:12.5px;color:var(--muted);">当前生态状态：<strong style="color:var(--leaf);">晨露平衡 · 零预警</strong></div>
+    </aside>
+  </section>
+
+  <section class="habit-grid">
+    <article class="habit-tile">
+      <span class="h-badge">07:30 · 晨间循环</span>
+      <div><h3 style="font-size:16px;">新风换气与露珠微喷</h3><p style="font-size:13px;color:var(--muted);margin-top:4px;">持续 12 分钟柔和雾化，保持叶片表面清新。</p></div>
+      <button type="button" class="check-btn done">已完成打卡 ✓</button>
+    </article>
+    <article class="habit-tile">
+      <span class="h-badge sun">12:00 · 日光管理</span>
+      <div><h3 style="font-size:16px;">漫射遮阳帘半开</h3><p style="font-size:13px;color:var(--muted);margin-top:4px;">过滤正午直射紫外线，维持 24.5°C 舒适室温。</p></div>
+      <button type="button" class="check-btn">点击执行</button>
+    </article>
+    <article class="habit-tile">
+      <span class="h-badge">20:00 · 夜间养护</span>
+      <div><h3 style="font-size:16px;">根系营养液滴灌检测</h3><p style="font-size:13px;color:var(--muted);margin-top:4px;">EC 值 1.4 mS/cm，pH 6.2 处于理想区间。</p></div>
+      <button type="button" class="check-btn">点击执行</button>
+    </article>
+  </section>
+</main>
+
+<script>
+const slHum = document.getElementById('slHum');
+const slSun = document.getElementById('slSun');
+function syncMeters() {
+  const h = Number(slHum.value), s = Number(slSun.value);
+  document.getElementById('lblHum').textContent = h + '%';
+  document.getElementById('vHum').textContent = h + '%';
+  document.getElementById('ringHum').style.setProperty('--p', h);
+  document.getElementById('lblSun').textContent = s + '%';
+  document.getElementById('vSun').textContent = (s * 10) + 'lx';
+  document.getElementById('ringSun').style.setProperty('--p', s);
+}
+slHum.addEventListener('input', syncMeters);
+slSun.addEventListener('input', syncMeters);
+
+const zones = { fern: [76, 68, 94], orchid: [82, 54, 96], citrus: [58, 92, 91] };
+document.getElementById('zonePills').addEventListener('click', e => {
+  const b = e.target.closest('.z-btn'); if (!b) return;
+  document.querySelectorAll('.z-btn').forEach(x => x.classList.toggle('active', x === b));
+  const [h, s, a] = zones[b.dataset.z];
+  slHum.value = h; slSun.value = s;
+  document.getElementById('vAir').textContent = a;
+  document.getElementById('ringAir').style.setProperty('--p', a);
+  syncMeters();
+});
+document.querySelectorAll('.check-btn').forEach(b => {
+  b.addEventListener('click', () => {
+    const done = b.classList.toggle('done');
+    b.textContent = done ? '已完成打卡 ✓' : '点击执行';
+  });
+});
+</script>
+</body>
+</html>

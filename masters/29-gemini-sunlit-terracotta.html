@@ -1,0 +1,220 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>地中海日光陶土 · Sunlit Limestone & Terracotta</title>
+<style>
+:root {
+  --stone: #F3EBE0;
+  --plaster: #FBF7F1;
+  --sand: #E8DCCB;
+  --clay: #C85A32;
+  --olive: #29362C;
+  --muted: #6C645A;
+  --line: rgba(41, 54, 44, 0.11);
+  --sun-x: 16px;
+  --sun-y: 22px;
+  --sun-tint: rgba(200, 90, 50, 0.14);
+  --ease: cubic-bezier(0.22, 1, 0.36, 1);
+  --serif: "Songti SC", "STSong", Georgia, serif;
+  --sans: -apple-system, BlinkMacSystemFont, "SF Pro Text", "PingFang SC", sans-serif;
+  --mono: ui-monospace, "SF Mono", Menlo, monospace;
+}
+body[data-sun="noon"] { --sun-x: 0px; --sun-y: 26px; --stone: #F6F0E7; --sun-tint: rgba(200, 140, 70, 0.12); }
+body[data-sun="sunset"] { --sun-x: -20px; --sun-y: 22px; --stone: #EFE1D2; --sun-tint: rgba(200, 90, 50, 0.22); }
+
+* { box-sizing: border-box; margin: 0; }
+body {
+  font-family: var(--sans);
+  background:
+    radial-gradient(60% 52% at 88% 12%, var(--sun-tint), transparent 60%),
+    var(--stone);
+  color: var(--olive);
+  min-height: 100vh;
+  overflow-x: clip;
+  -webkit-font-smoothing: antialiased;
+  font-variant-numeric: tabular-nums;
+  transition: background 320ms ease;
+}
+button { font: inherit; color: inherit; border: 0; background: none; cursor: pointer; }
+
+.wrap { max-width: 1200px; margin: 0 auto; padding: 24px clamp(16px, 3vw, 36px) 56px; display: grid; gap: 22px; }
+
+.nav {
+  background: var(--plaster);
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  padding: 10px 16px 10px 20px;
+  display: flex; align-items: center; justify-content: space-between; gap: 14px; flex-wrap: wrap;
+  box-shadow: var(--sun-x) var(--sun-y) 42px -24px rgba(84, 52, 32, 0.24);
+  transition: box-shadow 360ms var(--ease);
+}
+.brand { display: flex; align-items: center; gap: 10px; }
+.arch-ico {
+  width: 32px; height: 36px; border-radius: 16px 16px 6px 6px;
+  background: var(--clay); color: #FBF7F1;
+  display: grid; place-items: center; font-family: var(--serif); font-weight: 800; font-size: 14px;
+}
+.brand h1 { font-family: var(--serif); font-size: 17px; }
+.brand small { display: block; font-size: 11.5px; color: var(--muted); }
+
+.sun-seg { display: inline-flex; padding: 3px; border-radius: 999px; background: var(--sand); gap: 3px; }
+.sun-seg button { height: 32px; padding: 0 14px; border-radius: 999px; font-size: 12.5px; font-weight: 600; color: var(--muted); transition: all 180ms var(--ease); }
+.sun-seg button.active { background: var(--olive); color: var(--plaster); }
+
+.hero {
+  display: grid;
+  grid-template-columns: minmax(0, 1.2fr) minmax(0, 0.95fr);
+  gap: 20px;
+  align-items: stretch;
+}
+.plaster-card {
+  background: var(--plaster);
+  border: 1px solid var(--line);
+  border-radius: 30px;
+  padding: 24px;
+  box-shadow: var(--sun-x) var(--sun-y) 48px -28px rgba(84, 52, 32, 0.28);
+  display: flex; flex-direction: column; justify-content: space-between; gap: 18px;
+  transition: box-shadow 360ms var(--ease);
+}
+.hero h2 { font-family: var(--serif); font-size: clamp(28px, 3.3vw, 42px); line-height: 1.2; font-weight: 700; }
+.hero p { font-size: 14px; line-height: 1.72; color: var(--muted); }
+
+.kpi-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+.kpi-box { background: var(--stone); border-radius: 16px; padding: 14px; border: 1px solid var(--line); }
+.kpi-box small { display: block; font-size: 11.5px; color: var(--muted); }
+.kpi-box strong { display: block; margin-top: 4px; font-family: var(--mono); font-size: 21px; }
+
+/* Sculptural Arched Architectural Window */
+.arch-stage {
+  background: var(--plaster);
+  border: 1px solid var(--line);
+  border-radius: 30px;
+  padding: 16px;
+  box-shadow: var(--sun-x) var(--sun-y) 48px -28px rgba(84, 52, 32, 0.28);
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+}
+.arch-tile {
+  border-radius: 110px 110px 18px 18px;
+  padding: 22px 16px 18px;
+  display: flex; flex-direction: column; justify-content: flex-end; gap: 6px;
+  min-height: 250px;
+  color: #FBF7F1;
+  position: relative;
+  overflow: hidden;
+}
+.arch-tile.terra { background: linear-gradient(165deg, #D9764E, #B44824); }
+.arch-tile.olive { background: linear-gradient(165deg, #3C4F40, #233026); }
+.arch-tile span { font-family: var(--mono); font-size: 11px; opacity: 0.78; }
+.arch-tile strong { font-family: var(--serif); font-size: 18px; }
+.arch-tile small { font-size: 12px; opacity: 0.85; }
+
+.rooms-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px; }
+.room-card {
+  background: var(--plaster); border: 1px solid var(--line); border-radius: 26px; padding: 18px;
+  display: flex; flex-direction: column; justify-content: space-between; gap: 12px;
+}
+.room-pill {
+  width: fit-content; padding: 3px 10px; border-radius: 999px;
+  background: rgba(200, 90, 50, 0.13); color: var(--clay); font-size: 11.5px; font-weight: 700;
+}
+.room-card h3 { font-family: var(--serif); font-size: 17px; }
+.room-card p { font-size: 13px; color: var(--muted); line-height: 1.55; }
+.room-foot { display: flex; justify-content: space-between; align-items: center; padding-top: 8px; border-top: 1px solid var(--line); }
+.room-foot strong { font-family: var(--mono); font-size: 16px; }
+.book-btn {
+  height: 32px; padding: 0 14px; border-radius: 999px;
+  background: var(--olive); color: var(--plaster); font-size: 12px; font-weight: 600;
+}
+
+@media (max-width: 920px) { .hero, .rooms-grid { grid-template-columns: 1fr; } }
+@media (max-width: 560px) { .nav { border-radius: 24px; } .kpi-grid, .arch-stage { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body data-sun="morning">
+<main class="wrap">
+  <header class="nav">
+    <div class="brand">
+      <span class="arch-ico">陶</span>
+      <div><h1>日光石灰岩建筑与旅居台</h1><small>拱门建筑几何 × 实时日照投射阴影 × 陶土橄榄色阶</small></div>
+    </div>
+    <div class="sun-seg" id="sunSeg">
+      <button type="button" class="active" data-sun="morning">晨光 08:30</button>
+      <button type="button" data-sun="noon">正午 13:00</button>
+      <button type="button" data-sun="sunset">落日 17:45</button>
+    </div>
+  </header>
+
+  <section class="hero">
+    <article class="plaster-card">
+      <div>
+        <h2>让界面沐浴在<br>温暖的建筑日光与陶土质感里。</h2>
+        <p style="margin-top:12px;">石灰岩暖灰底色搭配雕塑感拱门视窗、烘焙陶土橘红与深橄榄墨绿，随顶栏时段切换实时移动自然投影方向，赋予空间预约、设计品牌与高雅看板独特松弛感。</p>
+      </div>
+      <div class="kpi-grid">
+        <div class="kpi-box"><small>本月空间入住</small><strong id="kOcc">92.4%</strong></div>
+        <div class="kpi-box"><small>日均采光时长</small><strong id="kSun">9.6 h</strong></div>
+        <div class="kpi-box"><small>季度营收增长</small><strong>+28.5%</strong></div>
+      </div>
+    </article>
+
+    <div class="arch-stage">
+      <div class="arch-tile terra">
+        <span>VILLA 01</span>
+        <strong>南向陶土拱廊</strong>
+        <small>全日斜射自然光 · 含独立庭院</small>
+      </div>
+      <div class="arch-tile olive">
+        <span>STUDIO 02</span>
+        <strong>橄榄石创作室</strong>
+        <small>静音石膏吸音墙 · 适合深度工作</small>
+      </div>
+    </div>
+  </section>
+
+  <section class="rooms-grid">
+    <article class="room-card">
+      <span class="room-pill">高采光推荐</span>
+      <h3>石灰岩全景会客厅</h3>
+      <p>4.2 米挑高拱形窗面与暖色砂岩地面，支持 12 人策略研讨与品牌沙龙。</p>
+      <div class="room-foot"><strong>¥2,400 / 日</strong><button type="button" class="book-btn">预约时段</button></div>
+    </article>
+    <article class="room-card">
+      <span class="room-pill">静谧创作</span>
+      <h3>陶土天井阅读阁</h3>
+      <p>自然对流庭院与原木长桌，内置低噪新风与柔和漫反射阅读光带。</p>
+      <div class="room-foot"><strong>¥1,680 / 日</strong><button type="button" class="book-btn">预约时段</button></div>
+    </article>
+    <article class="room-card">
+      <span class="room-pill">黄昏最佳</span>
+      <h3>日落屋顶观景露台</h3>
+      <p>面向西侧海湾的石灰岩弧形看台，适合发布会、摄影与晚间品鉴。</p>
+      <div class="room-foot"><strong>¥3,200 / 日</strong><button type="button" class="book-btn">预约时段</button></div>
+    </article>
+  </section>
+</main>
+
+<script>
+const sunStats = {
+  morning: { occ: '92.4%', sun: '9.6 h' },
+  noon: { occ: '96.1%', sun: '11.2 h' },
+  sunset: { occ: '98.0%', sun: '10.4 h' }
+};
+document.getElementById('sunSeg').addEventListener('click', e => {
+  const b = e.target.closest('button[data-sun]'); if (!b) return;
+  document.body.dataset.sun = b.dataset.sun;
+  document.querySelectorAll('#sunSeg button').forEach(x => x.classList.toggle('active', x === b));
+  document.getElementById('kOcc').textContent = sunStats[b.dataset.sun].occ;
+  document.getElementById('kSun').textContent = sunStats[b.dataset.sun].sun;
+});
+document.querySelectorAll('.book-btn').forEach(b => {
+  b.addEventListener('click', () => {
+    b.textContent = b.textContent === '已锁定 ✓' ? '预约时段' : '已锁定 ✓';
+  });
+});
+</script>
+</body>
+</html>

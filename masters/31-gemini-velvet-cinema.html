@@ -1,0 +1,213 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>暗房胶片酒红奢影 · Velvet Cinema Atelier</title>
+<style>
+:root {
+  --bg: #0C080A;
+  --surface: #171014;
+  --well: #21171C;
+  --ink: #F8F1EC;
+  --muted: #B09DA5;
+  --brass: #E0B776;
+  --crimson: #C93545;
+  --line: rgba(224, 183, 118, 0.16);
+  --lut-filter: saturate(1.06) contrast(1.04);
+  --serif: "Songti SC", "STSong", Georgia, serif;
+  --sans: -apple-system, BlinkMacSystemFont, "SF Pro Text", "PingFang SC", sans-serif;
+  --mono: ui-monospace, "SF Mono", Menlo, monospace;
+}
+body[data-lut="kodak"] { --brass: #F0C274; --crimson: #D9483B; --lut-filter: sepia(0.14) saturate(1.18) contrast(1.08); }
+body[data-lut="noir"] { --brass: #D4D4D8; --crimson: #A1A1AA; --lut-filter: grayscale(0.85) contrast(1.22); }
+
+* { box-sizing: border-box; margin: 0; }
+body {
+  font-family: var(--sans);
+  background:
+    radial-gradient(56% 48% at 14% 10%, rgba(201, 53, 69, 0.22), transparent 62%),
+    radial-gradient(48% 42% at 88% 85%, rgba(224, 183, 118, 0.14), transparent 60%),
+    var(--bg);
+  color: var(--ink);
+  min-height: 100vh;
+  overflow-x: clip;
+  -webkit-font-smoothing: antialiased;
+  font-variant-numeric: tabular-nums;
+}
+button { font: inherit; color: inherit; border: 0; background: none; cursor: pointer; }
+
+.wrap { max-width: 1200px; margin: 0 auto; padding: 24px clamp(16px, 3vw, 34px) 56px; display: grid; gap: 20px; }
+
+.top {
+  background: rgba(23, 16, 20, 0.88);
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  padding: 10px 16px 10px 20px;
+  display: flex; align-items: center; justify-content: space-between; gap: 14px; flex-wrap: wrap;
+}
+.brand { display: flex; align-items: center; gap: 12px; }
+.reel {
+  width: 34px; height: 34px; border-radius: 50%;
+  border: 2px solid var(--brass); color: var(--brass);
+  display: grid; place-items: center; font-family: var(--mono); font-size: 11px; font-weight: 800;
+}
+.brand h1 { font-family: var(--serif); font-size: 17px; }
+.brand small { display: block; font-size: 11.5px; color: var(--muted); }
+
+.lut-seg { display: inline-flex; padding: 3px; border-radius: 999px; background: var(--well); border: 1px solid var(--line); gap: 3px; }
+.lut-seg button { height: 32px; padding: 0 14px; border-radius: 999px; font-size: 12px; font-weight: 600; color: var(--muted); }
+.lut-seg button.active { background: var(--brass); color: #171014; }
+
+.cinema-grid { display: grid; grid-template-columns: minmax(0, 1.35fr) minmax(0, 0.85fr); gap: 20px; }
+.velvet-card {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 26px;
+  padding: 20px;
+  display: flex; flex-direction: column; justify-content: space-between; gap: 16px;
+}
+
+/* 35mm Film Frame Viewport */
+.film-viewport {
+  border-radius: 16px;
+  background: #090608;
+  border: 1px solid var(--line);
+  overflow: hidden;
+  filter: var(--lut-filter);
+  transition: filter 260ms ease;
+}
+.sprockets {
+  height: 18px;
+  background: #140D11;
+  background-image: repeating-linear-gradient(90deg, transparent 0 10px, rgba(224,183,118,0.28) 10px 20px);
+  background-size: 28px 8px;
+  background-repeat: repeat-x;
+  background-position: 8px 5px;
+}
+.film-frame {
+  padding: 26px 24px;
+  background:
+    radial-gradient(60% 70% at 72% 30%, rgba(224, 183, 118, 0.34), transparent 62%),
+    radial-gradient(50% 60% at 24% 80%, rgba(201, 53, 69, 0.36), transparent 60%),
+    linear-gradient(155deg, #1E1117, #0D080B);
+  min-height: 220px;
+  display: flex; flex-direction: column; justify-content: space-between;
+}
+.tc { font-family: var(--mono); font-size: 12px; color: var(--brass); letter-spacing: 0.08em; }
+.film-frame h2 { font-family: var(--serif); font-size: clamp(26px, 3vw, 38px); line-height: 1.2; }
+.film-frame p { font-size: 13.5px; color: rgba(248,241,236,0.78); max-width: 44ch; margin-top: 8px; }
+
+/* Timeline Track */
+.timeline { display: grid; gap: 8px; }
+.track-bar {
+  height: 10px; border-radius: 999px; background: var(--well); overflow: hidden;
+  border: 1px solid var(--line);
+}
+.track-fill { height: 100%; width: 64%; background: linear-gradient(90deg, var(--crimson), var(--brass)); transition: width 260ms ease; }
+.cue-btns { display: flex; gap: 8px; flex-wrap: wrap; }
+.cue-btn {
+  padding: 6px 12px; border-radius: 999px; background: var(--well); border: 1px solid var(--line);
+  font-family: var(--mono); font-size: 11.5px; color: var(--muted);
+}
+.cue-btn.active { border-color: var(--brass); color: var(--brass); }
+
+.queue-list { display: grid; gap: 10px; }
+.q-item {
+  background: var(--well); border: 1px solid var(--line); border-radius: 16px; padding: 14px;
+  display: grid; gap: 8px;
+}
+.q-top { display: flex; justify-content: space-between; align-items: center; }
+.q-top strong { font-size: 13.5px; }
+.q-top span { font-family: var(--mono); font-size: 11.5px; color: var(--brass); }
+.mini-prog { height: 5px; border-radius: 99px; background: rgba(255,255,255,0.08); overflow: hidden; }
+.mini-prog i { display: block; height: 100%; background: var(--brass); }
+
+@media (max-width: 920px) { .cinema-grid { grid-template-columns: 1fr; } }
+@media (max-width: 560px) { .top { border-radius: 24px; } }
+</style>
+</head>
+<body data-lut="velvet">
+<main class="wrap">
+  <header class="top">
+    <div class="brand">
+      <span class="reel">35</span>
+      <div><h1>暗房酒红胶片审片台</h1><small>勃艮第丝绒深底 × 钨丝暖金 × 35mm 电影时间轴</small></div>
+    </div>
+    <div class="lut-seg" id="lutSeg">
+      <button type="button" class="active" data-l="velvet">酒红暗房</button>
+      <button type="button" data-l="kodak">钨丝暖胶片</button>
+      <button type="button" data-l="noir">高反差黑白</button>
+    </div>
+  </header>
+
+  <section class="cinema-grid">
+    <article class="velvet-card">
+      <div class="film-viewport">
+        <div class="sprockets"></div>
+        <div class="film-frame">
+          <div style="display:flex;justify-content:space-between;align-items:center;">
+            <span class="tc" id="tcRead">TC 01:14:22:08 · 24 FPS</span>
+            <span style="padding:3px 9px;border-radius:99px;background:rgba(201,53,69,0.24);color:#FF9DA8;font-size:11px;font-weight:700;">REC · 4K RAW</span>
+          </div>
+          <div>
+            <h2 id="sceneTitle">镜次 04 · 剧场帷幕与暖钨丝光束</h2>
+            <p>用深沉的酒红暗房底色包裹内容焦点，钨丝香槟金仅用于关键时间码与进度反馈，适合影视后期、高定品牌画册与私享创作者工作台。</p>
+          </div>
+        </div>
+        <div class="sprockets"></div>
+      </div>
+
+      <div class="timeline">
+        <div class="track-bar"><div class="track-fill" id="trackFill"></div></div>
+        <div class="cue-btns" id="cueBtns">
+          <button type="button" class="cue-btn" data-p="22" data-tc="TC 00:18:04:12" data-t="镜次 01 · 黎明走廊广角">01 黎明走廊</button>
+          <button type="button" class="cue-btn active" data-p="64" data-tc="TC 01:14:22:08" data-t="镜次 04 · 剧场帷幕与暖钨丝光束">04 剧场帷幕</button>
+          <button type="button" class="cue-btn" data-p="88" data-tc="TC 01:52:40:19" data-t="镜次 07 · 终章胶片升格定格">07 终章定格</button>
+        </div>
+      </div>
+    </article>
+
+    <aside class="velvet-card">
+      <div style="display:flex;justify-content:space-between;align-items:center;">
+        <strong style="font-family:var(--serif);font-size:17px;">调色与母版渲染队列</strong>
+        <span style="font-family:var(--mono);font-size:12px;color:var(--brass);">3 JOBS</span>
+      </div>
+      <div class="queue-list">
+        <div class="q-item">
+          <div class="q-top"><strong>主片 4K ProRes 4444</strong><span>86%</span></div>
+          <div class="mini-prog"><i style="width:86%"></i></div>
+        </div>
+        <div class="q-item">
+          <div class="q-top"><strong>Dolby Vision HDR 调色版</strong><span>54%</span></div>
+          <div class="mini-prog"><i style="width:54%;background:var(--crimson)"></i></div>
+        </div>
+        <div class="q-item">
+          <div class="q-top"><strong>剧照海报 35mm 导出包</strong><span>100% ✓</span></div>
+          <div class="mini-prog"><i style="width:100%"></i></div>
+        </div>
+      </div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
+        <div style="background:var(--well);border:1px solid var(--line);border-radius:14px;padding:12px;"><small style="font-size:11px;color:var(--muted);">存储剩余</small><strong style="display:block;font-family:var(--mono);font-size:19px;margin-top:4px;">18.4 TB</strong></div>
+        <div style="background:var(--well);border:1px solid var(--line);border-radius:14px;padding:12px;"><small style="font-size:11px;color:var(--muted);">色彩空间</small><strong style="display:block;font-family:var(--mono);font-size:19px;margin-top:4px;color:var(--brass);">ACEScct</strong></div>
+      </div>
+    </aside>
+  </section>
+</main>
+
+<script>
+document.getElementById('lutSeg').addEventListener('click', e => {
+  const b = e.target.closest('button[data-l]'); if (!b) return;
+  document.body.dataset.lut = b.dataset.l;
+  document.querySelectorAll('#lutSeg button').forEach(x => x.classList.toggle('active', x === b));
+});
+document.getElementById('cueBtns').addEventListener('click', e => {
+  const b = e.target.closest('.cue-btn'); if (!b) return;
+  document.querySelectorAll('.cue-btn').forEach(x => x.classList.toggle('active', x === b));
+  document.getElementById('trackFill').style.width = b.dataset.p + '%';
+  document.getElementById('tcRead').textContent = `${b.dataset.tc} · 24 FPS`;
+  document.getElementById('sceneTitle').textContent = b.dataset.t;
+});
+</script>
+</body>
+</html>

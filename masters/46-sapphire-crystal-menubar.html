@@ -1,0 +1,175 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>蓝白晶钻悬浮中台 · Sapphire Crystal Liquid Glass Dashboard</title>
+<style>
+:root {
+  --ink: #0A1D3D;
+  --muted: #536C96;
+  --sapphire: #155EEF;
+  --cyan: #0EA5E9;
+  --ok: #059669;
+  --sans: -apple-system, BlinkMacSystemFont, "SF Pro Display", "PingFang SC", sans-serif;
+  --mono: ui-monospace, "SF Mono", Menlo, monospace;
+}
+* { box-sizing: border-box; margin: 0; }
+body {
+  font-family: var(--sans);
+  min-height: 100vh;
+  background:
+    radial-gradient(58% 48% at 10% 8%, rgba(21, 94, 239, 0.20), transparent 58%),
+    radial-gradient(54% 46% at 92% 16%, rgba(14, 165, 233, 0.24), transparent 56%),
+    radial-gradient(52% 48% at 50% 96%, rgba(147, 197, 253, 0.42), transparent 62%),
+    #EDF4FF;
+  color: var(--ink);
+  overflow-x: clip;
+  -webkit-font-smoothing: antialiased;
+  font-variant-numeric: tabular-nums;
+}
+button { font: inherit; color: inherit; border: 0; background: none; cursor: pointer; }
+
+.wrap { max-width: 1240px; margin: 0 auto; padding: 22px clamp(16px, 3vw, 34px) 52px; display: grid; gap: 18px; }
+
+/* 80% Centered Liquid Glass Floating Topbar */
+.float-80 {
+  width: min(86%, 1040px);
+  margin: 0 auto;
+  background: rgba(255, 255, 255, 0.78);
+  backdrop-filter: blur(26px) saturate(185%);
+  -webkit-backdrop-filter: blur(26px) saturate(185%);
+  border: 1.5px solid rgba(255, 255, 255, 0.96);
+  border-radius: 999px;
+  padding: 8px 12px 8px 16px;
+  display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap;
+  box-shadow: inset 0 1.5px 0 #FFFFFF, 0 18px 42px -20px rgba(21, 94, 239, 0.26);
+}
+.brand { display: flex; align-items: center; gap: 10px; }
+.gem {
+  width: 32px; height: 32px; border-radius: 11px;
+  background: linear-gradient(135deg, #38BDF8, var(--sapphire));
+  color: #FFFFFF; font-family: var(--mono); font-size: 12px; font-weight: 900;
+  display: grid; place-items: center;
+  box-shadow: inset 0 1px 0 rgba(255,255,255,0.6), 0 6px 14px -4px rgba(21,94,239,0.5);
+}
+.brand strong { font-size: 14.5px; display: block; }
+.brand small { font-size: 11px; color: var(--muted); }
+
+.nav-pills { display: inline-flex; padding: 3px; border-radius: 999px; background: rgba(21,94,239,0.08); gap: 2px; }
+.nav-pills button { height: 30px; padding: 0 13px; border-radius: 999px; font-size: 12.5px; font-weight: 600; color: var(--muted); }
+.nav-pills button.active { background: #FFFFFF; color: var(--sapphire); box-shadow: 0 3px 10px -4px rgba(21,94,239,0.28); }
+
+/* 3-Column Crystal Glass Bento Dashboard */
+.kpi-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
+.crystal {
+  background: linear-gradient(165deg, rgba(255,255,255,0.84), rgba(242,248,255,0.56));
+  backdrop-filter: blur(24px) saturate(185%);
+  -webkit-backdrop-filter: blur(24px) saturate(185%);
+  border: 1.5px solid rgba(255, 255, 255, 0.96);
+  border-radius: 26px;
+  padding: 20px;
+  box-shadow:
+    inset 0 1.5px 0 #FFFFFF,
+    inset 0 -2px 8px rgba(21, 94, 239, 0.10),
+    0 20px 44px -26px rgba(15, 62, 168, 0.25);
+  display: flex; flex-direction: column; justify-content: space-between; gap: 12px;
+}
+.k-top { display: flex; justify-content: space-between; align-items: center; font-size: 12.5px; color: var(--muted); font-weight: 600; }
+.k-chip { padding: 2px 9px; border-radius: 999px; background: rgba(5,150,105,0.12); color: var(--ok); font-family: var(--mono); font-size: 11px; font-weight: 700; }
+.k-val { font-family: var(--mono); font-size: 30px; font-weight: 800; letter-spacing: -0.03em; }
+
+.main-split { display: grid; grid-template-columns: minmax(0, 1.35fr) minmax(0, 0.85fr); gap: 18px; }
+.pure-chart {
+  background: rgba(255, 255, 255, 0.78);
+  border: 1px solid rgba(255,255,255,0.95);
+  border-radius: 18px;
+  padding: 16px;
+  display: flex; align-items: flex-end; gap: 10px; height: 170px;
+}
+.pure-chart i {
+  flex: 1; display: block; border-radius: 8px 8px 3px 3px;
+  background: rgba(21, 94, 239, 0.22);
+  transition: height 280ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+.pure-chart i.hi { background: linear-gradient(180deg, var(--cyan), var(--sapphire)); }
+
+.task-list { display: grid; gap: 9px; }
+.t-item {
+  width: 100%; text-align: left;
+  padding: 12px 14px; border-radius: 16px;
+  background: rgba(255,255,255,0.68);
+  border: 1px solid rgba(255,255,255,0.95);
+  display: flex; justify-content: space-between; align-items: center; gap: 10px;
+}
+.t-item.active { border-color: rgba(21, 94, 239, 0.45); background: rgba(255,255,255,0.94); }
+.t-item strong { font-size: 13.5px; display: block; }
+.t-item small { font-size: 11.5px; color: var(--muted); }
+.t-tag { padding: 3px 9px; border-radius: 999px; background: rgba(21,94,239,0.11); color: var(--sapphire); font-family: var(--mono); font-size: 11px; font-weight: 700; }
+
+@media (max-width: 920px) { .float-80 { width: 100%; border-radius: 24px; } .kpi-3, .main-split { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body>
+<main class="wrap">
+  <header class="float-80">
+    <div class="brand">
+      <span class="gem">💎</span>
+      <div><strong>蓝白晶钻悬浮中台</strong><small>80% 液态玻璃顶栏 × 高通透蓝白晶钻 Bento</small></div>
+    </div>
+    <nav class="nav-pills" id="viewPills">
+      <button type="button" class="active" data-v="ops">核心总览</button>
+      <button type="button" data-v="compute">算力调度</button>
+      <button type="button" data-v="audit">安全审计</button>
+    </nav>
+  </header>
+
+  <section class="kpi-3">
+    <article class="crystal"><div class="k-top"><span>实时吞吐峰值</span><span class="k-chip">+18.4%</span></div><div class="k-val" id="v1">248.6k</div><div style="font-size:12px;color:var(--muted);">纯矢量指标 · 玻璃壳体零文字模糊</div></article>
+    <article class="crystal"><div class="k-top"><span>全局健康度</span><span class="k-chip">99.98%</span></div><div class="k-val" id="v2">12.4ms</div><div style="font-size:12px;color:var(--muted);">28 个边缘节点全绿在线</div></article>
+    <article class="crystal"><div class="k-top"><span>本日推理成本</span><span class="k-chip" style="background:rgba(21,94,239,0.12);color:var(--sapphire);">优化中</span></div><div class="k-val" id="v3">¥1,420</div><div style="font-size:12px;color:var(--muted);">缓存命中节省 34.2% 算力</div></article>
+  </section>
+
+  <section class="main-split">
+    <article class="crystal">
+      <div class="k-top"><strong style="font-size:15px;color:var(--ink);">7 日流量与晶钻柱状趋势</strong><span style="font-family:var(--mono);color:var(--sapphire);" id="chLbl">OPS OVERVIEW</span></div>
+      <div class="pure-chart" id="pureChart">
+        <i style="height:46%"></i><i style="height:64%"></i><i style="height:54%"></i>
+        <i class="hi" style="height:94%"></i><i style="height:72%"></i><i class="hi" style="height:86%"></i><i style="height:68%"></i>
+      </div>
+    </article>
+
+    <aside class="crystal">
+      <div class="k-top"><strong style="font-size:15px;color:var(--ink);">实时审批与节点流</strong><span>3 项</span></div>
+      <div class="task-list" id="taskList">
+        <button type="button" class="t-item active"><div><strong>华东蓝白边缘节点扩容</strong><small>副本 12 → 20 · 自动灰度</small></div><span class="t-tag">运行中</span></button>
+        <button type="button" class="t-item"><div><strong>晶钻缓存层版本升级</strong><small>预计降低 P99 延迟 2.8ms</small></div><span class="t-tag">待审批</span></button>
+        <button type="button" class="t-item"><div><strong>密钥自动轮转巡检</strong><small>全部 14 组凭证校验通过</small></div><span class="t-tag" style="background:rgba(5,150,105,0.12);color:var(--ok);">已完成</span></button>
+      </div>
+    </aside>
+  </section>
+</main>
+
+<script>
+const views = {
+  ops: { v1: '248.6k', v2: '12.4ms', v3: '¥1,420', lbl: 'OPS OVERVIEW', h: [46,64,54,94,72,86,68] },
+  compute: { v1: '1,024 GPU', v2: '68.4%', v3: '¥3,860', lbl: 'COMPUTE FABRIC', h: [62,74,88,78,96,84,90] },
+  audit: { v1: '0 告警', v2: '100%', v3: '14 密钥', lbl: 'ZERO-TRUST AUDIT', h: [32,48,42,60,54,70,58] }
+};
+document.getElementById('viewPills').addEventListener('click', e => {
+  const b = e.target.closest('button[data-v]'); if (!b) return;
+  document.querySelectorAll('#viewPills button').forEach(x => x.classList.toggle('active', x === b));
+  const d = views[b.dataset.v];
+  document.getElementById('v1').textContent = d.v1;
+  document.getElementById('v2').textContent = d.v2;
+  document.getElementById('v3').textContent = d.v3;
+  document.getElementById('chLbl').textContent = d.lbl;
+  document.querySelectorAll('#pureChart i').forEach((el, i) => { el.style.height = d.h[i] + '%'; });
+});
+document.getElementById('taskList').addEventListener('click', e => {
+  const it = e.target.closest('.t-item'); if (!it) return;
+  document.querySelectorAll('.t-item').forEach(x => x.classList.toggle('active', x === it));
+});
+</script>
+</body>
+</html>

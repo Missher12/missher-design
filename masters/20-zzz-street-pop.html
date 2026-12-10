@@ -1,0 +1,472 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>20 · 街潮磁带波普风（绝区零官网视觉母版）</title>
+<style>
+:root {
+  --black: #09090B;
+  --asphalt: #16171C;
+  --concrete: #EFEFEF;
+  --surface: #FFFFFF;
+  --lime: #D8FA00;
+  --lime-deep: #BFE000;
+  --orange: #FF5A1F;
+  --ink-dark: #111114;
+  --ink-muted: #6C6E76;
+  --font-display: "Impact", "Helvetica Neue", -apple-system, BlinkMacSystemFont, "PingFang SC", sans-serif;
+  --font-sans: -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif;
+  --font-mono: ui-monospace, "SF Mono", Menlo, monospace;
+  --ease: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+* { box-sizing: border-box; margin: 0; }
+body {
+  font-family: var(--font-sans);
+  background: var(--concrete);
+  color: var(--ink-dark);
+  min-height: 100vh;
+  overflow-x: hidden;
+  -webkit-font-smoothing: antialiased;
+  font-variant-numeric: tabular-nums;
+}
+button { font: inherit; color: inherit; border: 0; background: none; cursor: pointer; }
+
+/* Signature Pure-Black Top Command Strip (Exact ZZZ DNA) */
+.zzz-topbar {
+  position: sticky;
+  top: 0;
+  z-index: 30;
+  height: 58px;
+  background: var(--black);
+  color: #FFFFFF;
+  padding: 0 clamp(16px, 3vw, 40px);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+.zzz-logo {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-weight: 900;
+  font-size: 16px;
+  letter-spacing: 0.04em;
+}
+.z-mark {
+  background: #FFFFFF;
+  color: var(--black);
+  padding: 4px 10px;
+  font-family: var(--font-display);
+  font-size: 20px;
+  line-height: 1;
+  transform: skewX(-12deg);
+  box-shadow: 4px 4px 0 var(--lime);
+}
+.zzz-nav { display: flex; align-items: center; gap: 6px; overflow-x: auto; scrollbar-width: none; }
+.zzz-nav button {
+  height: 32px;
+  padding: 0 18px;
+  border-radius: 9999px;
+  font-size: 13px;
+  font-weight: 700;
+  color: rgba(255, 255, 255, 0.56);
+  white-space: nowrap;
+  transition: all 160ms var(--ease);
+}
+.zzz-nav button:hover { color: #FFFFFF; }
+.zzz-nav button.active { background: #FFFFFF; color: var(--black); }
+
+.lime-cta {
+  height: 32px;
+  padding: 0 16px;
+  border-radius: 9999px;
+  background: var(--lime);
+  color: var(--black);
+  font-weight: 900;
+  font-size: 13px;
+  white-space: nowrap;
+  transition: transform 140ms ease;
+}
+.lime-cta:hover { transform: scale(1.04); }
+
+/* Street-Concrete Stage with Oversized Vertical Watermark & Bottom-Right Diagonal Film Tape */
+.street-stage {
+  position: relative;
+  min-height: calc(100vh - 58px);
+  padding: 28px clamp(16px, 4vw, 68px) 52px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+}
+.vert-watermark {
+  position: absolute;
+  right: 52px;
+  top: 24px;
+  bottom: 24px;
+  writing-mode: vertical-rl;
+  font-family: var(--font-display);
+  font-size: 98px;
+  font-weight: 900;
+  letter-spacing: 0.08em;
+  color: rgba(17, 17, 20, 0.055);
+  pointer-events: none;
+  user-select: none;
+}
+
+/* Signature Diagonal 35mm Film-Perforation Tape Slicing Bottom-Right Corner */
+.film-tape {
+  position: fixed;
+  right: -70px;
+  bottom: 24px;
+  width: 340px;
+  height: 44px;
+  background: var(--black);
+  transform: rotate(-42deg);
+  display: flex;
+  align-items: center;
+  justify-content: space-around;
+  padding: 0 14px;
+  z-index: 10;
+  pointer-events: none;
+  border-top: 2px solid #2A2C34;
+  border-bottom: 2px solid #2A2C34;
+}
+.film-tape i {
+  width: 18px;
+  height: 11px;
+  border-radius: 2px;
+  background: var(--concrete);
+  display: block;
+}
+
+/* Chunky Rounded Street Viewport Card */
+.poster-shell {
+  position: relative;
+  z-index: 4;
+  width: min(1160px, 100%);
+  background: var(--asphalt);
+  color: #FFFFFF;
+  border-radius: 28px;
+  padding: clamp(20px, 3vw, 34px);
+  box-shadow: 0 28px 64px -26px rgba(0, 0, 0, 0.36);
+  display: grid;
+  grid-template-columns: 1.2fr 0.8fr;
+  gap: 24px;
+  overflow: visible;
+}
+
+/* Angled Street Comic-Sticker CTA Badge */
+.comic-sticker {
+  position: absolute;
+  top: -18px;
+  right: 28px;
+  background: var(--black);
+  color: #FFFFFF;
+  border: 4px solid #FFFFFF;
+  border-radius: 14px;
+  padding: 10px 20px;
+  transform: rotate(3deg);
+  box-shadow: 6px 6px 0 var(--lime), 10px 10px 0 var(--black);
+  text-align: center;
+  z-index: 8;
+  transition: transform 180ms var(--ease);
+}
+.comic-sticker:hover { transform: rotate(0deg) scale(1.03); }
+.comic-sticker strong { display: block; font-size: 20px; font-weight: 900; letter-spacing: 0.04em; line-height: 1.1; }
+.comic-sticker small { display: block; font-family: var(--font-mono); font-size: 10px; color: var(--lime); margin-top: 3px; }
+
+/* Left Street CRT Poster Visual + Scanlines */
+.crt-frame {
+  position: relative;
+  border-radius: 20px;
+  padding: 24px;
+  min-height: 410px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  overflow: hidden;
+  border: 2px solid rgba(255, 255, 255, 0.12);
+}
+.crt-scanlines {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: repeating-linear-gradient(0deg, rgba(0, 0, 0, 0.16) 0 2px, transparent 2px 5px);
+}
+.crt-chip {
+  position: relative;
+  z-index: 2;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  width: fit-content;
+  background: var(--black);
+  color: var(--lime);
+  font-family: var(--font-mono);
+  font-size: 12px;
+  font-weight: 800;
+  padding: 5px 12px;
+  border-radius: 9999px;
+}
+.crt-headline {
+  position: relative;
+  z-index: 2;
+  display: grid;
+  gap: 10px;
+}
+.crt-headline h1 {
+  font-size: clamp(30px, 3.8vw, 48px);
+  font-weight: 900;
+  line-height: 1.05;
+  letter-spacing: -0.02em;
+}
+.crt-headline h1 mark {
+  background: var(--lime);
+  color: var(--black);
+  padding: 0 8px;
+}
+.crt-headline p { font-size: 14px; color: rgba(255, 255, 255, 0.84); max-width: 440px; line-height: 1.65; }
+
+/* Right Street Telemetry Cards + Platform Action Cluster */
+.street-right {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 16px;
+  padding-top: 42px;
+}
+.tape-cards { display: grid; gap: 10px; }
+.tape-card {
+  background: #20222A;
+  border: 1.5px solid rgba(255, 255, 255, 0.08);
+  border-radius: 16px;
+  padding: 14px 16px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+.tape-card strong { font-size: 15px; display: block; }
+.tape-card small { font-size: 12px; color: rgba(255, 255, 255, 0.62); }
+.tape-val {
+  font-family: var(--font-mono);
+  font-size: 18px;
+  font-weight: 900;
+  color: var(--lime);
+}
+
+.action-cluster {
+  display: grid;
+  grid-template-columns: 104px 1fr;
+  gap: 10px;
+}
+.lime-square {
+  background: var(--lime);
+  color: var(--black);
+  border-radius: 14px;
+  padding: 12px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  font-weight: 900;
+  font-size: 13px;
+  text-align: left;
+}
+.plat-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
+.plat-btn {
+  height: 40px;
+  border-radius: 10px;
+  background: var(--black);
+  border: 1.5px solid rgba(255, 255, 255, 0.16);
+  color: #FFFFFF;
+  font-size: 12.5px;
+  font-weight: 700;
+  transition: border-color 140ms ease, color 140ms ease;
+}
+.plat-btn:hover { border-color: var(--lime); color: var(--lime); }
+
+/* Signature Right-Edge Vertical Black Cassette Track Switcher */
+.cassette-dock {
+  position: fixed;
+  right: 0;
+  top: 50%;
+  transform: translateY(-50%);
+  z-index: 25;
+  background: var(--black);
+  color: #FFFFFF;
+  border-radius: 12px 0 0 12px;
+  padding: 10px 8px;
+  display: grid;
+  gap: 8px;
+  box-shadow: -6px 8px 24px rgba(0, 0, 0, 0.22);
+}
+.cas-btn {
+  width: 32px;
+  height: 36px;
+  border-radius: 8px;
+  font-family: var(--font-mono);
+  font-size: 13px;
+  font-weight: 900;
+  color: rgba(255, 255, 255, 0.56);
+  display: grid;
+  place-items: center;
+}
+.cas-btn.active { background: var(--lime); color: var(--black); }
+
+@media (max-width: 960px) {
+  .poster-shell { grid-template-columns: 1fr; }
+  .street-right { padding-top: 0; }
+  .comic-sticker { position: static; transform: none; width: fit-content; }
+  .cassette-dock { position: static; transform: none; display: flex; border-radius: 999px; justify-content: center; margin-top: 14px; }
+  .street-stage { flex-direction: column; }
+  .film-tape, .vert-watermark { display: none; }
+}
+@media (max-width: 560px) {
+  .action-cluster { grid-template-columns: 1fr; }
+  .lime-cta { display: none; }
+}
+</style>
+</head>
+<body>
+<header class="zzz-topbar">
+  <div class="zzz-logo"><span class="z-mark">Z</span><span>NEW ERIDU UI</span></div>
+  <nav class="zzz-nav" id="zzzNav">
+    <button type="button" class="active" data-i="0">首页</button>
+    <button type="button" data-i="1">角色档案</button>
+    <button type="button" data-i="2">影像磁带</button>
+    <button type="button" data-i="3">街潮看板</button>
+  </nav>
+  <button type="button" class="lime-cta" id="quickLaunchBtn">立即启动</button>
+</header>
+
+<main class="street-stage">
+  <div class="vert-watermark" aria-hidden="true">STREET · POP</div>
+
+  <section class="poster-shell">
+    <button type="button" class="comic-sticker" id="stickerBtn">
+      <strong>立即体验</strong>
+      <small>PLAY TAPE // 01</small>
+    </button>
+
+    <div class="crt-frame" id="crtFrame"></div>
+
+    <div class="street-right">
+      <div class="tape-cards" id="tapeCards"></div>
+
+      <div class="action-cluster">
+        <button type="button" class="lime-square" id="nextTapeBtn">
+          <span style="font-family:var(--font-mono);font-size:11px;">VOLT PLAY</span>
+          <span style="font-size:16px;">切下一盘磁带 →</span>
+        </button>
+        <div class="plat-grid">
+          <button type="button" class="plat-btn">桌面客户端</button>
+          <button type="button" class="plat-btn">Web 云端版</button>
+          <button type="button" class="plat-btn">组件 Tokens</button>
+          <button type="button" class="plat-btn">复刻提示词</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <nav class="cassette-dock" id="casDock" aria-label="磁带轨道切换">
+    <button type="button" class="cas-btn active" data-i="0">01</button>
+    <button type="button" class="cas-btn" data-i="1">02</button>
+    <button type="button" class="cas-btn" data-i="2">03</button>
+    <button type="button" class="cas-btn" data-i="3">04</button>
+  </nav>
+</main>
+
+<div class="film-tape" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+
+<script>
+const TRACKS = [
+  {
+    code: 'TAPE 01 // STREET CRT',
+    bg: 'radial-gradient(60% 60% at 72% 28%, rgba(216,250,0,0.34), transparent 64%), linear-gradient(145deg, #252730, #111217)',
+    h1: '纯黑顶栏 × <mark>酸柠黄</mark> 街潮波普界面',
+    desc: '浅灰水泥画布托住圆角暗色大视口，用白边倾角贴纸按钮、右侧竖向磁带切轨器与右下胶片斜带瞬间拉满街头动感。',
+    cards: [
+      ['主高亮酸柠色', '#D8FA00 · 仅用于焦点与行动钮', '100%'],
+      ['顶栏结构', '纯黑 #09090B + 纯白激活胶囊', '58px'],
+      ['视口圆角', '28px 大圆角潮酷画幅容器', '28px']
+    ]
+  },
+  {
+    code: 'TAPE 02 // AGENT ROSTER',
+    bg: 'radial-gradient(62% 58% at 28% 30%, rgba(255,90,31,0.42), transparent 64%), linear-gradient(145deg, #2A1E1E, #121217)',
+    h1: '高张力角色档案与<mark>贴纸标签</mark>',
+    desc: '结合撞色橘红光晕与粗体无衬线数字指标，非常适合潮玩电商、角色展示、音乐播放器与年轻化活动站。',
+    cards: [
+      ['街潮撞色辅助', '橘红 #FF5A1F 搭档酸柠 #D8FA00', 'DUO'],
+      ['CRT 扫描质感', '轻度水平细扫纹增强复古显像管氛围', '5px'],
+      ['右侧磁带切轨', '固定竖排 01~04 随时切换场景', '4 轨']
+    ]
+  },
+  {
+    code: 'TAPE 03 // VHS ARCHIVE',
+    bg: 'radial-gradient(60% 60% at 68% 72%, rgba(56,189,248,0.34), transparent 64%), linear-gradient(145deg, #172330, #101218)',
+    h1: '录像带资料库与<mark>影像排期</mark>',
+    desc: '把视频预览、分集索引与一键下载按钮收拢进同一块圆角暗色控制台，信息密集但一眼抓重点。',
+    cards: [
+      ['收录录像带', '高清 60fps 实机影像资料', '24 卷'],
+      ['音画同步延迟', '零掉帧平滑切换轨道', '16ms'],
+      ['移动端折叠', '磁带切轨自动转为底部横排胶囊', '390px']
+    ]
+  },
+  {
+    code: 'TAPE 04 // STREET OPS',
+    bg: 'radial-gradient(60% 60% at 50% 35%, rgba(216,250,0,0.28), transparent 64%), linear-gradient(145deg, #1D2118, #111216)',
+    h1: '新艾利都<mark>高频任务</mark>控制台',
+    desc: '用街潮视觉语言做真正好用的数据面板：清晰的黑白对比、亮眼的酸柠进度读数与爽快的交互反馈。',
+    cards: [
+      ['今日委托完成', '零延期实时同步', '18 / 20'],
+      ['活跃频道在线', '全区节点运行正常', '99.8%'],
+      ['设计一致度', '可直接交由 Codex 一键复刻', 'A+']
+    ]
+  }
+];
+
+let cur = 0;
+
+function render() {
+  const t = TRACKS[cur];
+  const crt = document.getElementById('crtFrame');
+  crt.style.background = t.bg;
+  crt.innerHTML = `
+    <div class="crt-scanlines" aria-hidden="true"></div>
+    <span class="crt-chip">● ${t.code}</span>
+    <div class="crt-headline">
+      <h1>${t.h1}</h1>
+      <p>${t.desc}</p>
+    </div>
+  `;
+  document.getElementById('tapeCards').innerHTML = t.cards.map(([title, sub, val]) => `
+    <div class="tape-card">
+      <div><strong>${title}</strong><small>${sub}</small></div>
+      <span class="tape-val">${val}</span>
+    </div>
+  `).join('');
+  document.querySelector('#stickerBtn small').textContent = `PLAY TAPE // 0${cur + 1}`;
+  document.querySelectorAll('#zzzNav button, #casDock .cas-btn').forEach(b => {
+    b.classList.toggle('active', Number(b.dataset.i) === cur);
+  });
+}
+
+document.querySelectorAll('#zzzNav button, #casDock .cas-btn').forEach(b => {
+  b.addEventListener('click', () => { cur = Number(b.dataset.i); render(); });
+});
+document.getElementById('nextTapeBtn').onclick = () => { cur = (cur + 1) % TRACKS.length; render(); };
+document.getElementById('stickerBtn').onclick = () => { cur = (cur + 1) % TRACKS.length; render(); };
+document.getElementById('quickLaunchBtn').onclick = (e) => {
+  e.target.textContent = '已就绪 ●';
+  setTimeout(() => e.target.textContent = '立即启动', 1200);
+};
+
+render();
+</script>
+</body>
+</html>

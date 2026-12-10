@@ -1,0 +1,165 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>HeroUI Pro · 68 项精品组件实景展台</title>
+<style>
+:root {
+  --canvas: #F7F8FA; --frame: #EFF1F5; --surface: #FFFFFF;
+  --ink: #111318; --ink-2: #525866; --ink-3: #9CA3AF;
+  --blue: #006FEE; --blue-soft: #E6F1FE; --ok: #17C964; --ok-soft: #E8FAF0;
+  --line: rgba(17,19,24,0.08);
+  --ease: cubic-bezier(0.22, 1, 0.36, 1);
+  --font: -apple-system, BlinkMacSystemFont, "SF Pro Display", "PingFang SC", sans-serif;
+  --mono: ui-monospace, "SF Mono", Menlo, monospace;
+}
+* { box-sizing: border-box; margin: 0; }
+body { font-family: var(--font); background: var(--canvas); color: var(--ink); padding: 26px clamp(16px,3vw,36px) 56px; overflow-x: hidden; font-variant-numeric: tabular-nums; }
+button, select { font: inherit; color: inherit; border: 0; background: none; }
+button { cursor: pointer; }
+.wrap { max-width: 1120px; margin: 0 auto; display: grid; grid-template-columns: minmax(0,1fr); gap: 20px; }
+header { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; }
+h1 { font-size: clamp(22px,2.8vw,28px); font-weight: 800; letter-spacing: -0.03em; }
+h1 span { color: var(--ink-3); font-weight: 600; }
+.ext { height: 36px; padding: 0 16px; border-radius: 9999px; background: #FFF; border: 1px solid var(--line); text-decoration: none; display: inline-flex; align-items: center; font-size: 13px; font-weight: 600; box-shadow: 0 4px 12px -6px rgba(17,19,24,0.1); }
+
+.grid { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: 16px; }
+.frame { background: var(--frame); border-radius: 26px; padding: 12px; border: 1px solid var(--line); display: grid; gap: 10px; align-content: start; }
+.f-head { display: flex; justify-content: space-between; align-items: center; padding: 2px 6px; font-size: 12.5px; font-weight: 600; color: var(--ink-2); }
+.card { background: var(--surface); border-radius: 18px; padding: 16px; border: 1px solid rgba(17,19,24,0.06); box-shadow: 0 10px 24px -16px rgba(17,19,24,0.12); display: grid; gap: 12px; }
+
+/* AI Chain of Thought + Model Selector */
+.cot { background: #F5F7FA; border-radius: 12px; padding: 10px 12px; font-size: 12px; color: var(--ink-2); display: grid; gap: 6px; }
+.cot-head { display: flex; justify-content: space-between; font-weight: 600; color: var(--ink); cursor: pointer; }
+.bubble-u { justify-self: end; background: var(--blue); color: #FFF; padding: 8px 13px; border-radius: 14px 14px 4px 14px; font-size: 12.5px; }
+.pill { height: 28px; padding: 0 11px; border-radius: 9999px; background: var(--frame); font-size: 12px; font-weight: 600; color: var(--ink); display: inline-flex; align-items: center; justify-content: center; line-height: 1; }
+.pill.blue { background: var(--blue); color: #FFF; }
+.pill.soft { background: var(--blue-soft); color: var(--blue); }
+
+/* Kanban Mini */
+.kanban { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: 10px; }
+.k-col { background: #F5F7FA; border-radius: 14px; padding: 10px; display: grid; gap: 8px; align-content: start; }
+.k-item { background: #FFF; border-radius: 10px; padding: 10px; border: 1px solid var(--line); font-size: 12px; display: grid; gap: 4px; cursor: pointer; transition: transform 160ms var(--ease); }
+.k-item:hover { transform: translateY(-2px); }
+
+/* Data Grid + Trend Chip */
+.d-row { display: grid; grid-template-columns: 1.4fr 0.9fr auto; gap: 8px; align-items: center; padding: 8px 10px; border-radius: 10px; background: #F8F9FB; font-size: 12.5px; }
+.trend { padding: 2px 8px; border-radius: 9999px; font-family: var(--mono); font-size: 11px; font-weight: 600; background: var(--ok-soft); color: #0B7A3E; }
+
+/* Forms: Stepper + Cell Slider */
+.stepper { display: inline-flex; align-items: center; gap: 12px; background: #F5F7FA; padding: 4px 6px; border-radius: 9999px; border: 1px solid var(--line); }
+.stepper button { width: 26px; height: 26px; border-radius: 50%; background: #FFF; font-weight: 700; box-shadow: 0 2px 6px rgba(0,0,0,0.06); }
+.steps { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+.step { padding: 8px 10px; border-radius: 10px; background: #F5F7FA; font-size: 12px; font-weight: 600; color: var(--ink-2); text-align: center; }
+.step.on { background: var(--blue-soft); color: var(--blue); }
+
+@media (max-width: 780px) { .grid { grid-template-columns: minmax(0,1fr); } }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div>
+      <h1>生产级应用组件展台 <span>全场景图表、看板与 AI 对话模块</span></h1>
+      <p style="font-size:13px;color:var(--ink-2);margin-top:3px;">覆盖 AI 思维链与审批流、Kanban 看板、数据表格、KPI 趋势芯片、表单步进器与分段导航</p>
+    </div>
+    <span style="padding:7px 14px;border-radius:9999px;background:#006FEE;color:#FFF;font-size:12.5px;font-weight:600;">69 项生产组件</span>
+  </header>
+
+  <section class="grid">
+    <div class="frame">
+      <div class="f-head"><span>AI 智能体（Chain Of Thought + Model Selector）</span><span>18 组件</span></div>
+      <div class="card">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
+          <select id="modelSel" style="background:#F5F7FA;padding:5px 10px;border-radius:9999px;font-size:12px;font-weight:600;border:1px solid var(--line);">
+            <option>Nova 4 · Pro 旗舰引擎</option>
+            <option>Codex 6.1 Sol · Fast</option>
+            <option>Claude Opus 5.5</option>
+          </select>
+          <span class="pill soft">Approval Ready</span>
+        </div>
+        <div class="bubble-u">帮我生成带 Data Grid 与 KPI Group 的营收面板</div>
+        <div class="cot" id="cotBox">
+          <div class="cot-head"><span>🧠 思维链 Reasoning（耗时 1.4s）</span><span id="cotToggle">收起</span></div>
+          <div id="cotSteps">1. 锁定 26px 柔灰外画框 + 18px 纯白内卡<br>2. 挂载 Data Grid 筛选与 Trend Chip 环比徽章</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="frame">
+      <div class="f-head"><span>Data Display（Kanban 看板 · 点击卡片流转状态）</span><span>18 组件</span></div>
+      <div class="card">
+        <div class="kanban">
+          <div class="k-col" id="colTodo"><strong style="font-size:12px;color:var(--ink-2);">进行中</strong>
+            <div class="k-item" data-move><strong>接入 Data Grid 排序</strong><span style="color:var(--ink-3);">点击流转 →</span></div>
+            <div class="k-item" data-move><strong>同步 KPI Group 指标</strong><span style="color:var(--ink-3);">点击流转 →</span></div>
+          </div>
+          <div class="k-col" id="colDone"><strong style="font-size:12px;color:#0B7A3E;">已完成 ✓</strong>
+            <div class="k-item" data-move><strong>圆角同心规范验收</strong><span style="color:#0B7A3E;">已过审</span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="frame">
+      <div class="f-head"><span>Charts & Data Grid（KPI + 趋势芯片）</span><span>8 图表</span></div>
+      <div class="card">
+        <div style="display:flex;justify-content:space-between;align-items:baseline;">
+          <div><div style="font-size:12px;color:var(--ink-2);">月度营收 Revenue</div><div style="font-size:26px;font-weight:800;">US$228,441</div></div>
+          <span class="trend">↗ +14.2%</span>
+        </div>
+        <div class="d-row"><strong>Alex Turner</strong><span style="color:var(--ink-2);">Product Manager</span><span class="pill soft">Active</span></div>
+        <div class="d-row"><strong>Emma Davis</strong><span style="color:var(--ink-2);">Senior Designer</span><span class="pill soft">Active</span></div>
+      </div>
+    </div>
+
+    <div class="frame">
+      <div class="f-head"><span>Forms & Navigation（Stepper + Number Stepper）</span><span>18 组件</span></div>
+      <div class="card">
+        <div class="steps" id="stepBar">
+          <button type="button" class="step on">1. 选择主题</button>
+          <button type="button" class="step">2. 绑定组件</button>
+          <button type="button" class="step">3. 实机发布</button>
+        </div>
+        <div style="display:flex;justify-content:space-between;align-items:center;">
+          <span style="font-size:13px;font-weight:600;">团队席位 Number Stepper</span>
+          <div class="stepper">
+            <button type="button" id="stDec">−</button>
+            <strong id="stVal" style="min-width:24px;text-align:center;">8</strong>
+            <button type="button" id="stInc">+</button>
+          </div>
+        </div>
+        <button type="button" class="pill blue" style="height:36px;width:100%;" id="subBtn">生成 Pro 方案（US$232/月）</button>
+      </div>
+    </div>
+  </section>
+</div>
+<script>
+document.getElementById('cotBox').addEventListener('click', () => {
+  const s = document.getElementById('cotSteps');
+  const hid = s.style.display === 'none';
+  s.style.display = hid ? 'block' : 'none';
+  document.getElementById('cotToggle').textContent = hid ? '收起' : '展开';
+});
+document.addEventListener('click', e => {
+  const item = e.target.closest('.k-item[data-move]');
+  if (!item) return;
+  const inTodo = item.parentElement.id === 'colTodo';
+  document.getElementById(inTodo ? 'colDone' : 'colTodo').appendChild(item);
+});
+document.getElementById('stepBar').addEventListener('click', e => {
+  const b = e.target.closest('.step'); if (!b) return;
+  document.querySelectorAll('#stepBar .step').forEach(x => x.classList.toggle('on', x === b));
+});
+let seats = 8;
+function updSeats(n) {
+  seats = Math.max(1, n);
+  document.getElementById('stVal').textContent = seats;
+  document.getElementById('subBtn').textContent = `生成 Pro 方案（US$${seats * 29}/月）`;
+}
+document.getElementById('stDec').addEventListener('click', () => updSeats(seats - 1));
+document.getElementById('stInc').addEventListener('click', () => updSeats(seats + 1));
+</script>
+</body>
+</html>

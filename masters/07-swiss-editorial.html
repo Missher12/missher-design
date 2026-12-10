@@ -1,0 +1,291 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>07 · 奶白苹果圆滑组件看板（HeroUI Porcelain Dashboard）</title>
+<style>
+:root {
+  --canvas: #F7F8FA;
+  --frame: #EFF1F5;
+  --surface: #FFFFFF;
+  --ink-1: #111318;
+  --ink-2: #6B7280;
+  --ink-3: #9CA3AF;
+  --blue: #006FEE;
+  --blue-soft: rgba(0, 111, 238, 0.11);
+  --ok: #17C964;
+  --ok-soft: rgba(23, 201, 100, 0.12);
+  --border: rgba(17, 19, 24, 0.065);
+  --shadow: 0 12px 32px -18px rgba(17, 19, 24, 0.12), 0 2px 6px rgba(17, 19, 24, 0.03);
+  --r-frame: 28px;
+  --r-card: 20px;
+  --ease: cubic-bezier(0.22, 1, 0.36, 1);
+  --font: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Inter", "PingFang SC", sans-serif;
+  --font-mono: ui-monospace, "SF Mono", Menlo, monospace;
+}
+
+* { box-sizing: border-box; margin: 0; }
+body {
+  font-family: var(--font);
+  background: var(--canvas);
+  color: var(--ink-1);
+  min-height: 100vh;
+  font-size: 14px;
+  line-height: 1.55;
+  overflow-x: hidden;
+  -webkit-font-smoothing: antialiased;
+  font-variant-numeric: tabular-nums;
+}
+button, input { font: inherit; color: inherit; border: 0; background: none; }
+button { cursor: pointer; }
+
+.wrap {
+  max-width: 1240px;
+  margin: 0 auto;
+  padding: 20px clamp(16px, 3vw, 36px) 60px;
+  display: grid;
+  gap: 24px;
+}
+
+.nav {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  flex-wrap: wrap;
+}
+.brand { display: flex; align-items: center; gap: 10px; font-weight: 800; font-size: 16px; }
+.pro-chip {
+  font-size: 11px;
+  font-weight: 700;
+  padding: 2px 8px;
+  border-radius: 9999px;
+  background: var(--blue);
+  color: #FFFFFF;
+}
+.pill-tabs {
+  display: inline-flex;
+  padding: 4px;
+  border-radius: 9999px;
+  background: var(--frame);
+  gap: 2px;
+}
+.pill-tabs button {
+  height: 34px;
+  padding: 0 16px;
+  border-radius: 9999px;
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--ink-2);
+}
+.pill-tabs button.active { background: var(--surface); color: var(--ink-1); font-weight: 600; box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06); }
+.cta-white {
+  height: 38px;
+  padding: 0 18px;
+  border-radius: 9999px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  box-shadow: var(--shadow);
+  font-size: 13px;
+  font-weight: 600;
+}
+
+/* Signature Two-Tone Hero Headline (HeroUI Pro DNA) */
+.hero {
+  text-align: center;
+  display: grid;
+  gap: 8px;
+  justify-items: center;
+  padding: 4px 0;
+}
+.hero h1 {
+  font-size: clamp(28px, 4vw, 44px);
+  line-height: 1.12;
+  letter-spacing: -0.03em;
+  font-weight: 800;
+}
+.hero h1 span { display: block; color: var(--ink-3); }
+.hero p { color: var(--ink-2); max-width: 520px; }
+
+/* Signature Recessed Soft-Gray Frame Enclosing Pure White Rounded Cards */
+.window-frame {
+  background: var(--frame);
+  border-radius: var(--r-frame);
+  padding: 14px;
+  border: 1px solid var(--border);
+  display: grid;
+  gap: 14px;
+}
+.kpi-row { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; }
+.w-card {
+  background: var(--surface);
+  border-radius: var(--r-card);
+  padding: 18px 20px;
+  border: 1px solid var(--border);
+  box-shadow: var(--shadow);
+  display: grid;
+  gap: 8px;
+}
+.w-card small { font-size: 12.5px; color: var(--ink-2); }
+.w-card strong { font-size: 30px; font-weight: 800; letter-spacing: -0.025em; }
+.badge-ok { width: fit-content; font-size: 11px; font-weight: 700; padding: 2px 9px; border-radius: 9999px; background: var(--ok-soft); color: #0F9D58; }
+.badge-blue { width: fit-content; font-size: 11px; font-weight: 700; padding: 2px 9px; border-radius: 9999px; background: var(--blue-soft); color: var(--blue); }
+
+.bento-widgets { display: grid; grid-template-columns: 1.2fr 0.9fr 0.9fr; gap: 14px; }
+.widget-head { display: flex; justify-content: space-between; align-items: center; font-size: 13px; font-weight: 700; color: var(--ink-2); margin-bottom: 6px; }
+.bars { display: grid; grid-template-columns: repeat(6, 1fr); gap: 10px; height: 156px; align-items: end; padding-top: 8px; }
+.bar-col { height: 100%; display: flex; flex-direction: column; justify-content: flex-end; align-items: center; gap: 6px; }
+.bar-t { flex: 1; width: 100%; display: flex; align-items: flex-end; background: var(--frame); border-radius: 10px; overflow: hidden; }
+.bar-f { width: 100%; border-radius: 10px; background: #CFE2FF; transition: height 260ms var(--ease), background 160ms ease; }
+.bar-col.on .bar-f { background: var(--blue); }
+.bar-l { font-size: 11px; color: var(--ink-3); }
+
+/* Apple-clean AI Chat & Player Micro-Widgets */
+.chat-bubble {
+  background: var(--canvas);
+  border-radius: 14px;
+  padding: 12px 14px;
+  font-size: 13px;
+  color: var(--ink-1);
+}
+.chat-bubble.user { background: var(--blue); color: #FFFFFF; justify-self: end; }
+.chat-input {
+  display: flex;
+  gap: 8px;
+  background: var(--canvas);
+  border-radius: 9999px;
+  padding: 6px 6px 6px 14px;
+  margin-top: auto;
+}
+.chat-input input { flex: 1; min-width: 0; outline: 0; font-size: 13px; }
+.send-btn { height: 30px; padding: 0 12px; border-radius: 9999px; background: var(--ink-1); color: #FFFFFF; font-size: 12px; font-weight: 600; }
+
+.track-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 10px 12px;
+  border-radius: 12px;
+  background: var(--canvas);
+  font-size: 13px;
+}
+.track-row.playing { background: var(--blue-soft); color: var(--blue); font-weight: 600; }
+
+@media (max-width: 980px) {
+  .kpi-row { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .bento-widgets { grid-template-columns: 1fr; }
+}
+@media (max-width: 560px) {
+  .kpi-row { grid-template-columns: 1fr; }
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="nav">
+    <div class="brand"><span>Porcelain UI</span><span class="pro-chip">Pro</span></div>
+    <nav class="pill-tabs" id="modeTabs">
+      <button type="button" class="active" data-p="week">本周总览</button>
+      <button type="button" data-p="month">本月趋势</button>
+      <button type="button" data-p="quarter">季度复盘</button>
+    </nav>
+    <button type="button" class="cta-white" id="refreshBtn">同步工作台数据</button>
+  </header>
+
+  <section class="hero">
+    <h1>奶白极简圆滑组件<span>一眼舒服的现代产品看板</span></h1>
+    <p>双色标题层次 + 柔灰内嵌大画框包裹纯白 20px 圆角卡片，把数据指标、AI 对话与媒体卡片融为一体。</p>
+  </section>
+
+  <section class="window-frame">
+    <div class="kpi-row">
+      <article class="w-card"><small>月活跃团队</small><strong id="k1">12,480</strong><span class="badge-ok">+21.4%</span></article>
+      <article class="w-card"><small>组件采用率</small><strong id="k2">94.6%</strong><span class="badge-blue">核心标准</span></article>
+      <article class="w-card"><small>AI 生成命中</small><strong id="k3">98.2%</strong><span class="badge-ok">一次过审</span></article>
+      <article class="w-card"><small>平均构建耗时</small><strong id="k4">1.4 s</strong><span class="badge-blue">零阻塞</span></article>
+    </div>
+
+    <div class="bento-widgets">
+      <article class="w-card">
+        <div class="widget-head"><span>组件调用柱状分布</span><span class="badge-blue" id="colTag">4月 · 92%</span></div>
+        <div class="bars" id="bars"></div>
+      </article>
+
+      <article class="w-card">
+        <div class="widget-head"><span>AI 设计助手微窗</span><span style="color:var(--ink-3);font-weight:500;">在线</span></div>
+        <div id="chatLog" style="display:grid;gap:8px;">
+          <div class="chat-bubble user">把设置页改成奶白圆角风</div>
+          <div class="chat-bubble">已套用 28px 外框与 20px 纯白卡片，对比度与 390px 折行已核验完成。</div>
+        </div>
+        <form class="chat-input" id="chatForm">
+          <input type="text" id="chatTxt" placeholder="输入一句微调指令…">
+          <button type="submit" class="send-btn">发送</button>
+        </form>
+      </article>
+
+      <article class="w-card">
+        <div class="widget-head"><span>聚焦模块切换</span><span style="color:var(--ink-3);font-weight:500;">3 项</span></div>
+        <div id="trackList" style="display:grid;gap:8px;"></div>
+      </article>
+    </div>
+  </section>
+</div>
+
+<script>
+const PERIODS = {
+  week: { k: ['12,480', '94.6%', '98.2%', '1.4 s'], bars: [['周一', 54], ['周二', 68], ['周三', 76], ['周四', 92], ['周五', 84], ['周六', 66]] },
+  month: { k: ['48,920', '96.1%', '98.9%', '1.2 s'], bars: [['1月', 58], ['2月', 66], ['3月', 78], ['4月', 94], ['5月', 88], ['6月', 91]] },
+  quarter: { k: ['142.6k', '97.4%', '99.1%', '1.1 s'], bars: [['Q1前', 62], ['Q1后', 74], ['Q2前', 82], ['Q2后', 95], ['Q3前', 88], ['Q3后', 97]] }
+};
+const MODULES = ['总览 Dashboard 模块', 'AI 对话卡片组件', '分组圆角设置表单', '极简登录认证页'];
+let curP = 'week';
+let onBar = 3;
+let playingIdx = 0;
+
+function render() {
+  const d = PERIODS[curP];
+  d.k.forEach((v, i) => document.getElementById(`k${i + 1}`).textContent = v);
+  const el = document.getElementById('bars');
+  el.innerHTML = d.bars.map(([l, p], i) => `
+    <button type="button" class="bar-col ${i === onBar ? 'on' : ''}" data-i="${i}">
+      <span class="bar-t"><span class="bar-f" style="height:${p}%"></span></span>
+      <span class="bar-l">${l}</span>
+    </button>
+  `).join('');
+  document.getElementById('colTag').textContent = `${d.bars[onBar][0]} · ${d.bars[onBar][1]}%`;
+  el.querySelectorAll('.bar-col').forEach(b => b.addEventListener('click', () => { onBar = Number(b.dataset.i); render(); }));
+
+  const tl = document.getElementById('trackList');
+  tl.innerHTML = MODULES.map((m, i) => `
+    <button type="button" class="track-row ${i === playingIdx ? 'playing' : ''}" data-i="${i}">
+      <span>${m}</span><span>${i === playingIdx ? '● 预览中' : '切换'}</span>
+    </button>
+  `).join('');
+  tl.querySelectorAll('.track-row').forEach(b => b.addEventListener('click', () => { playingIdx = Number(b.dataset.i); render(); }));
+}
+
+document.querySelectorAll('#modeTabs button').forEach(b => b.addEventListener('click', () => {
+  curP = b.dataset.p;
+  document.querySelectorAll('#modeTabs button').forEach(x => x.classList.toggle('active', x === b));
+  render();
+}));
+document.getElementById('chatForm').addEventListener('submit', (e) => {
+  e.preventDefault();
+  const inp = document.getElementById('chatTxt');
+  const val = inp.value.trim();
+  if (!val) return;
+  const log = document.getElementById('chatLog');
+  log.innerHTML = `<div class="chat-bubble user">${val}</div><div class="chat-bubble">已按奶白圆滑组件体系更新「${val}」预览。</div>`;
+  inp.value = '';
+});
+document.getElementById('refreshBtn').addEventListener('click', (e) => {
+  onBar = (onBar + 1) % 6;
+  render();
+  e.target.textContent = '已同步 ✓';
+  setTimeout(() => e.target.textContent = '同步工作台数据', 1200);
+});
+render();
+</script>
+</body>
+</html>

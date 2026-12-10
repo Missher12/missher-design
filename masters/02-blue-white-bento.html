@@ -1,0 +1,571 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>02 · Blue-White Bento 蓝白结构化母版</title>
+<style>
+/* ==========================================================================
+   蓝白结构化 Bento：零渐变 / 零玻璃 / 零阴影
+   尺寸锁定 {16, 24, 32, 40} · 间距严格 4/8 倍数 · 三级同心圆角 40->16->8
+   ========================================================================== */
+:root {
+  --size-16: 16px;
+  --size-24: 24px;
+  --size-32: 32px;
+  --size-40: 40px;
+
+  --space-4: 4px;
+  --space-8: 8px;
+  --space-16: 16px;
+  --space-24: 24px;
+  --space-32: 32px;
+  --space-40: 40px;
+
+  --radius-card: 40px;
+  --pad-card: var(--space-24);
+  --radius-inner: max(0px, calc(var(--radius-card) - var(--pad-card)));   /* 16px */
+  --pad-inner: var(--space-8);
+  --radius-item: max(0px, calc(var(--radius-inner) - var(--pad-inner)));  /* 8px */
+
+  --radius-nav: 32px;
+  --pad-nav: var(--space-8);
+  --radius-nav-item: max(0px, calc(var(--radius-nav) - var(--pad-nav)));  /* 24px */
+
+  --pad-seg: var(--space-4);
+  --radius-seg-item: max(0px, calc(var(--radius-inner) - var(--pad-seg))); /* 12px */
+
+  --bg: #EAF1FC;
+  --surface: #FFFFFF;
+  --surface-2: #F3F7FE;
+  --line: #E3EAF7;
+
+  --blue: #2F6BFF;
+  --blue-hover: #1F58E8;
+  --blue-mid: #93B4FB;
+  --blue-soft: #C9DAFF;
+  --blue-tint: #E3ECFF;
+
+  --ink: #0E1A33;
+  --ink-2: #51607F;
+  --ink-3: #8190AD;
+
+  --ok: #0F8A4A;
+  --ok-bg: #E1F5E9;
+  --warn: #A8620A;
+  --warn-bg: #FFF0D3;
+
+  --font: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Inter", "PingFang SC", "Microsoft YaHei", sans-serif;
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body {
+  font-family: var(--font);
+  background: var(--bg);
+  color: var(--ink);
+  font-size: 14px;
+  line-height: 20px;
+  -webkit-font-smoothing: antialiased;
+  font-variant-numeric: tabular-nums;
+  overflow-x: hidden;
+}
+button { font: inherit; color: inherit; border: 0; background: none; cursor: pointer; }
+[hidden] { display: none !important; }
+svg.i { width: var(--size-16); height: var(--size-16); flex: none; fill: none; stroke: currentColor; stroke-width: 1.75; stroke-linecap: round; stroke-linejoin: round; }
+
+/* Sticky top capsule nav */
+.nav-wrap {
+  position: sticky;
+  top: 0;
+  z-index: 10;
+  padding: var(--space-16) var(--space-24) 0;
+  background: var(--bg);
+}
+.nav {
+  max-width: 1360px;
+  margin: 0 auto;
+  display: flex;
+  align-items: center;
+  gap: var(--space-16);
+  padding: var(--pad-nav);
+  border-radius: var(--radius-nav);
+  background: var(--surface);
+}
+.brand {
+  display: flex;
+  align-items: center;
+  gap: var(--space-8);
+  padding-right: var(--space-8);
+  font-weight: 600;
+  white-space: nowrap;
+}
+.logo {
+  width: var(--size-40);
+  height: var(--size-40);
+  border-radius: var(--radius-nav-item);
+  background: var(--blue);
+  color: #FFFFFF;
+  display: grid;
+  place-items: center;
+  font-weight: 700;
+}
+.brand small { display: block; font-size: 12px; line-height: 16px; font-weight: 400; color: var(--ink-3); }
+.tabs { display: flex; gap: var(--space-4); flex: 1; overflow-x: auto; scrollbar-width: none; }
+.tab {
+  height: var(--size-40);
+  padding: 0 var(--space-16);
+  border-radius: var(--radius-nav-item);
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-8);
+  color: var(--ink-2);
+  font-weight: 500;
+  white-space: nowrap;
+  transition: background 150ms ease, color 150ms ease;
+}
+.tab:hover { background: var(--surface-2); color: var(--ink); }
+.tab.active { background: var(--blue-tint); color: var(--blue); font-weight: 600; }
+.avatar {
+  width: var(--size-40);
+  height: var(--size-40);
+  border-radius: 50%;
+  background: var(--blue-soft);
+  color: var(--blue);
+  display: grid;
+  place-items: center;
+  font-weight: 600;
+  flex: none;
+}
+
+/* Main page */
+.page {
+  max-width: 1360px;
+  margin: 0 auto;
+  padding: var(--space-24) var(--space-24) var(--space-40);
+}
+.page-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-16);
+  margin-bottom: var(--space-24);
+  flex-wrap: wrap;
+}
+.page-head h1 { font-size: 28px; line-height: 36px; font-weight: 600; letter-spacing: -0.01em; }
+.page-head p { color: var(--ink-2); margin-top: var(--space-4); }
+
+.seg {
+  display: inline-flex;
+  padding: var(--pad-seg);
+  border-radius: var(--radius-inner);
+  background: var(--surface);
+  gap: var(--space-4);
+}
+.seg button {
+  height: var(--size-32);
+  padding: 0 var(--space-16);
+  border-radius: var(--radius-seg-item);
+  color: var(--ink-2);
+  font-weight: 500;
+  white-space: nowrap;
+}
+.seg button.on { background: var(--blue); color: #FFFFFF; font-weight: 600; }
+
+/* 12-col Bento */
+.bento {
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  gap: var(--space-16);
+}
+.card {
+  background: var(--surface);
+  border-radius: var(--radius-card);
+  padding: var(--pad-card);
+  min-width: 0;
+}
+.span-3 { grid-column: span 3; }
+.span-4 { grid-column: span 4; }
+.span-8 { grid-column: span 8; }
+.span-12 { grid-column: span 12; }
+
+/* KPI Cards */
+.kpi-top { display: flex; align-items: center; justify-content: space-between; gap: var(--space-8); margin-bottom: var(--space-16); }
+.kpi-icon {
+  width: var(--size-40);
+  height: var(--size-40);
+  border-radius: var(--radius-inner);
+  background: var(--surface-2);
+  color: var(--blue);
+  display: grid;
+  place-items: center;
+}
+.badge {
+  height: var(--size-24);
+  padding: 0 var(--space-8);
+  border-radius: var(--radius-item);
+  display: inline-flex;
+  align-items: center;
+  font-size: 12px;
+  font-weight: 600;
+}
+.badge.ok { background: var(--ok-bg); color: var(--ok); }
+.badge.blue { background: var(--blue-tint); color: var(--blue); }
+.badge.warn { background: var(--warn-bg); color: var(--warn); }
+.kpi-label { color: var(--ink-2); font-size: 13px; margin-bottom: var(--space-4); }
+.kpi-val { font-size: 32px; line-height: 40px; font-weight: 700; letter-spacing: -0.02em; }
+.kpi-val em { font-style: normal; font-size: 14px; font-weight: 500; color: var(--ink-3); margin-left: 4px; }
+
+/* Column Chart Card */
+.card-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--space-16);
+  margin-bottom: var(--space-24);
+  flex-wrap: wrap;
+}
+.card-head h2 { font-size: 18px; line-height: 24px; font-weight: 600; }
+.card-head p { font-size: 13px; color: var(--ink-3); margin-top: var(--space-4); }
+
+.chart-readout {
+  background: var(--surface-2);
+  border-radius: var(--radius-inner);
+  padding: var(--space-8) var(--space-16);
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-16);
+}
+.chart-readout strong { font-size: 16px; color: var(--blue); }
+.chart-readout span { font-size: 12px; color: var(--ink-2); }
+
+.bars-stage {
+  background: var(--surface-2);
+  border-radius: var(--radius-inner);
+  padding: var(--space-24) var(--space-16) var(--space-16);
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: var(--space-16);
+  align-items: end;
+  height: 248px;
+}
+.bar-col {
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  align-items: center;
+  gap: var(--space-8);
+}
+.bar-track {
+  width: 100%;
+  flex: 1;
+  background: var(--line);
+  border-radius: var(--radius-item);
+  display: flex;
+  align-items: flex-end;
+  overflow: hidden;
+  padding: 0;
+}
+.bar-fill {
+  width: 100%;
+  background: var(--blue-soft);
+  border-radius: var(--radius-item);
+  transition: height 280ms ease, background 160ms ease;
+}
+.bar-col:hover .bar-fill { background: var(--blue-mid); }
+.bar-col.active .bar-fill { background: var(--blue); }
+.bar-day { font-size: 12px; color: var(--ink-3); font-weight: 500; }
+.bar-col.active .bar-day { color: var(--blue); font-weight: 600; }
+
+/* Right list card: first-line vertical icon alignment */
+.task-list { display: grid; gap: var(--space-8); }
+.task-item {
+  background: var(--surface-2);
+  border-radius: var(--radius-inner);
+  padding: var(--space-16);
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-16);
+  cursor: pointer;
+  transition: background 150ms ease;
+}
+.task-item:hover { background: var(--blue-tint); }
+.task-dot-slot {
+  height: 20px; /* exact first-line height */
+  display: inline-flex;
+  align-items: center;
+  flex: none;
+}
+.task-dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--blue);
+}
+.task-item.done .task-dot { background: var(--ok); }
+.task-item.done .task-title { text-decoration: line-through; color: var(--ink-3); }
+.task-body { flex: 1; min-width: 0; }
+.task-title { font-weight: 500; line-height: 20px; }
+.task-meta { font-size: 12px; color: var(--ink-3); margin-top: var(--space-4); }
+
+/* Secondary view table/cards */
+.well-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--space-16); }
+.well-item { background: var(--surface-2); border-radius: var(--radius-inner); padding: var(--space-16); display: grid; gap: var(--space-8); }
+.progress-track { height: 8px; border-radius: 9999px; background: var(--line); overflow: hidden; }
+.progress-track i { display: block; height: 100%; border-radius: 9999px; background: var(--blue); }
+
+@media (max-width: 1024px) {
+  .span-3 { grid-column: span 6; }
+  .span-8, .span-4 { grid-column: span 12; }
+  .well-grid { grid-template-columns: 1fr; }
+}
+@media (max-width: 600px) {
+  :root { --radius-card: 28px; --pad-card: 16px; }
+  .nav-wrap { padding: var(--space-8) var(--space-16) 0; }
+  .nav { gap: var(--space-8); }
+  .brand { padding-right: 0; }
+  .brand small, .avatar { display: none; }
+  .tab { padding: 0 12px; font-size: 13px; }
+  .page { padding: var(--space-16) var(--space-16) var(--space-32); }
+  .span-3 { grid-column: span 12; }
+  .bars-stage { gap: var(--space-8); height: 210px; }
+}
+</style>
+</head>
+<body>
+<div class="nav-wrap">
+  <header class="nav">
+    <div class="brand">
+      <span class="logo">V</span>
+      <span>Vela Pulse<small>蓝白结构化面板</small></span>
+    </div>
+    <nav class="tabs" role="tablist">
+      <button class="tab active" type="button" data-view="overview" role="tab" aria-selected="true">节律总览</button>
+      <button class="tab" type="button" data-view="goals" role="tab" aria-selected="false">目标拆解</button>
+    </nav>
+    <div class="avatar" aria-label="用户头像">MS</div>
+  </header>
+</div>
+
+<main class="page">
+  <section id="view-overview">
+    <div class="page-head">
+      <div>
+        <h1>精力与专注总览</h1>
+        <p>零渐变、零阴影，纯粹依靠 40/24/16/8 同心圆角与 4/8px 秩序呈现高频指标</p>
+      </div>
+      <div class="seg" role="tablist" aria-label="时间维度">
+        <button type="button" class="on" data-period="week">本周</button>
+        <button type="button" data-period="month">本月</button>
+        <button type="button" data-period="quarter">本季</button>
+      </div>
+    </div>
+
+    <div class="bento">
+      <article class="card span-3">
+        <div class="kpi-top">
+          <span class="kpi-icon"><svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></span>
+          <span class="badge ok" id="kpi1Tag">+12%</span>
+        </div>
+        <div class="kpi-label">深度专注时长</div>
+        <div class="kpi-val"><span id="kpi1Val">31.4</span><em>小时</em></div>
+      </article>
+      <article class="card span-3">
+        <div class="kpi-top">
+          <span class="kpi-icon"><svg class="i" viewBox="0 0 24 24"><path d="M4 19h16M7 16V9m5 7V5m5 11v-5"/></svg></span>
+          <span class="badge blue" id="kpi2Tag">稳定区间</span>
+        </div>
+        <div class="kpi-label">平均精力分值</div>
+        <div class="kpi-val"><span id="kpi2Val">86</span><em>/ 100</em></div>
+      </article>
+      <article class="card span-3">
+        <div class="kpi-top">
+          <span class="kpi-icon"><svg class="i" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></svg></span>
+          <span class="badge ok" id="kpi3Tag">92% 达成</span>
+        </div>
+        <div class="kpi-label">关键任务完成</div>
+        <div class="kpi-val"><span id="kpi3Val">24</span><em>/ 26 项</em></div>
+      </article>
+      <article class="card span-3">
+        <div class="kpi-top">
+          <span class="kpi-icon"><svg class="i" viewBox="0 0 24 24"><path d="M12 3v18M5 12h14"/></svg></span>
+          <span class="badge warn" id="kpi4Tag">2 次打断</span>
+        </div>
+        <div class="kpi-label">日均连续心流</div>
+        <div class="kpi-val"><span id="kpi4Val">94</span><em>分钟</em></div>
+      </article>
+
+      <article class="card span-8">
+        <div class="card-head">
+          <div>
+            <h2>每日深度专注柱状分布</h2>
+            <p>点击任意柱条查看当日专注时长与精力峰值</p>
+          </div>
+          <div class="chart-readout" id="chartReadout"></div>
+        </div>
+        <div class="bars-stage" id="barsStage"></div>
+      </article>
+
+      <article class="card span-4">
+        <div class="card-head">
+          <div>
+            <h2>今日优先清单</h2>
+            <p>点击勾选状态，图标始终锚定首行中心</p>
+          </div>
+        </div>
+        <div class="task-list" id="taskList"></div>
+      </article>
+    </div>
+  </section>
+
+  <section id="view-goals" hidden>
+    <div class="page-head">
+      <div>
+        <h1>季度结构化目标</h1>
+        <p>所有内部子卡维持统一 16px 内圆角与 16px 网格间距</p>
+      </div>
+    </div>
+    <div class="bento">
+      <article class="card span-12">
+        <div class="well-grid">
+          <div class="well-item">
+            <div style="display:flex;justify-content:space-between;align-items:center;"><strong>设计母版库建设</strong><span class="badge blue">85%</span></div>
+            <p style="color:var(--ink-2);font-size:13px;">沉淀 6 套独立高完成度视觉体系并配套一键复刻指令</p>
+            <div class="progress-track"><i style="width:85%"></i></div>
+          </div>
+          <div class="well-item">
+            <div style="display:flex;justify-content:space-between;align-items:center;"><strong>核心组件零回归</strong><span class="badge ok">100%</span></div>
+            <p style="color:var(--ink-2);font-size:13px;">统一 16/24/32/40px 尺寸档位，消除窄屏折行错位</p>
+            <div class="progress-track"><i style="width:100%"></i></div>
+          </div>
+          <div class="well-item">
+            <div style="display:flex;justify-content:space-between;align-items:center;"><strong>日均深度研发 4h</strong><span class="badge warn">72%</span></div>
+            <p style="color:var(--ink-2);font-size:13px;">上午保持无会议免打扰区块，减少上下文切换</p>
+            <div class="progress-track"><i style="width:72%"></i></div>
+          </div>
+        </div>
+      </article>
+    </div>
+  </section>
+</main>
+
+<script>
+const PERIODS = {
+  week: {
+    kpis: [['31.4', '+12%'], ['86', '稳定区间'], ['24', '92% 达成'], ['94', '2 次打断']],
+    bars: [
+      { label: '周一', hours: 4.2, score: 82, pct: 64 },
+      { label: '周二', hours: 5.1, score: 89, pct: 78 },
+      { label: '周三', hours: 3.8, score: 79, pct: 58 },
+      { label: '周四', hours: 6.2, score: 94, pct: 95 },
+      { label: '周五', hours: 4.9, score: 87, pct: 75 },
+      { label: '周六', hours: 3.6, score: 85, pct: 55 },
+      { label: '周日', hours: 3.6, score: 88, pct: 55 }
+    ]
+  },
+  month: {
+    kpis: [['128.6', '+18%'], ['88', '高于基线'], ['96', '94% 达成'], ['102', '更专注']],
+    bars: [
+      { label: '第1周', hours: 28.4, score: 84, pct: 72 },
+      { label: '第2周', hours: 34.0, score: 91, pct: 88 },
+      { label: '第3周', hours: 31.2, score: 87, pct: 80 },
+      { label: '第4周', hours: 35.0, score: 92, pct: 92 },
+      { label: '周末A', hours: 14.2, score: 86, pct: 46 },
+      { label: '周末B', hours: 16.8, score: 89, pct: 54 },
+      { label: '冲刺日', hours: 37.5, score: 95, pct: 98 }
+    ]
+  },
+  quarter: {
+    kpis: [['392.0', '+24%'], ['89', '全年最佳'], ['284', '95% 达成'], ['108', '零延期']],
+    bars: [
+      { label: '10月前', hours: 56, score: 83, pct: 66 },
+      { label: '10月后', hours: 64, score: 87, pct: 76 },
+      { label: '11月前', hours: 72, score: 90, pct: 85 },
+      { label: '11月后', hours: 68, score: 88, pct: 80 },
+      { label: '12月W1', hours: 78, score: 93, pct: 92 },
+      { label: '12月W2', hours: 82, score: 95, pct: 97 },
+      { label: '预测', hours: 74, score: 91, pct: 88 }
+    ]
+  }
+};
+
+const TASKS = [
+  { title: '完成蓝白结构化 Bento 卡片的 40/24/16/8 同心圆角与柱状图细节校验', time: '09:30 · 90 分钟', done: true },
+  { title: '核对 390px 移动端折行标题左侧圆点是否严格居中于首行文字', time: '11:15 · 45 分钟', done: false },
+  { title: '整理 Codex 一键复刻提示词模板并同步至本地设计规范目录', time: '14:00 · 60 分钟', done: false },
+  { title: '归档本周全部前端视觉实测截图与回归清单', time: '17:00 · 30 分钟', done: false }
+];
+
+let currentPeriod = 'week';
+let activeBar = 3;
+
+function renderPeriod() {
+  const data = PERIODS[currentPeriod];
+  data.kpis.forEach(([val, tag], idx) => {
+    document.getElementById(`kpi${idx + 1}Val`).textContent = val;
+    document.getElementById(`kpi${idx + 1}Tag`).textContent = tag;
+  });
+  const stage = document.getElementById('barsStage');
+  stage.innerHTML = data.bars.map((b, i) => `
+    <button type="button" class="bar-col ${i === activeBar ? 'active' : ''}" data-i="${i}">
+      <span class="bar-track"><span class="bar-fill" style="height:${b.pct}%"></span></span>
+      <span class="bar-day">${b.label}</span>
+    </button>
+  `).join('');
+  stage.querySelectorAll('.bar-col').forEach(btn => {
+    btn.addEventListener('click', () => { activeBar = Number(btn.dataset.i); renderPeriod(); });
+  });
+  const cur = data.bars[activeBar];
+  document.getElementById('chartReadout').innerHTML = `
+    <span>${cur.label}</span>
+    <strong>${cur.hours} 小时</strong>
+    <span>精力 ${cur.score} 分</span>
+  `;
+}
+
+function renderTasks() {
+  const list = document.getElementById('taskList');
+  list.innerHTML = TASKS.map((t, i) => `
+    <button type="button" class="task-item ${t.done ? 'done' : ''}" data-i="${i}" style="text-align:left;width:100%;">
+      <span class="task-dot-slot"><span class="task-dot"></span></span>
+      <span class="task-body">
+        <span class="task-title" style="display:block;">${t.title}</span>
+        <span class="task-meta" style="display:block;">${t.time}</span>
+      </span>
+    </button>
+  `).join('');
+  list.querySelectorAll('.task-item').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const idx = Number(btn.dataset.i);
+      TASKS[idx].done = !TASKS[idx].done;
+      renderTasks();
+    });
+  });
+}
+
+document.querySelectorAll('.seg button').forEach(b => {
+  b.addEventListener('click', () => {
+    currentPeriod = b.dataset.period;
+    document.querySelectorAll('.seg button').forEach(x => x.classList.toggle('on', x === b));
+    renderPeriod();
+  });
+});
+
+document.querySelectorAll('.tab').forEach(tab => {
+  tab.addEventListener('click', () => {
+    const v = tab.dataset.view;
+    document.querySelectorAll('.tab').forEach(t => {
+      const on = t === tab;
+      t.classList.toggle('active', on);
+      t.setAttribute('aria-selected', String(on));
+    });
+    document.getElementById('view-overview').hidden = v !== 'overview';
+    document.getElementById('view-goals').hidden = v !== 'goals';
+  });
+});
+
+renderPeriod();
+renderTasks();
+</script>
+</body>
+</html>

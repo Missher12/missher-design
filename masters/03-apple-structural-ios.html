@@ -1,0 +1,491 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>03 · Apple Structural iOS 纯结构浅色后台母版</title>
+<style>
+/* ==========================================================================
+   PURE STRUCTURAL iOS DESIGN SYSTEM
+   Zero gradients · Zero blur · Zero 3D shadows
+   Size tiers {16, 24, 32, 40} · Concentric radii: inner = max(0, outer - pad)
+   ========================================================================== */
+:root {
+  --sz-16: 16px;
+  --sz-24: 24px;
+  --sz-32: 32px;
+  --sz-40: 40px;
+
+  --sp-4: 4px;
+  --sp-8: 8px;
+  --sp-12: 12px;
+  --sp-16: 16px;
+  --sp-20: 20px;
+  --sp-24: 24px;
+  --sp-32: 32px;
+
+  --r-card: 24px;
+  --pad-card: var(--sp-16);
+  --r-card-inner: max(0px, calc(var(--r-card) - var(--pad-card))); /* 8px */
+
+  --r-panel: 20px;
+  --pad-panel: var(--sp-8);
+  --r-panel-inner: max(0px, calc(var(--r-panel) - var(--pad-panel))); /* 12px */
+
+  --r-seg: 12px;
+  --pad-seg: var(--sp-4);
+  --r-seg-thumb: max(0px, calc(var(--r-seg) - var(--pad-seg))); /* 8px */
+
+  --r-switch: 16px;
+  --pad-switch: var(--sp-4);
+  --r-switch-thumb: max(0px, calc(var(--r-switch) - var(--pad-switch))); /* 12px */
+
+  --bg-canvas: #F2F2F7;
+  --bg-surface: #FFFFFF;
+  --bg-inset: #F2F2F7;
+  --bg-fill: #E5E5EA;
+
+  --hairline: #E5E5EA;
+  --ink-1: #1C1C1E;
+  --ink-2: #636366;
+  --ink-3: #8E8E93;
+
+  --ios-blue: #007AFF;
+  --ios-blue-tint: #EAF3FF;
+  --ios-green: #34C759;
+  --ios-green-tint: #EAF8EE;
+  --ios-green-ink: #1E7E34;
+  --ios-orange: #FF9500;
+  --ios-orange-tint: #FFF3E0;
+  --ios-orange-ink: #9E5600;
+
+  --font-ios: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "PingFang SC", "Helvetica Neue", sans-serif;
+  --lh-body: 20px;
+  --ease-spring: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-switch: cubic-bezier(0.22, 1.12, 0.36, 1);
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body {
+  font-family: var(--font-ios);
+  background: var(--bg-canvas);
+  color: var(--ink-1);
+  font-size: 14px;
+  line-height: var(--lh-body);
+  -webkit-font-smoothing: antialiased;
+  font-variant-numeric: tabular-nums;
+  overflow-x: hidden;
+}
+button, input { font: inherit; color: inherit; border: 0; background: none; }
+button { cursor: pointer; }
+[hidden] { display: none !important; }
+svg.i { width: var(--sz-16); height: var(--sz-16); flex: none; fill: none; stroke: currentColor; stroke-width: 1.75; stroke-linecap: round; stroke-linejoin: round; }
+
+.topbar {
+  position: sticky;
+  top: 0;
+  z-index: 10;
+  background: var(--bg-surface);
+  border-bottom: 1px solid var(--hairline);
+}
+.topbar-inner {
+  max-width: 1180px;
+  margin: 0 auto;
+  padding: var(--sp-12) var(--sp-24);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--sp-16);
+  flex-wrap: wrap;
+}
+.brand { display: flex; align-items: center; gap: var(--sp-12); font-weight: 600; }
+.brand-mark {
+  width: var(--sz-32);
+  height: var(--sz-32);
+  border-radius: var(--r-card-inner);
+  background: var(--ios-blue);
+  color: #FFFFFF;
+  display: grid;
+  place-items: center;
+}
+
+/* Spring sliding segmented rail */
+.seg-rail {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  height: var(--sz-40);
+  padding: var(--pad-seg);
+  border-radius: var(--r-seg);
+  background: var(--bg-fill);
+}
+.seg-thumb {
+  position: absolute;
+  top: var(--pad-seg);
+  left: var(--pad-seg);
+  height: var(--sz-32);
+  border-radius: var(--r-seg-thumb);
+  background: var(--bg-surface);
+  transition: transform 280ms var(--ease-spring), width 280ms var(--ease-spring);
+}
+.seg-rail button {
+  position: relative;
+  z-index: 1;
+  height: var(--sz-32);
+  padding: 0 var(--sp-16);
+  border-radius: var(--r-seg-thumb);
+  color: var(--ink-2);
+  font-weight: 500;
+  white-space: nowrap;
+}
+.seg-rail button.active { color: var(--ink-1); font-weight: 600; }
+
+.guide-btn {
+  height: var(--sz-32);
+  padding: 0 var(--sp-12);
+  border-radius: var(--r-card-inner);
+  background: var(--bg-inset);
+  color: var(--ink-2);
+  font-size: 13px;
+  font-weight: 500;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sp-8);
+}
+.guide-btn.on { background: var(--ios-blue-tint); color: var(--ios-blue); font-weight: 600; }
+
+.container {
+  position: relative;
+  max-width: 1180px;
+  margin: 0 auto;
+  padding: var(--sp-24) var(--sp-24) var(--sp-32);
+}
+
+/* Optional structural alignment guide */
+.show-guides .container::before {
+  content: "共用左对齐线";
+  position: absolute;
+  top: 8px;
+  bottom: 0;
+  left: 24px;
+  border-left: 1px dashed var(--ios-blue);
+  color: var(--ios-blue);
+  font-size: 11px;
+  padding-left: 6px;
+  pointer-events: none;
+  z-index: 5;
+}
+.show-guides .ios-card { outline: 1px dashed rgba(0, 122, 255, 0.45); outline-offset: -1px; }
+
+.page-header { margin-bottom: var(--sp-24); }
+.page-header h1 { font-size: 28px; line-height: 36px; font-weight: 700; letter-spacing: -0.02em; }
+.page-header p { color: var(--ink-2); margin-top: var(--sp-4); }
+
+/* Overview cards */
+.grid-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--sp-16); margin-bottom: var(--sp-16); }
+.ios-card {
+  background: var(--bg-surface);
+  border-radius: var(--r-card);
+  padding: var(--pad-card);
+  border: 1px solid var(--hairline);
+}
+.stat-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: var(--sp-16); }
+.icon-box {
+  width: var(--sz-40);
+  height: var(--sz-40);
+  border-radius: var(--r-card-inner);
+  background: var(--ios-blue-tint);
+  color: var(--ios-blue);
+  display: grid;
+  place-items: center;
+}
+.pill {
+  height: var(--sz-24);
+  padding: 0 var(--sp-8);
+  border-radius: var(--r-card-inner);
+  display: inline-flex;
+  align-items: center;
+  font-size: 12px;
+  font-weight: 600;
+}
+.pill.green { background: var(--ios-green-tint); color: var(--ios-green-ink); }
+.pill.orange { background: var(--ios-orange-tint); color: var(--ios-orange-ink); }
+.pill.blue { background: var(--ios-blue-tint); color: var(--ios-blue); }
+.stat-label { color: var(--ink-2); font-size: 13px; }
+.stat-num { font-size: 30px; line-height: 36px; font-weight: 700; margin-top: var(--sp-4); }
+
+/* Settings two-column grouped layout */
+.settings-layout { display: grid; grid-template-columns: 240px minmax(0, 1fr); gap: var(--sp-16); align-items: start; }
+.side-panel {
+  background: var(--bg-surface);
+  border-radius: var(--r-panel);
+  padding: var(--pad-panel);
+  border: 1px solid var(--hairline);
+  display: grid;
+  gap: var(--sp-4);
+}
+.side-btn {
+  height: var(--sz-40);
+  padding: 0 var(--sp-12);
+  border-radius: var(--r-panel-inner);
+  display: flex;
+  align-items: center;
+  gap: var(--sp-12);
+  color: var(--ink-2);
+  font-weight: 500;
+  text-align: left;
+}
+.side-btn:hover { background: var(--bg-inset); color: var(--ink-1); }
+.side-btn.active { background: var(--ios-blue-tint); color: var(--ios-blue); font-weight: 600; }
+
+.group-stack { display: grid; gap: var(--sp-16); }
+.group-title { font-size: 16px; line-height: 24px; font-weight: 600; margin-bottom: var(--sp-12); }
+.row-list { display: grid; }
+.setting-row {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--sp-16);
+  padding: var(--sp-12) 0;
+  border-top: 1px solid var(--hairline);
+}
+.setting-row:first-child { border-top: 0; padding-top: 0; }
+.setting-row:last-child { padding-bottom: 0; }
+.row-left { display: flex; align-items: flex-start; gap: var(--sp-12); min-width: 0; }
+.row-icon-slot {
+  height: var(--lh-body);
+  display: inline-flex;
+  align-items: center;
+  color: var(--ios-blue);
+  flex: none;
+}
+.row-title { font-weight: 500; line-height: var(--lh-body); }
+.row-sub { font-size: 12px; line-height: 18px; color: var(--ink-3); margin-top: var(--sp-4); }
+
+/* Elastic iOS Switch (52x32, 4px pad, 24px knob -> 16 - 4 = 12px radius) */
+.ios-switch {
+  position: relative;
+  width: 52px;
+  height: var(--sz-32);
+  padding: var(--pad-switch);
+  border-radius: var(--r-switch);
+  background: var(--bg-fill);
+  flex: none;
+  display: flex;
+  align-items: center;
+  transition: background 220ms var(--ease-spring);
+}
+.ios-switch::after {
+  content: "";
+  width: var(--sz-24);
+  height: var(--sz-24);
+  border-radius: var(--r-switch-thumb);
+  background: #FFFFFF;
+  transform: translateX(0);
+  transition: transform 240ms var(--ease-switch), width 160ms var(--ease-spring);
+}
+.ios-switch[aria-checked="true"] { background: var(--ios-green); }
+.ios-switch[aria-checked="true"]::after { transform: translateX(20px); }
+.ios-switch:active::after { width: 28px; }
+.ios-switch[aria-checked="true"]:active::after { transform: translateX(16px); }
+
+.btn-ios {
+  height: var(--sz-40);
+  padding: 0 var(--sp-16);
+  border-radius: var(--r-seg);
+  background: var(--ios-blue);
+  color: #FFFFFF;
+  font-weight: 600;
+  transition: transform 140ms ease;
+}
+.btn-ios:active { transform: scale(0.97); }
+.btn-ios.ghost { background: var(--bg-inset); color: var(--ink-1); }
+
+@media (max-width: 820px) {
+  .grid-3 { grid-template-columns: 1fr; }
+  .settings-layout { grid-template-columns: 1fr; }
+  .topbar-inner { padding: var(--sp-12) var(--sp-16); }
+  .container { padding: var(--sp-16); }
+  .show-guides .container::before { left: 16px; }
+}
+</style>
+</head>
+<body>
+<header class="topbar">
+  <div class="topbar-inner">
+    <div class="brand">
+      <span class="brand-mark"><svg class="i" viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="4"/></svg></span>
+      <span>Verify Console</span>
+    </div>
+    <nav class="seg-rail" id="segRail" role="tablist">
+      <span class="seg-thumb" id="segThumb" aria-hidden="true"></span>
+      <button type="button" class="active" data-tab="overview">状态总览</button>
+      <button type="button" data-tab="settings">分组设置</button>
+    </nav>
+    <button type="button" class="guide-btn" id="guideBtn">对齐标尺</button>
+  </div>
+</header>
+
+<main class="container">
+  <section id="tab-overview">
+    <div class="page-header">
+      <h1>纯结构 iOS 控制台</h1>
+      <p>全站尺寸锁死 16 / 24 / 32 / 40px，24−16=8 同心圆角，零渐变零阴影。</p>
+    </div>
+    <div class="grid-3">
+      <article class="ios-card">
+        <div class="stat-head">
+          <span class="icon-box"><svg class="i" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></svg></span>
+          <span class="pill green">运行正常</span>
+        </div>
+        <div class="stat-label">今日核验通行</div>
+        <div class="stat-num">4,280</div>
+      </article>
+      <article class="ios-card">
+        <div class="stat-head">
+          <span class="icon-box"><svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></span>
+          <span class="pill blue">P95 延迟</span>
+        </div>
+        <div class="stat-label">闸机响应耗时</div>
+        <div class="stat-num">184 ms</div>
+      </article>
+      <article class="ios-card">
+        <div class="stat-head">
+          <span class="icon-box"><svg class="i" viewBox="0 0 24 24"><path d="M12 9v4m0 4h.01M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0Z"/></svg></span>
+          <span class="pill orange">3 条待处理</span>
+        </div>
+        <div class="stat-label">人工复核队列</div>
+        <div class="stat-num">3</div>
+      </article>
+    </div>
+
+    <article class="ios-card">
+      <div class="group-title">实时通道事件（长标题折行时左侧图标始终居中于第一行）</div>
+      <div class="row-list">
+        <div class="setting-row">
+          <div class="row-left">
+            <span class="row-icon-slot"><svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="12" r="5"/></svg></span>
+            <div>
+              <div class="row-title">A2 检票通道已完成冬季展主入口二维码离线密钥同步与时钟校准</div>
+              <div class="row-sub">09:42 · 自动完成 · 延迟 112ms</div>
+            </div>
+          </div>
+          <span class="pill green">已同步</span>
+        </div>
+        <div class="setting-row">
+          <div class="row-left">
+            <span class="row-icon-slot"><svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="12" r="5"/></svg></span>
+            <div>
+              <div class="row-title">VIP 赠票白名单批次 #2026-12 已生效并下发至全部 8 台现场手持终端</div>
+              <div class="row-sub">09:18 · 共 320 张凭证</div>
+            </div>
+          </div>
+          <span class="pill blue">已下发</span>
+        </div>
+      </div>
+    </article>
+  </section>
+
+  <section id="tab-settings" hidden>
+    <div class="page-header">
+      <h1>系统分组设置</h1>
+      <p>侧栏 20−8=12px，主卡 24−16=8px，按住开关体验 iOS 原生圆球拉伸手感。</p>
+    </div>
+    <div class="settings-layout">
+      <aside class="side-panel">
+        <button type="button" class="side-btn active" data-sec="gate">核验与闸机</button>
+        <button type="button" class="side-btn" data-sec="notify">告警与通知</button>
+      </aside>
+      <div class="group-stack" id="settingsStack">
+        <article class="ios-card" data-group="gate">
+          <div class="group-title">现场核验策略</div>
+          <div class="row-list">
+            <div class="setting-row">
+              <div class="row-left">
+                <span class="row-icon-slot"><svg class="i" viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10Z"/></svg></span>
+                <div>
+                  <div class="row-title">离线断网宽容核验模式</div>
+                  <div class="row-sub">场馆信号波动时允许本地缓存签名在 5 分钟内继续放行并异步回写</div>
+                </div>
+              </div>
+              <button type="button" class="ios-switch" role="switch" aria-checked="true" aria-label="离线断网宽容核验模式"></button>
+            </div>
+            <div class="setting-row">
+              <div class="row-left">
+                <span class="row-icon-slot"><svg class="i" viewBox="0 0 24 24"><path d="M12 8v4l3 3"/></svg></span>
+                <div>
+                  <div class="row-title">重复扫码 3 秒防抖拦截</div>
+                  <div class="row-sub">防止手持终端连续触发误判为重复入场告警</div>
+                </div>
+              </div>
+              <button type="button" class="ios-switch" role="switch" aria-checked="true" aria-label="重复扫码 3 秒防抖拦截"></button>
+            </div>
+            <div class="setting-row">
+              <div class="row-left">
+                <span class="row-icon-slot"><svg class="i" viewBox="0 0 24 24"><path d="M4 12h16M12 4v16"/></svg></span>
+                <div>
+                  <div class="row-title">自动归档已结束场次日志</div>
+                  <div class="row-sub">活动结束后 24 小时自动压缩并冻结审计快照</div>
+                </div>
+              </div>
+              <button type="button" class="ios-switch" role="switch" aria-checked="false" aria-label="自动归档已结束场次日志"></button>
+            </div>
+          </div>
+        </article>
+        <div style="display:flex;gap:12px;">
+          <button type="button" class="btn-ios" id="saveBtn">保存当前策略</button>
+          <button type="button" class="btn-ios ghost" id="resetBtn">恢复默认</button>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<script>
+const segRail = document.getElementById('segRail');
+const segThumb = document.getElementById('segThumb');
+const segBtns = [...segRail.querySelectorAll('button')];
+
+function syncSeg(activeBtn) {
+  segBtns.forEach(b => b.classList.toggle('active', b === activeBtn));
+  segThumb.style.width = activeBtn.offsetWidth + 'px';
+  segThumb.style.transform = `translateX(${activeBtn.offsetLeft - 4}px)`;
+  const tab = activeBtn.dataset.tab;
+  document.getElementById('tab-overview').hidden = tab !== 'overview';
+  document.getElementById('tab-settings').hidden = tab !== 'settings';
+}
+segBtns.forEach(b => b.addEventListener('click', () => syncSeg(b)));
+syncSeg(segBtns[0]);
+window.addEventListener('resize', () => syncSeg(segRail.querySelector('.active')));
+
+const guideBtn = document.getElementById('guideBtn');
+guideBtn.addEventListener('click', () => {
+  const on = document.body.classList.toggle('show-guides');
+  guideBtn.classList.toggle('on', on);
+  guideBtn.textContent = on ? '关闭标尺' : '对齐标尺';
+});
+
+document.querySelectorAll('.ios-switch').forEach(sw => {
+  sw.addEventListener('click', () => {
+    const next = sw.getAttribute('aria-checked') !== 'true';
+    sw.setAttribute('aria-checked', String(next));
+  });
+});
+
+document.querySelectorAll('.side-btn').forEach(btn => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('.side-btn').forEach(b => b.classList.toggle('active', b === btn));
+  });
+});
+
+document.getElementById('saveBtn').addEventListener('click', (e) => {
+  e.target.textContent = '已保存策略';
+  setTimeout(() => e.target.textContent = '保存当前策略', 1600);
+});
+document.getElementById('resetBtn').addEventListener('click', () => {
+  const defaults = [true, true, false];
+  document.querySelectorAll('.ios-switch').forEach((sw, i) => sw.setAttribute('aria-checked', String(defaults[i])));
+});
+</script>
+</body>
+</html>

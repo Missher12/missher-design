@@ -1,0 +1,829 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="color-scheme" content="light">
+  <title>Dinggao Craft Lab · 定稿物理动效与光学玻璃实验室</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Noto+Sans+SC:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --white: #FFFFFF;
+      --cool: #F8F9FB;
+      --black: #050608;
+      --ink: #0B0D12;
+      --ink-2: #525B6B;
+      --ink-3: #8792A4;
+      --line: rgba(11, 13, 18, 0.08);
+      --line-dark: rgba(255, 255, 255, 0.11);
+      --cobalt: #2563EB;
+      --ice: #60A5FA;
+      --r-stage: 26px;
+      --r-pill: 9999px;
+      --font-sans: "Inter", "Noto Sans SC", -apple-system, BlinkMacSystemFont, "SF Pro Text", sans-serif;
+      --font-mono: "JetBrains Mono", ui-monospace, "SF Mono", Menlo, monospace;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; }
+    body {
+      min-height: 100vh;
+      min-height: 100dvh;
+      background: var(--cool);
+      color: var(--ink);
+      font-family: var(--font-sans);
+      -webkit-font-smoothing: antialiased;
+      overflow-x: clip;
+    }
+    button, input { font: inherit; color: inherit; }
+    button { border: 0; background: none; cursor: pointer; touch-action: manipulation; }
+    .mono { font-family: var(--font-mono); font-variant-numeric: tabular-nums; }
+
+    .page {
+      max-width: 1180px;
+      margin: 0 auto;
+      padding: clamp(18px, 3vw, 34px) clamp(16px, 3vw, 28px) 64px;
+      display: grid;
+      gap: 24px;
+    }
+
+    /* Minimal Monochrome Header */
+    .lab-header {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+      padding-bottom: 18px;
+      border-bottom: 1px solid var(--line);
+    }
+    .lab-header h1 {
+      font-size: clamp(26px, 3.6vw, 38px);
+      font-weight: 700;
+      letter-spacing: -0.03em;
+      line-height: 1.1;
+    }
+    .lab-header p {
+      margin-top: 6px;
+      font-size: 14px;
+      color: var(--ink-2);
+      max-width: 620px;
+      line-height: 1.55;
+    }
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .speed-group {
+      display: inline-flex;
+      padding: 3px;
+      border-radius: var(--r-pill);
+      background: var(--white);
+      border: 1px solid var(--line);
+      gap: 2px;
+    }
+    .speed-btn {
+      height: 30px;
+      padding: 0 11px;
+      border-radius: var(--r-pill);
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--ink-2);
+    }
+    .speed-btn[aria-pressed="true"] {
+      background: var(--ink);
+      color: #FFFFFF;
+    }
+    .btn-copy-spec {
+      height: 38px;
+      padding: 0 16px;
+      border-radius: var(--r-pill);
+      background: var(--ink);
+      color: #FFFFFF;
+      font-size: 13px;
+      font-weight: 600;
+    }
+    .btn-copy-spec:hover { opacity: 0.9; }
+
+    /* Stage Card Shell (Alternating Pure White / Cool White / Pure Black) */
+    .piece {
+      border-radius: var(--r-stage);
+      border: 1px solid var(--line);
+      overflow: hidden;
+      display: grid;
+    }
+    .piece-light { background: var(--white); }
+    .piece-cool { background: var(--cool); }
+    .piece-dark {
+      background: var(--black);
+      border-color: rgba(255, 255, 255, 0.08);
+      color: #F8FAFC;
+    }
+    .piece-head {
+      padding: 16px 22px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      border-bottom: 1px solid var(--line);
+    }
+    .piece-dark .piece-head { border-bottom-color: var(--line-dark); }
+    .piece-title {
+      display: flex;
+      align-items: baseline;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .piece-title h2 { font-size: 16px; font-weight: 700; letter-spacing: -0.02em; }
+    .piece-title span { font-size: 12.5px; color: var(--ink-2); }
+    .piece-dark .piece-title span { color: #94A3B8; }
+    .piece-meta { font-size: 12px; color: var(--ink-3); }
+
+    /* Piece 01: Refractive Liquid Glass Floating Dock (Pure White Stage) */
+    .dock-stage {
+      height: 220px;
+      padding-bottom: 22px;
+      position: relative;
+      display: grid;
+      place-items: center;
+      background: var(--white);
+      cursor: ew-resize;
+      user-select: none;
+      touch-action: pan-y;
+    }
+    .dock-canvas-wrap {
+      position: relative;
+      width: min(560px, calc(100% - 28px));
+      height: 124px;
+    }
+    #dockCanvas {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+    .dock-readout {
+      position: absolute;
+      bottom: 16px;
+      left: 50%;
+      transform: translateX(-50%);
+      font-size: 12px;
+      color: var(--ink-3);
+      white-space: nowrap;
+    }
+
+    /* Piece 02: Magnetic Vernier Caliper Precision Scrubber */
+    .vernier-stage {
+      padding: 28px 22px 26px;
+      display: grid;
+      gap: 18px;
+      justify-items: center;
+      background: var(--cool);
+    }
+    .vernier-readout {
+      display: flex;
+      align-items: baseline;
+      gap: 6px;
+    }
+    .vernier-num {
+      font-size: clamp(36px, 5vw, 52px);
+      font-weight: 600;
+      letter-spacing: -0.04em;
+      color: var(--ink);
+      min-width: 140px;
+      text-align: center;
+    }
+    .vernier-unit {
+      font-size: 14px;
+      color: var(--cobalt);
+      font-weight: 600;
+    }
+    .vernier-canvas-box {
+      width: min(760px, 100%);
+      height: 104px;
+      position: relative;
+      cursor: ew-resize;
+      touch-action: none;
+    }
+    #vernierCanvas {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+    .vernier-slider-wrap {
+      width: min(440px, 100%);
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .vernier-slider-wrap label { font-size: 12px; color: var(--ink-2); white-space: nowrap; }
+    input[type="range"].clean-range {
+      flex: 1;
+      height: 36px;
+      accent-color: var(--cobalt);
+      cursor: pointer;
+    }
+
+    /* Piece 03: Deep Black AI Thinking Fluid Ring & Token Telemetry */
+    .orb-stage {
+      min-height: 340px;
+      padding: 24px 20px;
+      display: grid;
+      place-items: center;
+      position: relative;
+      background: var(--black);
+      overflow: hidden;
+    }
+    #orbCanvas {
+      width: min(460px, 100%);
+      height: 290px;
+      display: block;
+    }
+    .orb-overlay {
+      position: absolute;
+      inset: 0;
+      display: grid;
+      place-items: center;
+      pointer-events: none;
+    }
+    /* Rule 5: Text over moving light MUST sit on a soft dark radial halo backing */
+    .orb-text-backing {
+      padding: 18px 28px;
+      border-radius: 999px;
+      background: radial-gradient(circle, rgba(5, 6, 8, 0.84) 0%, rgba(5, 6, 8, 0.52) 60%, transparent 100%);
+      text-align: center;
+      display: grid;
+      gap: 4px;
+    }
+    .orb-metric {
+      font-size: 36px;
+      font-weight: 600;
+      color: #FFFFFF;
+      letter-spacing: -0.03em;
+    }
+    .orb-label {
+      font-size: 12px;
+      color: #93C5FD;
+      letter-spacing: 0.06em;
+    }
+    .mode-pills {
+      display: inline-flex;
+      padding: 3px;
+      border-radius: var(--r-pill);
+      background: rgba(255, 255, 255, 0.08);
+      gap: 2px;
+    }
+    .mode-pill {
+      height: 28px;
+      padding: 0 12px;
+      border-radius: var(--r-pill);
+      font-size: 12px;
+      font-weight: 500;
+      color: #94A3B8;
+    }
+    .mode-pill[aria-pressed="true"] {
+      background: var(--cobalt);
+      color: #FFFFFF;
+    }
+
+    /* 5 Craft Judgments Summary Strip */
+    .rules-strip {
+      display: grid;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      gap: 10px;
+    }
+    .rule-tile {
+      background: var(--white);
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      padding: 14px;
+      display: grid;
+      gap: 5px;
+      align-content: start;
+    }
+    .rule-tile strong { font-size: 13px; color: var(--ink); }
+    .rule-tile p { font-size: 12px; color: var(--ink-2); line-height: 1.45; }
+
+    .toast {
+      position: fixed;
+      top: 18px;
+      left: 50%;
+      transform: translate(-50%, -18px);
+      background: var(--ink);
+      color: #FFFFFF;
+      padding: 10px 18px;
+      border-radius: var(--r-pill);
+      font-size: 13px;
+      font-weight: 500;
+      opacity: 0;
+      pointer-events: none;
+      z-index: 60;
+      transition: opacity 180ms ease, transform 220ms ease;
+    }
+    .toast.show { opacity: 1; transform: translate(-50%, 0); }
+
+    @media (max-width: 960px) {
+      .rules-strip { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+    @media (max-width: 560px) {
+      .rules-strip { grid-template-columns: 1fr; }
+      .dock-stage { height: 220px; }
+      .piece-head { padding: 14px 16px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="page">
+    <header class="lab-header">
+      <div>
+        <h1>定稿 Dinggao · 光学与物理动效实验室</h1>
+        <p>遵循 @VaneAILab 五条定稿设计判断：纯白 / 深黑舞台、冰蓝到钴蓝单焦点、60fps 指数阻尼、逢 5 刻度层级、动态底文字光晕兜底，零依赖单文件运行。</p>
+      </div>
+      <div class="header-actions">
+        <div class="speed-group" role="group" aria-label="动效倍速">
+          <button type="button" class="speed-btn mono" data-speed="0.5" aria-pressed="false">0.5×</button>
+          <button type="button" class="speed-btn mono" data-speed="1" aria-pressed="true">1×</button>
+          <button type="button" class="speed-btn mono" data-speed="1.5" aria-pressed="false">1.5×</button>
+        </div>
+        <button type="button" class="btn-copy-spec" id="copySpecBtn">复制 AI 复刻约束</button>
+      </div>
+    </header>
+
+    <!-- Piece 01: Optical Refractive Liquid Glass Floating Dock -->
+    <section class="piece piece-light" aria-label="液态玻璃折射悬浮 Dock">
+      <div class="piece-head">
+        <div class="piece-title">
+          <h2>01 · 液态玻璃折射悬浮 Dock</h2>
+          <span>纯白底 + 纯黑线性图标 · 指数阻尼跟手 · 边缘折射与 RGB 色散</span>
+        </div>
+        <span class="piece-meta mono" id="dockStateMeta">Auto Loop · 60fps</span>
+      </div>
+      <div class="dock-stage" id="dockStage">
+        <div class="dock-canvas-wrap">
+          <canvas id="dockCanvas"></canvas>
+        </div>
+        <div class="dock-readout mono" id="dockReadout">滑动或点击 Dock 移动光学透镜 · Active: Layers</div>
+      </div>
+    </section>
+
+    <!-- Piece 02: Magnetic Vernier Caliper Precision Scrubber -->
+    <section class="piece piece-cool" aria-label="磁力游标精密刻度尺">
+      <div class="piece-head">
+        <div class="piece-title">
+          <h2>02 · 磁力游标精密刻度尺</h2>
+          <span>逢 5 加长加亮 · 两端渐隐 · 阻尼惯性拖拽 · 等宽不抖宽</span>
+        </div>
+        <span class="piece-meta mono">Vernier Scale · tabular-nums</span>
+      </div>
+      <div class="vernier-stage">
+        <div class="vernier-readout">
+          <span class="vernier-num mono" id="vernierNum">24.0</span>
+          <span class="vernier-unit mono">mm</span>
+        </div>
+        <div class="vernier-canvas-box" id="vernierBox">
+          <canvas id="vernierCanvas"></canvas>
+        </div>
+        <div class="vernier-slider-wrap">
+          <label for="vernierRange">精确调节</label>
+          <input type="range" id="vernierRange" class="clean-range" min="0" max="60" step="0.1" value="24.0">
+        </div>
+      </div>
+    </section>
+
+    <!-- Piece 03: Deep Black AI Thinking Fluid Orb & Token Telemetry -->
+    <section class="piece piece-dark" aria-label="深黑舞台 AI 思考流体与 Token 遥测">
+      <div class="piece-head">
+        <div class="piece-title">
+          <h2>03 · AI 思考光学流体与 Token 遥测</h2>
+          <span>#050608 纯黑舞台 · 唯一钴蓝焦点 · 动态背景暗晕兜底可读性</span>
+        </div>
+        <div class="mode-pills" role="group" aria-label="AI 运行态切换">
+          <button type="button" class="mode-pill" data-orb="idle" aria-pressed="false">Idle</button>
+          <button type="button" class="mode-pill" data-orb="thinking" aria-pressed="true">Thinking</button>
+          <button type="button" class="mode-pill" data-orb="streaming" aria-pressed="false">Streaming</button>
+        </div>
+      </div>
+      <div class="orb-stage">
+        <canvas id="orbCanvas"></canvas>
+        <div class="orb-overlay">
+          <div class="orb-text-backing">
+            <div class="orb-metric mono" id="orbMetric">128.4</div>
+            <div class="orb-label mono" id="orbLabel">THINKING · TOK/S</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 5 Design Judgments -->
+    <section class="rules-strip" aria-label="五条定稿设计判断">
+      <div class="rule-tile"><strong>1. 真实物理参照</strong><p>借玻璃、游标卡尺与表圈的手感，但用克制现代平面矢量与光学公式呈现。</p></div>
+      <div class="rule-tile"><strong>2. 单焦点收色</strong><p>纯白或深黑舞台 + 冰蓝到钴蓝单强调，严禁紫蓝渐变与廉价霓虹发光。</p></div>
+      <div class="rule-tile"><strong>3. 节奏造层级</strong><p>刻度逢 5 加长加亮、两端渐隐，视线自然落到中心，不靠套多余卡片。</p></div>
+      <div class="rule-tile"><strong>4. 指数阻尼重量</strong><p>指针跟随采用帧率无关指数阻尼，快甩不跳，闲置平滑回到 5 秒循环。</p></div>
+      <div class="rule-tile"><strong>5. 动态底字兜底</strong><p>文字压在动态光效上必须垫一层轻柔暗色光晕，清晰度永远高于炫技。</p></div>
+    </section>
+  </div>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    const reducedMotion = matchMedia("(prefers-reduced-motion: reduce)");
+    let tempo = 1;
+    let orbMode = "thinking";
+
+    const toast = document.getElementById("toast");
+    let toastTimer;
+    function showToast(msg) {
+      toast.textContent = msg;
+      toast.classList.add("show");
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => toast.classList.remove("show"), 2000);
+    }
+
+    const REBUILD_SPEC = `# Dinggao Finalized UI — AI Rebuild Constraints
+- Stage: Pure White (#FFFFFF) / Cool White (#F8F9FB) or Deep Black (#050608).
+- Accent: Single Ice-Blue to Cobalt-Blue (#60A5FA -> #2563EB) focus only.
+- Forbidden: Purple-blue gradients, rainbow palettes, neon outer glows, extra unrequested cards.
+- Typography: Inter / SF Pro + monospace tabular-nums for all numeric readouts (zero width jitter).
+- Motion: 60fps requestAnimationFrame with exponential pointer damping (1 - Math.exp(-13 * dt)), ~5s seamless idle loop, spring easing, prefers-reduced-motion support.
+- Legibility: Always place a subtle dark radial halo behind text sitting on animated light or refractive glass.`;
+
+    document.getElementById("copySpecBtn").addEventListener("click", async () => {
+      try { await navigator.clipboard.writeText(REBUILD_SPEC); } catch {}
+      showToast("已复制定稿 Dinggao AI 复刻约束");
+    });
+
+    document.querySelectorAll(".speed-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        tempo = Number(btn.dataset.speed);
+        document.querySelectorAll(".speed-btn").forEach(b => b.setAttribute("aria-pressed", String(b === btn)));
+      });
+    });
+
+    document.querySelectorAll(".mode-pill").forEach(btn => {
+      btn.addEventListener("click", () => {
+        orbMode = btn.dataset.orb;
+        document.querySelectorAll(".mode-pill").forEach(b => b.setAttribute("aria-pressed", String(b === btn)));
+      });
+    });
+
+    // Helper: crisp DPR Canvas resize
+    function fitCanvas(canvas) {
+      const rect = canvas.getBoundingClientRect();
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      const w = Math.max(1, Math.round(rect.width * dpr));
+      const h = Math.max(1, Math.round(rect.height * dpr));
+      if (canvas.width !== w || canvas.height !== h) {
+        canvas.width = w;
+        canvas.height = h;
+      }
+      const ctx = canvas.getContext("2d");
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      return { ctx, w: rect.width, h: rect.height };
+    }
+
+    // =========================================================================
+    // PIECE 01: Optical Refractive Liquid Glass Floating Dock
+    // =========================================================================
+    const dockCanvas = document.getElementById("dockCanvas");
+    const dockStage = document.getElementById("dockStage");
+    const dockReadout = document.getElementById("dockReadout");
+    const dockStateMeta = document.getElementById("dockStateMeta");
+    const ICONS = ["Home", "Search", "Layers", "Aperture", "Compass", "Settings"];
+
+    let dockPointerActive = false;
+    let dockLastInteract = -10;
+    let dockTargetNorm = 0.42;
+    let dockCurrentNorm = 0.42;
+
+    function updateDockPointer(clientX) {
+      const rect = dockCanvas.getBoundingClientRect();
+      const pad = rect.width * 0.12;
+      const n = (clientX - rect.left - pad) / Math.max(1, rect.width - pad * 2);
+      dockTargetNorm = Math.max(0, Math.min(1, n));
+      dockPointerActive = true;
+      dockLastInteract = performance.now() / 1000;
+    }
+    dockStage.addEventListener("pointermove", e => updateDockPointer(e.clientX));
+    dockStage.addEventListener("pointerdown", e => updateDockPointer(e.clientX));
+    dockStage.addEventListener("pointerleave", () => { dockPointerActive = false; });
+
+    function drawDockIcon(ctx, name, cx, cy, s, color) {
+      ctx.save();
+      ctx.translate(cx, cy);
+      ctx.scale(s, s);
+      ctx.strokeStyle = color;
+      ctx.lineWidth = 1.75 / Math.sqrt(s);
+      ctx.lineCap = "round";
+      ctx.lineJoin = "round";
+      ctx.beginPath();
+      if (name === "Home") {
+        ctx.moveTo(-9, 0); ctx.lineTo(0, -8); ctx.lineTo(9, 0);
+        ctx.moveTo(-6, -1); ctx.lineTo(-6, 8); ctx.lineTo(6, 8); ctx.lineTo(6, -1);
+      } else if (name === "Search") {
+        ctx.arc(-1.5, -1.5, 6.5, 0, Math.PI * 2);
+        ctx.moveTo(3.5, 3.5); ctx.lineTo(8.5, 8.5);
+      } else if (name === "Layers") {
+        ctx.moveTo(0, -8); ctx.lineTo(9, -3); ctx.lineTo(0, 2); ctx.lineTo(-9, -3); ctx.closePath();
+        ctx.moveTo(-9, 2); ctx.lineTo(0, 7); ctx.lineTo(9, 2);
+      } else if (name === "Aperture") {
+        ctx.arc(0, 0, 8.5, 0, Math.PI * 2);
+        ctx.moveTo(-3, -7); ctx.lineTo(4, 2);
+        ctx.moveTo(7, -3); ctx.lineTo(-2, 4);
+        ctx.moveTo(-7, 3); ctx.lineTo(2, -4);
+      } else if (name === "Compass") {
+        ctx.arc(0, 0, 8.5, 0, Math.PI * 2);
+        ctx.moveTo(-3.5, 3.5); ctx.lineTo(-1, -1); ctx.lineTo(3.5, -3.5); ctx.lineTo(1, 1); ctx.closePath();
+      } else {
+        ctx.arc(0, 0, 3.2, 0, Math.PI * 2);
+        ctx.moveTo(0, -8.5); ctx.lineTo(0, -5.5); ctx.moveTo(0, 5.5); ctx.lineTo(0, 8.5);
+        ctx.moveTo(-8.5, 0); ctx.lineTo(-5.5, 0); ctx.moveTo(5.5, 0); ctx.lineTo(8.5, 0);
+        ctx.moveTo(-6, -6); ctx.lineTo(-4, -4); ctx.moveTo(4, 4); ctx.lineTo(6, 6);
+        ctx.moveTo(6, -6); ctx.lineTo(4, -4); ctx.moveTo(-4, 4); ctx.lineTo(-6, 6);
+      }
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    function renderDock(now, dt) {
+      const { ctx, w, h } = fitCanvas(dockCanvas);
+      ctx.clearRect(0, 0, w, h);
+
+      const idleAge = now - dockLastInteract;
+      if (!dockPointerActive && idleAge > 2.2 && !reducedMotion.matches) {
+        dockTargetNorm = 0.5 + 0.44 * Math.sin(now * ((Math.PI * 2) / 5.2) * tempo);
+        dockStateMeta.textContent = "5s Idle Patrol · 60fps";
+      } else {
+        dockStateMeta.textContent = "Pointer Damped · k=13";
+      }
+
+      const alpha = reducedMotion.matches ? 1 : 1 - Math.exp(-13 * Math.min(dt, 0.05));
+      dockCurrentNorm += (dockTargetNorm - dockCurrentNorm) * alpha;
+
+      const dockW = Math.min(w - 24, 468);
+      const dockH = 68;
+      const dockX = (w - dockW) / 2;
+      const dockY = (h - dockH) / 2;
+      const step = (dockW - 64) / (ICONS.length - 1);
+      const lensX = dockX + 32 + dockCurrentNorm * (dockW - 64);
+      const lensY = h / 2;
+      const lensR = 34;
+
+      // Dock base capsule (dual-layer neutral + faint cool shadow)
+      ctx.save();
+      ctx.shadowColor = "rgba(11, 13, 18, 0.07)";
+      ctx.shadowBlur = 24;
+      ctx.shadowOffsetY = 10;
+      ctx.fillStyle = "#F8F9FB";
+      ctx.beginPath();
+      ctx.roundRect(dockX, dockY, dockW, dockH, 34);
+      ctx.fill();
+      ctx.restore();
+
+      ctx.strokeStyle = "rgba(11, 13, 18, 0.08)";
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      ctx.roundRect(dockX, dockY, dockW, dockH, 34);
+      ctx.stroke();
+
+      // Base linear icons
+      let nearestIdx = 0;
+      let nearestDist = Infinity;
+      ICONS.forEach((name, idx) => {
+        const ix = dockX + 32 + idx * step;
+        const dist = Math.abs(ix - lensX);
+        if (dist < nearestDist) { nearestDist = dist; nearestIdx = idx; }
+        const proximity = Math.max(0, 1 - dist / 64);
+        const refractShift = (ix - lensX) * 0.14 * proximity;
+        const scale = 1 + 0.34 * proximity * proximity;
+        const color = proximity > 0.45 ? "#0B0D12" : "#475569";
+        drawDockIcon(ctx, name, ix + refractShift, lensY, scale, color);
+      });
+
+      // Refracted & Magnified Lens Interior (Chromatic Edge Dispersion + Specular Curvature)
+      ctx.save();
+      // Dual-layer shadow: neutral ambient + faint cobalt transmitted shadow
+      ctx.shadowColor = "rgba(37, 99, 235, 0.16)";
+      ctx.shadowBlur = 22;
+      ctx.shadowOffsetY = 8;
+      ctx.beginPath();
+      ctx.arc(lensX, lensY, lensR, 0, Math.PI * 2);
+      ctx.fillStyle = "rgba(255, 255, 255, 0.28)";
+      ctx.fill();
+      ctx.restore();
+
+      // Clip inside glass orb for RGB slight chromatic aberration on refracted icon
+      ctx.save();
+      ctx.beginPath();
+      ctx.arc(lensX, lensY, lensR - 1, 0, Math.PI * 2);
+      ctx.clip();
+
+      const activeX = dockX + 32 + nearestIdx * step;
+      const offset = (activeX - lensX) * 0.35;
+      // Faint red/blue dispersion fringes near edge
+      drawDockIcon(ctx, ICONS[nearestIdx], activeX + offset - 1.1, lensY, 1.38, "rgba(37, 99, 235, 0.32)");
+      drawDockIcon(ctx, ICONS[nearestIdx], activeX + offset + 1.1, lensY, 1.38, "rgba(14, 165, 233, 0.28)");
+      drawDockIcon(ctx, ICONS[nearestIdx], activeX + offset, lensY, 1.38, "#0B0D12");
+
+      // Upper curvature reflection highlight
+      const topGrad = ctx.createLinearGradient(lensX, lensY - lensR, lensX, lensY + lensR);
+      topGrad.addColorStop(0, "rgba(255, 255, 255, 0.78)");
+      topGrad.addColorStop(0.28, "rgba(255, 255, 255, 0.08)");
+      topGrad.addColorStop(0.75, "rgba(96, 165, 250, 0.05)");
+      topGrad.addColorStop(1, "rgba(37, 99, 235, 0.22)");
+      ctx.fillStyle = topGrad;
+      ctx.fillRect(lensX - lensR, lensY - lensR, lensR * 2, lensR * 2);
+      ctx.restore();
+
+      // Analytical chromatic rim ring
+      ctx.save();
+      ctx.lineWidth = 1.6;
+      const rim = ctx.createLinearGradient(lensX - lensR, lensY - lensR, lensX + lensR, lensY + lensR);
+      rim.addColorStop(0, "rgba(255, 255, 255, 0.96)");
+      rim.addColorStop(0.5, "rgba(148, 163, 184, 0.36)");
+      rim.addColorStop(1, "rgba(37, 99, 235, 0.62)");
+      ctx.strokeStyle = rim;
+      ctx.beginPath();
+      ctx.arc(lensX, lensY, lensR, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.restore();
+
+      dockReadout.textContent = `滑动或点击 Dock 移动光学透镜 · Active: ${ICONS[nearestIdx]}`;
+    }
+
+    // =========================================================================
+    // PIECE 02: Magnetic Vernier Caliper Precision Scrubber
+    // =========================================================================
+    const vernierCanvas = document.getElementById("vernierCanvas");
+    const vernierBox = document.getElementById("vernierBox");
+    const vernierNum = document.getElementById("vernierNum");
+    const vernierRange = document.getElementById("vernierRange");
+
+    let vTarget = 24.0;
+    let vCurrent = 24.0;
+    let vDrag = false, vStartX = 0, vStartVal = 24.0;
+
+    vernierRange.addEventListener("input", () => { vTarget = Number(vernierRange.value); });
+    vernierBox.addEventListener("pointerdown", e => {
+      vDrag = true;
+      vStartX = e.clientX;
+      vStartVal = vTarget;
+      vernierBox.setPointerCapture(e.pointerId);
+    });
+    vernierBox.addEventListener("pointermove", e => {
+      if (!vDrag) return;
+      vTarget = Math.max(0, Math.min(60, vStartVal - (e.clientX - vStartX) * 0.065));
+      vernierRange.value = vTarget.toFixed(1);
+    });
+    vernierBox.addEventListener("pointerup", () => { vDrag = false; });
+    vernierBox.addEventListener("pointercancel", () => { vDrag = false; });
+
+    function renderVernier(dt) {
+      const { ctx, w, h } = fitCanvas(vernierCanvas);
+      ctx.clearRect(0, 0, w, h);
+
+      const alpha = reducedMotion.matches ? 1 : 1 - Math.exp(-15 * Math.min(dt, 0.05));
+      vCurrent += (vTarget - vCurrent) * alpha;
+      vernierNum.textContent = vCurrent.toFixed(1);
+
+      const pxPerUnit = 26;
+      const cx = w / 2;
+      const baseY = 58;
+
+      // Draw ticks with every-5th elongated & darkened + smooth edge alpha fade
+      for (let t = 0; t <= 600; t += 2) {
+        const val = t / 10; // 0.2 steps
+        const x = cx + (val - vCurrent) * pxPerUnit;
+        if (x < -10 || x > w + 10) continue;
+
+        const normDist = Math.abs(x - cx) / (w * 0.48);
+        const edgeFade = Math.max(0, 1 - Math.pow(normDist, 1.8));
+        if (edgeFade <= 0.02) continue;
+
+        const isMajor = t % 50 === 0;   // every 5.0 units
+        const isMid = t % 10 === 0;     // every 1.0 unit
+        const tickH = isMajor ? 34 : isMid ? 20 : 11;
+        const tickW = isMajor ? 1.8 : isMid ? 1.2 : 0.9;
+        const opacity = (isMajor ? 0.92 : isMid ? 0.48 : 0.24) * edgeFade;
+
+        ctx.strokeStyle = `rgba(11, 13, 18, ${opacity.toFixed(3)})`;
+        ctx.lineWidth = tickW;
+        ctx.beginPath();
+        ctx.moveTo(x, baseY - tickH);
+        ctx.lineTo(x, baseY);
+        ctx.stroke();
+
+        if (isMajor) {
+          ctx.fillStyle = `rgba(82, 91, 107, ${(0.85 * edgeFade).toFixed(3)})`;
+          ctx.font = '500 11px "JetBrains Mono", monospace';
+          ctx.textAlign = "center";
+          ctx.fillText(String(val.toFixed(0)), x, baseY + 18);
+        }
+      }
+
+      // Single Cobalt Focus Hairline Needle
+      ctx.strokeStyle = "#2563EB";
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.moveTo(cx, 12);
+      ctx.lineTo(cx, baseY + 4);
+      ctx.stroke();
+
+      ctx.fillStyle = "#2563EB";
+      ctx.beginPath();
+      ctx.arc(cx, 12, 3.5, 0, Math.PI * 2);
+      ctx.fill();
+    }
+
+    // =========================================================================
+    // PIECE 03: Deep Black AI Thinking Fluid Ring & Token Telemetry
+    // =========================================================================
+    const orbCanvas = document.getElementById("orbCanvas");
+    const orbMetric = document.getElementById("orbMetric");
+    const orbLabel = document.getElementById("orbLabel");
+    let orbEnergy = 0.65;
+
+    function renderOrb(now, dt) {
+      const { ctx, w, h } = fitCanvas(orbCanvas);
+      ctx.clearRect(0, 0, w, h);
+
+      const targetEnergy = orbMode === "idle" ? 0.25 : orbMode === "thinking" ? 0.72 : 1.15;
+      orbEnergy += (targetEnergy - orbEnergy) * (1 - Math.exp(-5 * Math.min(dt, 0.05)));
+
+      const cx = w / 2;
+      const cy = h / 2;
+      const baseR = Math.min(w, h) * 0.34;
+      const t = reducedMotion.matches ? 0 : now * tempo;
+
+      // Subtle cobalt ambient light (zero purple, zero loud neon)
+      const bgGlow = ctx.createRadialGradient(cx, cy, baseR * 0.4, cx, cy, baseR * 1.45);
+      bgGlow.addColorStop(0, "rgba(37, 99, 235, 0.14)");
+      bgGlow.addColorStop(0.55, "rgba(96, 165, 250, 0.06)");
+      bgGlow.addColorStop(1, "rgba(5, 6, 8, 0)");
+      ctx.fillStyle = bgGlow;
+      ctx.fillRect(0, 0, w, h);
+
+      // 3 layered harmonic cobalt optical filaments
+      for (let layer = 0; layer < 3; layer++) {
+        ctx.beginPath();
+        const steps = 120;
+        for (let i = 0; i <= steps; i++) {
+          const ang = (i / steps) * Math.PI * 2;
+          const wave =
+            Math.sin(ang * 3 + t * (1.4 + layer * 0.35) + layer * 1.7) * 5.5 * orbEnergy +
+            Math.cos(ang * 5 - t * (1.1 + layer * 0.25)) * 2.8 * orbEnergy;
+          const r = baseR + wave + (layer - 1) * 4;
+          const x = cx + Math.cos(ang) * r;
+          const y = cy + Math.sin(ang) * r;
+          if (i === 0) ctx.moveTo(x, y);
+          else ctx.lineTo(x, y);
+        }
+        ctx.closePath();
+        ctx.strokeStyle = layer === 0
+          ? "rgba(96, 165, 250, 0.78)"
+          : layer === 1
+            ? "rgba(37, 99, 235, 0.55)"
+            : "rgba(191, 219, 254, 0.35)";
+        ctx.lineWidth = layer === 0 ? 2 : 1.25;
+        ctx.stroke();
+      }
+
+      // Single moving ice-blue focus bead on arc
+      const leadAng = t * (0.9 + orbEnergy * 0.7);
+      const lx = cx + Math.cos(leadAng) * baseR;
+      const ly = cy + Math.sin(leadAng) * baseR;
+      ctx.fillStyle = "#93C5FD";
+      ctx.beginPath();
+      ctx.arc(lx, ly, 3.6, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Update live tabular readout smoothly
+      const baseTok = orbMode === "idle" ? 0.0 : orbMode === "thinking" ? 128.4 : 246.8;
+      const liveTok = orbMode === "idle" ? 0.0 : baseTok + Math.sin(t * 2.1) * 4.2;
+      orbMetric.textContent = liveTok.toFixed(1);
+      orbLabel.textContent = orbMode === "idle"
+        ? "STANDBY · 0.0 TOK/S"
+        : orbMode === "thinking"
+          ? "THINKING · TOK/S"
+          : "STREAMING · TOK/S";
+    }
+
+    let lastTs = performance.now();
+    function frame(ts) {
+      const dt = Math.max(0.001, (ts - lastTs) / 1000);
+      lastTs = ts;
+      const now = ts / 1000;
+      renderDock(now, dt);
+      renderVernier(dt);
+      renderOrb(now, dt);
+      requestAnimationFrame(frame);
+    }
+    requestAnimationFrame(frame);
+  </script>
+</body>
+</html>

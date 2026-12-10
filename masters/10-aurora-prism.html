@@ -1,0 +1,250 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>10 · 黑金香槟曜石玻璃 AI 控制台（Champagne Gold & Obsidian Glass）</title>
+<style>
+:root {
+  --canvas: #0C0B0A;
+  --surface: rgba(24, 21, 18, 0.88);
+  --well: #191613;
+  --ink-1: #F7F1E8;
+  --ink-2: #B3A89A;
+  --ink-3: #7A7065;
+  --gold: #E5B869;
+  --gold-soft: rgba(229, 184, 105, 0.16);
+  --copper: #DF8B57;
+  --mint: #4ADE80;
+  --mint-soft: rgba(74, 222, 128, 0.14);
+  --border: rgba(245, 224, 184, 0.095);
+  --rim: rgba(255, 238, 204, 0.14);
+  --shadow: inset 0 1px 0 var(--rim), 0 22px 50px -22px rgba(0, 0, 0, 0.72);
+  --r-card: 28px;
+  --pad-card: 12px;
+  --r-tile: max(0px, calc(var(--r-card) - var(--pad-card)));
+  --ease: cubic-bezier(0.22, 1, 0.36, 1);
+  --font-sans: -apple-system, BlinkMacSystemFont, "SF Pro Display", "PingFang SC", sans-serif;
+  --font-mono: ui-monospace, "SF Mono", Menlo, monospace;
+  color-scheme: dark;
+}
+
+* { box-sizing: border-box; margin: 0; }
+body {
+  font-family: var(--font-sans);
+  background-color: var(--canvas);
+  background-image:
+    radial-gradient(48% 45% at 14% 8%, rgba(229, 184, 105, 0.16), transparent 68%),
+    radial-gradient(44% 42% at 88% 12%, rgba(204, 128, 86, 0.13), transparent 68%),
+    radial-gradient(46% 42% at 50% 96%, rgba(180, 148, 102, 0.10), transparent 70%);
+  background-attachment: fixed;
+  color: var(--ink-1);
+  min-height: 100vh;
+  font-size: 14px;
+  line-height: 1.55;
+  overflow-x: hidden;
+  -webkit-font-smoothing: antialiased;
+  font-variant-numeric: tabular-nums;
+}
+button { font: inherit; color: inherit; border: 0; background: none; cursor: pointer; }
+
+.wrap {
+  max-width: 1260px;
+  margin: 0 auto;
+  padding: 18px clamp(16px, 3vw, 36px) 60px;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 20px;
+}
+
+.topbar {
+  background: var(--surface);
+  backdrop-filter: blur(22px);
+  border: 1px solid var(--border);
+  box-shadow: var(--shadow);
+  border-radius: 9999px;
+  padding: 8px 10px 8px 16px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.brand { display: flex; align-items: center; gap: 10px; font-weight: 700; }
+.orb {
+  width: 34px;
+  height: 34px;
+  border-radius: 9999px;
+  background: linear-gradient(135deg, #F3D18E, #C98A42);
+  color: #14100C;
+  display: grid;
+  place-items: center;
+  font-family: var(--font-mono);
+  font-size: 12px;
+  font-weight: 800;
+}
+.seg { display: inline-flex; padding: 4px; border-radius: 9999px; background: rgba(255, 238, 204, 0.055); gap: 2px; }
+.seg button { height: 32px; padding: 0 14px; border-radius: 9999px; font-size: 13px; color: var(--ink-2); }
+.seg button.active { background: #F7F1E8; color: #12100E; font-weight: 600; }
+.cta-gold {
+  height: 36px;
+  padding: 0 16px;
+  border-radius: 9999px;
+  background: linear-gradient(135deg, #F1CE8A, #D8A24E);
+  color: #16110B;
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.kpi-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; }
+.g-card {
+  background: var(--surface);
+  backdrop-filter: blur(22px);
+  border-radius: var(--r-card);
+  padding: var(--pad-card);
+  border: 1px solid var(--border);
+  box-shadow: var(--shadow);
+  transition: transform 220ms var(--ease);
+}
+.g-card:hover { transform: translateY(-3px); }
+.g-tile {
+  border-radius: var(--r-tile);
+  padding: 18px;
+  display: grid;
+  gap: 10px;
+  height: 100%;
+}
+.g-tile.bronze { background: #1F1A14; }
+.g-tile.copper { background: #231916; }
+.g-tile.stone { background: #181715; }
+.g-tile.deep { background: #12100E; }
+.k-top { display: flex; justify-content: space-between; font-size: 12.5px; color: var(--ink-2); }
+.k-val { font-family: var(--font-mono); font-size: 30px; font-weight: 700; letter-spacing: -0.02em; }
+.tag { padding: 2px 9px; border-radius: 9999px; font-size: 11px; font-weight: 600; font-family: var(--font-mono); background: var(--gold-soft); color: var(--gold); }
+.tag.ok { background: var(--mint-soft); color: var(--mint); }
+
+.main-grid { display: grid; grid-template-columns: minmax(0, 1.35fr) minmax(0, 0.65fr); gap: 18px; }
+.bars {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 12px;
+  height: 196px;
+  align-items: end;
+  padding: 16px;
+  border-radius: var(--r-tile);
+  background: #12100E;
+  border: 1px solid var(--border);
+}
+.b-col { height: 100%; min-width: 0; display: flex; flex-direction: column; justify-content: flex-end; align-items: center; gap: 8px; cursor: pointer; }
+.b-t { flex: 1; width: 100%; display: flex; align-items: flex-end; }
+.b-f { width: 100%; border-radius: 10px; background: rgba(229, 184, 105, 0.22); transition: height 280ms var(--ease), background 160ms ease; }
+.b-col.on .b-f { background: linear-gradient(180deg, #F3D18E, #C98E42); box-shadow: 0 8px 24px -6px rgba(229, 184, 105, 0.52); }
+.b-l { font-family: var(--font-mono); font-size: 11px; color: var(--ink-3); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
+
+.model-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 12px 14px;
+  border-radius: 14px;
+  background: var(--well);
+  border: 1px solid var(--border);
+}
+
+@media (max-width: 960px) {
+  .kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .main-grid { grid-template-columns: minmax(0, 1fr); }
+}
+@media (max-width: 560px) {
+  .kpi-grid { grid-template-columns: minmax(0, 1fr); }
+  .topbar { border-radius: 22px; }
+  .bars { gap: 6px; padding: 12px 10px; }
+  .b-l { font-size: 9.5px; }
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="topbar">
+    <div class="brand"><span class="orb">10</span><span>黑金香槟 · 曜石玻璃控制台</span></div>
+    <div class="seg" id="seg">
+      <button type="button" class="active" data-m="route">模型路由</button>
+      <button type="button" data-m="cost">预算与吞吐</button>
+    </div>
+    <button type="button" class="cta-gold" id="pingBtn">刷新实时评测</button>
+  </header>
+
+  <section class="kpi-grid">
+    <div class="g-card"><div class="g-tile bronze">
+      <div class="k-top"><span>总推理请求</span><span class="tag ok">+19.6%</span></div>
+      <div class="k-val" id="k1">42,180</div>
+      <div style="font-size:12px;color:var(--ink-3);">暖金古铜内窗 · 28/16 同心</div>
+    </div></div>
+    <div class="g-card"><div class="g-tile deep">
+      <div class="k-top"><span>首字延迟 TTFT</span><span class="tag">极速</span></div>
+      <div class="k-val" id="k2">168 ms</div>
+      <div style="font-size:12px;color:var(--ink-3);">流式响应零卡顿</div>
+    </div></div>
+    <div class="g-card"><div class="g-tile copper">
+      <div class="k-top"><span>生成吞吐速度</span><span class="tag">旗舰</span></div>
+      <div class="k-val" id="k3">154 t/s</div>
+      <div style="font-size:12px;color:var(--ink-3);">烟熏暖铜内窗</div>
+    </div></div>
+    <div class="g-card"><div class="g-tile stone">
+      <div class="k-top"><span>视觉自检通过</span><span class="tag ok">稳定</span></div>
+      <div class="k-val" id="k4">99.5%</div>
+      <div style="font-size:12px;color:var(--ink-3);">火山石炭内窗</div>
+    </div></div>
+  </section>
+
+  <section class="main-grid">
+    <div class="g-card" style="padding:20px;">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;gap:10px;flex-wrap:wrap;">
+        <div><strong style="font-size:16px;">多模型实时吞吐与视觉评分</strong><div style="font-size:12.5px;color:var(--ink-2);">黑金香槟同心圆滑卡，点选柱条切换焦点</div></div>
+        <span class="tag" id="barTag">Nova · 96 分</span>
+      </div>
+      <div class="bars" id="bars"></div>
+    </div>
+
+    <div class="g-card" style="padding:20px;display:grid;gap:10px;align-content:start;">
+      <strong style="font-size:16px;">活跃模型路由状态</strong>
+      <div class="model-row"><div><strong style="font-size:13.5px;">Nova 4 Pro</strong><div style="font-size:12px;color:var(--ink-2);">主视觉母版与审查</div></div><span class="tag ok">在线</span></div>
+      <div class="model-row"><div><strong style="font-size:13.5px;">Codex 6.1 Sol</strong><div style="font-size:12px;color:var(--ink-2);">照母版精确复刻</div></div><span class="tag">就绪</span></div>
+      <div class="model-row"><div><strong style="font-size:13.5px;">DeepSeek R</strong><div style="font-size:12px;color:var(--ink-2);">独立单文件高速生成</div></div><span class="tag ok">在线</span></div>
+    </div>
+  </section>
+</div>
+<script>
+const models = ['Nova','Codex','Claude','DeepSeek','Vision','Local'];
+const data = {
+  route: { h: [96, 90, 86, 82, 92, 74], s: ['96 分','90 分','86 分','82 分','92 分','74 分'] },
+  cost: { h: [72, 88, 66, 96, 80, 94], s: ['性价比 72','性价比 88','性价比 66','性价比 96','性价比 80','性价比 94'] }
+};
+let mode = 'route', on = 0;
+function render() {
+  const d = data[mode];
+  document.getElementById('bars').innerHTML = models.map((m, i) => `
+    <div class="b-col ${i === on ? 'on' : ''}" data-i="${i}">
+      <div class="b-t"><div class="b-f" style="height:${d.h[i]}%"></div></div>
+      <span class="b-l">${m}</span>
+    </div>`).join('');
+  document.getElementById('barTag').textContent = `${models[on]} · ${d.s[on]}`;
+}
+document.getElementById('bars').addEventListener('click', e => {
+  const c = e.target.closest('.b-col'); if (!c) return;
+  on = Number(c.dataset.i); render();
+});
+document.getElementById('seg').addEventListener('click', e => {
+  const b = e.target.closest('button[data-m]'); if (!b) return;
+  mode = b.dataset.m;
+  document.querySelectorAll('#seg button').forEach(x => x.classList.toggle('active', x === b));
+  render();
+});
+document.getElementById('pingBtn').addEventListener('click', function () {
+  this.textContent = '已同步基准 ✓';
+  setTimeout(() => { this.textContent = '刷新实时评测'; }, 1200);
+});
+render();
+</script>
+</body>
+</html>

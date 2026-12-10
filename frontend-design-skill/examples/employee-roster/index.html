@@ -1,0 +1,1373 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="color-scheme" content="light">
+  <title>Employee Roster & Planned Absences · 排班与缺勤工作台</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600&family=Noto+Sans+SC:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --outer-bg: #E9EEF5;
+      --shell-bg: #F6F8FB;
+      --surface: #FFFFFF;
+      --well: #F1F5FA;
+      --ink: #0F172A;
+      --ink-2: #475569;
+      --ink-3: #8392A7;
+      --line: #E4EAF3;
+      --line-strong: #CBD5E4;
+      --blue: #2563EB;
+      --blue-soft: #EBF2FF;
+      --green: #10B981;
+      --green-deep: #059669;
+      --purple: #7C3AED;
+      --purple-deep: #6D28D9;
+      --sky: #3B82F6;
+      --amber: #F59E0B;
+      --yellow-card: #FBE052;
+      --r-shell: 26px;
+      --r-card: 20px;
+      --r-inner: 12px;
+      --r-pill: 9999px;
+      --ease: cubic-bezier(0.22, 1, 0.36, 1);
+      --font-sans: "Inter", "Noto Sans SC", -apple-system, BlinkMacSystemFont, "PingFang SC", sans-serif;
+      --font-mono: "JetBrains Mono", ui-monospace, "SF Mono", Menlo, monospace;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; }
+    body {
+      min-height: 100vh;
+      min-height: 100dvh;
+      font-family: var(--font-sans);
+      color: var(--ink);
+      background: var(--outer-bg);
+      padding: clamp(10px, 1.4vw, 18px);
+      -webkit-font-smoothing: antialiased;
+      overflow-x: clip;
+    }
+    button, input, select { font: inherit; color: inherit; }
+    button { border: 0; background: none; cursor: pointer; touch-action: manipulation; }
+    .mono { font-family: var(--font-mono); font-variant-numeric: tabular-nums; }
+
+    .app-frame {
+      max-width: 1404px;
+      margin: 0 auto;
+      background: var(--shell-bg);
+      border-radius: var(--r-shell);
+      border: 1px solid rgba(255, 255, 255, 0.9);
+      box-shadow: 0 24px 60px -28px rgba(15, 23, 42, 0.18);
+      display: grid;
+      grid-template-columns: 64px minmax(0, 1fr);
+      min-height: calc(100dvh - 36px);
+      overflow: hidden;
+    }
+
+    /* Slim Left Rail */
+    .rail {
+      background: var(--surface);
+      border-right: 1px solid var(--line);
+      padding: 16px 10px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+    .rail-brand {
+      width: 40px;
+      height: 40px;
+      border-radius: 14px;
+      background: var(--blue-soft);
+      color: var(--blue);
+      display: grid;
+      place-items: center;
+      font-weight: 800;
+      font-size: 16px;
+    }
+    .rail-nav {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      align-items: center;
+    }
+    .rail-btn {
+      width: 40px;
+      height: 40px;
+      border-radius: 12px;
+      display: grid;
+      place-items: center;
+      color: var(--ink-3);
+      transition: background 160ms ease, color 160ms ease;
+    }
+    .rail-btn:hover { background: var(--well); color: var(--ink); }
+    .rail-btn[aria-current="page"] {
+      background: var(--blue-soft);
+      color: var(--blue);
+    }
+
+    /* Workspace Main */
+    .workspace {
+      padding: 16px 20px 20px;
+      display: grid;
+      gap: 14px;
+      align-content: start;
+      min-width: 0;
+    }
+
+    /* Top Navigation Bar */
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .top-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .seg-tabs {
+      display: inline-flex;
+      padding: 4px;
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: var(--r-pill);
+      gap: 4px;
+    }
+    .seg-tab {
+      height: 32px;
+      padding: 0 14px;
+      border-radius: var(--r-pill);
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--ink-2);
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: background 160ms ease, color 160ms ease;
+    }
+    .seg-tab[aria-selected="true"] {
+      background: var(--blue-soft);
+      color: var(--blue);
+      font-weight: 600;
+    }
+    .search-box {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      height: 40px;
+      padding: 0 14px;
+      border-radius: var(--r-pill);
+      background: var(--surface);
+      border: 1px solid var(--line);
+      width: 248px;
+      max-width: 100%;
+    }
+    .search-box:focus-within {
+      border-color: var(--blue);
+      box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.12);
+    }
+    .search-box input {
+      border: 0;
+      outline: 0;
+      background: transparent;
+      width: 100%;
+      font-size: 13px;
+      min-width: 0;
+    }
+    .search-box input::placeholder { color: var(--ink-3); }
+
+    .top-right {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .avatar-cluster {
+      display: inline-flex;
+      align-items: center;
+      padding: 3px 10px 3px 4px;
+      border-radius: var(--r-pill);
+      background: var(--surface);
+      border: 1px solid var(--line);
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--ink-2);
+      gap: 6px;
+    }
+    .avatar-dots { display: flex; }
+    .av {
+      width: 26px;
+      height: 26px;
+      border-radius: 50%;
+      display: grid;
+      place-items: center;
+      font-size: 11px;
+      font-weight: 700;
+      color: #FFFFFF;
+      border: 2px solid #FFFFFF;
+      margin-left: -6px;
+      flex-shrink: 0;
+    }
+    .av:first-child { margin-left: 0; }
+    .btn-primary {
+      height: 40px;
+      padding: 0 16px;
+      border-radius: var(--r-pill);
+      background: var(--ink);
+      color: #FFFFFF;
+      font-size: 13px;
+      font-weight: 600;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: transform 160ms var(--ease), opacity 160ms ease;
+    }
+    .btn-primary:hover { transform: translateY(-1px); opacity: 0.92; }
+    .btn-soft {
+      height: 36px;
+      padding: 0 13px;
+      border-radius: var(--r-pill);
+      background: var(--surface);
+      border: 1px solid var(--line);
+      font-size: 12.5px;
+      font-weight: 500;
+      color: var(--ink-2);
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: border-color 150ms ease, color 150ms ease, background 150ms ease;
+    }
+    .btn-soft:hover { border-color: var(--line-strong); color: var(--ink); }
+
+    /* Planned Absences Card (Main Above-the-Fold Focus) */
+    .roster-card {
+      background: var(--surface);
+      border-radius: var(--r-card);
+      border: 1px solid var(--line);
+      padding: 18px;
+      display: grid;
+      gap: 14px;
+      min-width: 0;
+    }
+    .roster-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .roster-title-group {
+      display: flex;
+      align-items: baseline;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .roster-title-group h1 {
+      font-size: 22px;
+      font-weight: 700;
+      letter-spacing: -0.025em;
+    }
+    .count-pill {
+      display: inline-flex;
+      align-items: center;
+      height: 26px;
+      padding: 0 10px;
+      border-radius: var(--r-pill);
+      background: var(--blue-soft);
+      color: var(--blue);
+      font-size: 12px;
+      font-weight: 600;
+      font-variant-numeric: tabular-nums;
+    }
+    .roster-controls {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .select-pill {
+      appearance: none;
+      -webkit-appearance: none;
+      height: 36px;
+      padding: 0 32px 0 13px;
+      border-radius: var(--r-pill);
+      border: 1px solid var(--line);
+      background-color: var(--well);
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%235B6476' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+      background-repeat: no-repeat;
+      background-position: right 11px center;
+      font-size: 12.5px;
+      font-weight: 500;
+      color: var(--ink);
+      cursor: pointer;
+    }
+
+    /* Interactive Type Filter Strip */
+    .filter-strip {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      padding: 10px 12px;
+      border-radius: var(--r-inner);
+      background: var(--well);
+    }
+    .type-checks {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .type-toggle {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      height: 32px;
+      padding: 0 12px;
+      border-radius: var(--r-pill);
+      background: var(--surface);
+      border: 1px solid var(--line-strong);
+      font-size: 12.5px;
+      font-weight: 500;
+      color: var(--ink);
+      transition: all 150ms ease;
+    }
+    .type-toggle[aria-pressed="false"] {
+      opacity: 0.48;
+      background: transparent;
+      border-style: dashed;
+      color: var(--ink-2);
+    }
+    .type-dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      flex-shrink: 0;
+    }
+    .summary-stats {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      font-size: 12px;
+      color: var(--ink-2);
+      flex-wrap: wrap;
+    }
+    .summary-stats strong { color: var(--ink); font-variant-numeric: tabular-nums; }
+
+    /* Horizontal Timeline Matrix */
+    .timeline-scroll {
+      overflow-x: auto;
+      border-radius: 14px;
+      border: 1px solid var(--line);
+      background: #FFFFFF;
+    }
+    .timeline-grid {
+      min-width: 940px;
+      display: grid;
+    }
+    .tl-head, .tl-row {
+      display: grid;
+      grid-template-columns: 206px repeat(17, minmax(40px, 1fr));
+      align-items: stretch;
+    }
+    .tl-head {
+      background: #FAFBFD;
+      border-bottom: 1px solid var(--line);
+    }
+    .tl-emp-col-head {
+      padding: 10px 14px;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--ink-3);
+      display: flex;
+      align-items: center;
+      border-right: 1px solid var(--line);
+    }
+    .tl-day-head {
+      padding: 8px 2px;
+      text-align: center;
+      font-size: 11px;
+      color: var(--ink-3);
+      display: grid;
+      gap: 2px;
+      justify-items: center;
+    }
+    .tl-day-head strong {
+      font-size: 12px;
+      color: var(--ink);
+      font-variant-numeric: tabular-nums;
+      width: 24px;
+      height: 22px;
+      border-radius: 8px;
+      display: grid;
+      place-items: center;
+    }
+    .tl-day-head.is-today {
+      background: var(--blue);
+      color: rgba(255, 255, 255, 0.85);
+      border-radius: 10px 10px 0 0;
+    }
+    .tl-day-head.is-today strong { color: #FFFFFF; }
+    .tl-day-head.is-wknd { color: #94A3B8; }
+
+    .tl-row {
+      border-bottom: 1px solid var(--line);
+      position: relative;
+      min-height: 54px;
+    }
+    .tl-row:last-child { border-bottom: 0; }
+    .tl-row:hover { background: #FAFCFF; }
+
+    .emp-cell {
+      padding: 8px 12px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      border-right: 1px solid var(--line);
+      text-align: left;
+    }
+    .emp-cell:hover .emp-name { color: var(--blue); }
+    .emp-avatar {
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      display: grid;
+      place-items: center;
+      font-size: 12px;
+      font-weight: 700;
+      color: #FFFFFF;
+      flex-shrink: 0;
+    }
+    .emp-name { font-size: 13px; font-weight: 600; color: var(--ink); line-height: 1.25; }
+    .emp-role { font-size: 11.5px; color: var(--ink-3); line-height: 1.25; }
+
+    .day-cell {
+      border-right: 1px dashed rgba(203, 213, 228, 0.45);
+      position: relative;
+    }
+    .day-cell:last-child { border-right: 0; }
+    .day-cell.is-wknd {
+      background: repeating-linear-gradient(
+        -45deg,
+        #F3F6FA,
+        #F3F6FA 4px,
+        #E9EEF5 4px,
+        #E9EEF5 8px
+      );
+    }
+    .day-cell.is-today::after {
+      content: "";
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      left: 50%;
+      border-left: 1.5px dashed var(--blue);
+      pointer-events: none;
+      z-index: 1;
+    }
+
+    /* Overlay Absence Bar */
+    .bar-track {
+      position: absolute;
+      left: 206px;
+      right: 0;
+      top: 0;
+      bottom: 0;
+      display: grid;
+      grid-template-columns: repeat(17, minmax(40px, 1fr));
+      align-items: center;
+      pointer-events: none;
+      padding: 0 3px;
+      z-index: 2;
+    }
+    .abs-bar {
+      pointer-events: auto;
+      height: 34px;
+      border-radius: 10px;
+      padding: 0 10px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      font-size: 12px;
+      font-weight: 600;
+      color: #FFFFFF;
+      box-shadow: 0 6px 14px -6px rgba(15, 23, 42, 0.25);
+      transition: transform 160ms var(--ease), filter 160ms ease;
+      white-space: nowrap;
+      overflow: hidden;
+      min-width: 0;
+    }
+    .abs-bar.is-narrow {
+      padding: 0 6px 0 8px;
+      gap: 4px;
+      font-size: 11px;
+    }
+    .abs-bar-label {
+      min-width: 0;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .abs-bar:hover { transform: translateY(-1px); filter: brightness(1.04); }
+    .abs-bar.type-vacation { background: linear-gradient(90deg, #10B981, #059669); }
+    .abs-bar.type-paid { background: linear-gradient(90deg, #8B5CF6, #7C3AED); }
+    .abs-bar.type-sick { background: linear-gradient(90deg, #60A5FA, #3B82F6); }
+    .abs-bar.type-remote { background: linear-gradient(90deg, #334155, #1E293B); }
+    .status-tag {
+      padding: 2px 7px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.92);
+      color: #0F172A;
+      font-size: 10.5px;
+      font-weight: 600;
+      flex-shrink: 0;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+    .status-tag i {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      display: inline-block;
+    }
+    .status-tag.approved i { background: #10B981; }
+    .status-tag.pending i { background: #F59E0B; }
+
+    .empty-roster {
+      padding: 36px 20px;
+      text-align: center;
+      display: grid;
+      gap: 10px;
+      justify-items: center;
+      color: var(--ink-2);
+    }
+
+    /* Bottom 3-Column Bento Modules */
+    .bottom-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 14px;
+    }
+    .module-card {
+      background: var(--surface);
+      border-radius: var(--r-card);
+      border: 1px solid var(--line);
+      padding: 16px;
+      display: grid;
+      gap: 12px;
+      align-content: start;
+      min-width: 0;
+    }
+    .mod-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .mod-head h2 { font-size: 16px; font-weight: 700; letter-spacing: -0.02em; }
+    .mod-link {
+      font-size: 12px;
+      font-weight: 500;
+      color: var(--ink-2);
+      padding: 4px 10px;
+      border-radius: var(--r-pill);
+      background: var(--well);
+    }
+    .mod-link:hover { color: var(--ink); background: #E4ECF7; }
+
+    /* Events */
+    .event-item {
+      padding: 12px 14px;
+      border-radius: 14px;
+      background: var(--well);
+      display: grid;
+      gap: 6px;
+    }
+    .event-item.featured {
+      background: var(--yellow-card);
+      color: #1C1917;
+    }
+    .event-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .event-title { font-size: 13.5px; font-weight: 700; }
+    .event-badge {
+      padding: 2px 8px;
+      border-radius: var(--r-pill);
+      background: rgba(255, 255, 255, 0.85);
+      font-size: 11px;
+      font-weight: 600;
+      white-space: nowrap;
+    }
+    .event-desc { font-size: 12px; opacity: 0.78; line-height: 1.4; }
+    .event-meta { font-size: 11.5px; font-weight: 500; opacity: 0.82; }
+
+    /* Onboarding 2x2 */
+    .onboard-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+    }
+    .onboard-tile {
+      padding: 12px;
+      border-radius: 14px;
+      background: var(--well);
+      border: 1px solid transparent;
+      display: grid;
+      justify-items: center;
+      text-align: center;
+      gap: 6px;
+      transition: border-color 150ms ease, background 150ms ease;
+    }
+    .onboard-tile:hover {
+      background: var(--surface);
+      border-color: var(--line-strong);
+    }
+    .onboard-name { font-size: 13px; font-weight: 600; }
+    .onboard-role { font-size: 11px; color: var(--ink-3); }
+    .task-pill {
+      padding: 3px 9px;
+      border-radius: var(--r-pill);
+      background: var(--surface);
+      border: 1px solid var(--line);
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--ink-2);
+      font-variant-numeric: tabular-nums;
+    }
+    .task-pill.done { background: #ECFDF5; border-color: #A7F3D0; color: #047857; }
+
+    /* AI Assistant Card */
+    .ai-card {
+      justify-items: center;
+      text-align: center;
+      align-content: space-between;
+    }
+    .ai-orb {
+      width: 62px;
+      height: 62px;
+      border-radius: 50%;
+      background:
+        radial-gradient(circle at 32% 28%, #FFFFFF 0%, #BFDBFE 28%, #60A5FA 64%, #2563EB 100%);
+      box-shadow: 0 12px 26px -8px rgba(37, 99, 235, 0.36);
+      margin-top: 6px;
+    }
+    .ai-heading { font-size: 16px; font-weight: 700; line-height: 1.3; }
+    .ai-chips {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 6px;
+    }
+    .ai-chip {
+      height: 30px;
+      padding: 0 11px;
+      border-radius: var(--r-pill);
+      background: var(--well);
+      border: 1px solid var(--line);
+      font-size: 12px;
+      font-weight: 500;
+      color: var(--ink-2);
+    }
+    .ai-chip:hover { border-color: var(--blue); color: var(--blue); background: var(--blue-soft); }
+    .ai-reply {
+      width: 100%;
+      padding: 9px 12px;
+      border-radius: 12px;
+      background: var(--blue-soft);
+      color: #1E3A8A;
+      font-size: 12px;
+      line-height: 1.45;
+      text-align: left;
+    }
+    .ai-form {
+      width: 100%;
+      display: flex;
+      gap: 6px;
+      padding: 5px 5px 5px 12px;
+      border-radius: 14px;
+      background: var(--well);
+      border: 1px solid var(--line);
+    }
+    .ai-form input {
+      flex: 1;
+      min-width: 0;
+      border: 0;
+      outline: 0;
+      background: transparent;
+      font-size: 12.5px;
+    }
+    .ai-send {
+      width: 32px;
+      height: 32px;
+      border-radius: 10px;
+      background: var(--ink);
+      color: #FFFFFF;
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+    }
+
+    /* Native Modal Dialogs */
+    dialog.sheet {
+      margin: auto;
+      padding: 0;
+      border: 0;
+      background: transparent;
+      width: min(460px, calc(100vw - 24px));
+      max-height: calc(100dvh - 28px);
+    }
+    dialog.sheet:modal { overscroll-behavior: contain; }
+    dialog.sheet::backdrop {
+      background: rgba(15, 23, 42, 0.36);
+      backdrop-filter: blur(4px);
+      overflow: hidden;
+      overscroll-behavior: contain;
+    }
+    .sheet-box {
+      background: var(--surface);
+      border-radius: 22px;
+      border: 1px solid var(--line);
+      padding: 20px;
+      display: grid;
+      gap: 14px;
+      box-shadow: 0 28px 60px -18px rgba(15, 23, 42, 0.28);
+    }
+    .sheet-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .sheet-head h2 { font-size: 17px; font-weight: 700; }
+    .close-x {
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      background: var(--well);
+      display: grid;
+      place-items: center;
+      font-size: 17px;
+    }
+    .field { display: grid; gap: 5px; font-size: 12.5px; color: var(--ink-2); }
+    .field input, .field select {
+      height: 38px;
+      padding: 0 12px;
+      border-radius: 10px;
+      border: 1px solid var(--line-strong);
+      background: var(--surface);
+      color: var(--ink);
+    }
+    .field-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .detail-kv {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+    .kv-box {
+      padding: 10px 12px;
+      border-radius: 12px;
+      background: var(--well);
+      display: grid;
+      gap: 3px;
+    }
+    .kv-box span { font-size: 11px; color: var(--ink-3); }
+    .kv-box strong { font-size: 13.5px; }
+
+    @media (max-width: 1100px) {
+      .bottom-grid { grid-template-columns: 1fr; }
+    }
+    @media (max-width: 760px) {
+      body { padding: 8px; }
+      .app-frame { grid-template-columns: 1fr; border-radius: 20px; }
+      .rail {
+        flex-direction: row;
+        border-right: 0;
+        border-bottom: 1px solid var(--line);
+        padding: 10px 14px;
+      }
+      .rail-nav { flex-direction: row; }
+      .workspace { padding: 14px 12px 18px; }
+      .search-box { width: 100%; }
+      .roster-card { padding: 14px; }
+      .tl-head, .tl-row { grid-template-columns: 156px repeat(17, minmax(36px, 1fr)); }
+      .bar-track { left: 156px; grid-template-columns: repeat(17, minmax(36px, 1fr)); }
+      .timeline-grid { min-width: 780px; }
+      .onboard-grid { grid-template-columns: 1fr 1fr; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { transition-duration: 0.01ms !important; }
+    }
+  </style>
+</head>
+<body>
+  <div class="app-frame">
+    <!-- Left Compact Icon Rail -->
+    <aside class="rail" aria-label="主功能导轨">
+      <div class="rail-brand" title="TeamRoster">R</div>
+      <nav class="rail-nav">
+        <button type="button" class="rail-btn" aria-current="page" title="总览看板" aria-label="总览看板">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m3 10 9-7 9 7v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2Z"/></svg>
+        </button>
+        <button type="button" class="rail-btn" title="员工花名册" aria-label="员工花名册">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="9" cy="7" r="4"/><path d="M3 21v-2a4 4 0 0 1 4-4h4a4 4 0 0 1 4 4v2"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/><path d="M21 21v-2a4 4 0 0 0-3-3.85"/></svg>
+        </button>
+        <button type="button" class="rail-btn" title="排班日历" aria-label="排班日历">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>
+        </button>
+      </nav>
+      <button type="button" class="rail-btn" id="resetAllRailBtn" title="重置全部筛选" aria-label="重置全部筛选">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg>
+      </button>
+    </aside>
+
+    <!-- Main Workspace -->
+    <main class="workspace">
+      <!-- Top Bar -->
+      <header class="topbar">
+        <div class="top-left">
+          <div class="seg-tabs" role="tablist" aria-label="工作区视图">
+            <button type="button" class="seg-tab" role="tab" data-view="all" aria-selected="true">Dashboard</button>
+            <button type="button" class="seg-tab" role="tab" data-view="Approved" aria-selected="false">Approved</button>
+            <button type="button" class="seg-tab" role="tab" data-view="Pending" aria-selected="false">Pending</button>
+          </div>
+          <label class="search-box">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#8392A7" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7.5"/><path d="m20 20-3.8-3.8"/></svg>
+            <input type="search" id="empSearch" placeholder="搜索姓名、岗位或部门…">
+          </label>
+        </div>
+
+        <div class="top-right">
+          <div class="avatar-cluster" aria-label="当前在岗与团队规模">
+            <div class="avatar-dots">
+              <span class="av" style="background:#2563EB;">EP</span>
+              <span class="av" style="background:#7C3AED;">LC</span>
+              <span class="av" style="background:#10B981;">AT</span>
+            </div>
+            <span class="mono" id="teamCountLabel">7 Staff</span>
+          </div>
+          <button type="button" class="btn-primary" id="openAddBtn">+ Add Absence</button>
+        </div>
+      </header>
+
+      <!-- Planned Absences Timeline (Above-the-Fold Hero Workspace) -->
+      <section class="roster-card" aria-label="员工班次与缺勤时间表">
+        <div class="roster-head">
+          <div class="roster-title-group">
+            <h1>Planned Absences</h1>
+            <span class="count-pill" id="visibleCountPill">Showing 7 of 7 absences</span>
+          </div>
+          <div class="roster-controls">
+            <select id="deptFilter" class="select-pill" aria-label="按部门筛选">
+              <option value="all">全部部门 (All Depts)</option>
+              <option value="Engineering">Engineering</option>
+              <option value="Design">Design</option>
+              <option value="Product">Product</option>
+              <option value="QA">QA</option>
+            </select>
+            <select id="statusFilter" class="select-pill" aria-label="按审批状态筛选">
+              <option value="all">全部状态 (All Status)</option>
+              <option value="Approved">已批准 (Approved)</option>
+              <option value="Pending">待审批 (Pending)</option>
+            </select>
+            <button type="button" class="btn-soft" id="clearFiltersBtn">清空筛选</button>
+          </div>
+        </div>
+
+        <!-- Live Absence-Type Toggles -->
+        <div class="filter-strip">
+          <div class="type-checks" id="typeFilters" role="group" aria-label="按休假类型筛选">
+            <button type="button" class="type-toggle" data-type="Vacation" aria-pressed="true">
+              <span class="type-dot" style="background:var(--green);"></span><span>Vacation</span>
+            </button>
+            <button type="button" class="type-toggle" data-type="Paid Leave" aria-pressed="true">
+              <span class="type-dot" style="background:var(--purple);"></span><span>Paid Leave</span>
+            </button>
+            <button type="button" class="type-toggle" data-type="Sick Leave" aria-pressed="true">
+              <span class="type-dot" style="background:var(--sky);"></span><span>Sick Leave</span>
+            </button>
+            <button type="button" class="type-toggle" data-type="Remote" aria-pressed="true">
+              <span class="type-dot" style="background:#334155;"></span><span>Remote</span>
+            </button>
+          </div>
+          <div class="summary-stats" id="summaryStats"></div>
+        </div>
+
+        <!-- Scrollable Matrix -->
+        <div class="timeline-scroll" id="timelineScroll">
+          <div class="timeline-grid" id="timelineGrid"></div>
+        </div>
+      </section>
+
+      <!-- Bottom 3-Column Bento Modules -->
+      <section class="bottom-grid" aria-label="日程、入职进度与助手">
+        <!-- Module 1: Future Events -->
+        <article class="module-card">
+          <div class="mod-head">
+            <h2>Future Events</h2>
+            <span class="mod-link mono">Dec 2026</span>
+          </div>
+          <div class="event-item featured">
+            <div class="event-top">
+              <span class="event-title">Tech Innovations Summit</span>
+              <span class="event-badge mono">in 15 min</span>
+            </div>
+            <div class="event-desc">Cutting-edge AI agent workflows & design systems review.</div>
+            <div class="event-meta mono">14:00 – 15:00 · Dec 9 · 8 attendees</div>
+          </div>
+          <div class="event-item">
+            <div class="event-top">
+              <span class="event-title">Software Dev Meetup</span>
+              <span class="event-badge mono">Dec 11</span>
+            </div>
+            <div class="event-desc">Modern Web Platform baseline APIs & responsive roster architecture.</div>
+            <div class="event-meta mono">16:00 – 17:30 · Room B2</div>
+          </div>
+          <div class="event-item">
+            <div class="event-top">
+              <span class="event-title">Q4 Roster Coverage Sync</span>
+              <span class="event-badge mono">Dec 15</span>
+            </div>
+            <div class="event-desc">Confirm holiday on-call coverage across Engineering & QA.</div>
+          </div>
+        </article>
+
+        <!-- Module 2: Onboarding -->
+        <article class="module-card">
+          <div class="mod-head">
+            <h2>Onboarding</h2>
+            <span class="mod-link mono" id="onboardSummary">4 hires</span>
+          </div>
+          <div class="onboard-grid" id="onboardGrid"></div>
+        </article>
+
+        <!-- Module 3: AI Roster Assistant -->
+        <article class="module-card ai-card">
+          <div style="display:grid;justify-items:center;gap:10px;">
+            <div class="ai-orb" aria-hidden="true"></div>
+            <h2 class="ai-heading">Welcome, Emily<br>What can I help with today?</h2>
+            <div class="ai-chips">
+              <button type="button" class="ai-chip" data-quick="pending">筛选待审批</button>
+              <button type="button" class="ai-chip" data-quick="vacation">仅看 Vacation</button>
+              <button type="button" class="ai-chip" data-quick="reset">恢复全部排班</button>
+            </div>
+          </div>
+          <div class="ai-reply" id="aiReply">当前 12 月 1–17 日共登记 7 条排班/缺勤记录，其中 2 条待审批（Noah Mitchell、Daniel Brooks）。点击任意班次条可直接审批。</div>
+          <form class="ai-form" id="aiForm">
+            <input type="text" id="aiInput" placeholder="输入指令，如：pending / engineering / reset…" aria-label="向排班助手提问">
+            <button type="submit" class="ai-send" aria-label="发送指令">→</button>
+          </form>
+        </article>
+      </section>
+    </main>
+  </div>
+
+  <!-- Native Detail & Approve Dialog -->
+  <dialog class="sheet" id="detailDialog" closedby="any" aria-labelledby="detailName">
+    <div class="sheet-box">
+      <div class="sheet-head">
+        <div>
+          <h2 id="detailName">Employee</h2>
+          <p id="detailRole" style="font-size:12.5px;color:var(--ink-2);"></p>
+        </div>
+        <form method="dialog"><button type="submit" class="close-x" aria-label="关闭详情">×</button></form>
+      </div>
+      <div class="detail-kv" id="detailKv"></div>
+      <p id="detailNote" style="font-size:13px;color:var(--ink-2);line-height:1.5;"></p>
+      <div style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;">
+        <button type="button" class="btn-primary" id="toggleStatusBtn">切换审批状态</button>
+        <form method="dialog"><button type="submit" class="btn-soft">返回时间表</button></form>
+      </div>
+    </div>
+  </dialog>
+
+  <!-- Native Add Absence Dialog -->
+  <dialog class="sheet" id="addDialog" closedby="any" aria-labelledby="addTitle">
+    <form class="sheet-box" id="addForm">
+      <div class="sheet-head">
+        <h2 id="addTitle">新增员工缺勤 / 班次安排</h2>
+        <button type="button" class="close-x" id="closeAddBtn" aria-label="关闭弹窗">×</button>
+      </div>
+      <label class="field">姓名
+        <input type="text" name="name" required placeholder="例如：Hannah Wu">
+      </label>
+      <div class="field-row">
+        <label class="field">岗位
+          <input type="text" name="role" required placeholder="Frontend Engineer">
+        </label>
+        <label class="field">部门
+          <select name="dept">
+            <option value="Engineering">Engineering</option>
+            <option value="Design">Design</option>
+            <option value="Product">Product</option>
+            <option value="QA">QA</option>
+          </select>
+        </label>
+      </div>
+      <div class="field-row">
+        <label class="field">休假类型
+          <select name="type">
+            <option value="Vacation">Vacation</option>
+            <option value="Paid Leave">Paid Leave</option>
+            <option value="Sick Leave">Sick Leave</option>
+            <option value="Remote">Remote</option>
+          </select>
+        </label>
+        <label class="field">状态
+          <select name="status">
+            <option value="Pending">Pending</option>
+            <option value="Approved">Approved</option>
+          </select>
+        </label>
+      </div>
+      <div class="field-row">
+        <label class="field">开始日期 (1–17)
+          <input type="number" name="start" min="1" max="17" value="10" required>
+        </label>
+        <label class="field">结束日期 (1–17)
+          <input type="number" name="end" min="1" max="17" value="12" required>
+        </label>
+      </div>
+      <div style="display:flex;justify-content:flex-end;gap:8px;">
+        <button type="button" class="btn-soft" id="cancelAddBtn">取消</button>
+        <button type="submit" class="btn-primary">保存并加入排班</button>
+      </div>
+    </form>
+  </dialog>
+
+  <script>
+    const DAYS = [
+      { d: 1, w: "Mon" }, { d: 2, w: "Tue" }, { d: 3, w: "Wed" }, { d: 4, w: "Thu" }, { d: 5, w: "Fri" },
+      { d: 6, w: "Sat", wknd: true }, { d: 7, w: "Sun", wknd: true },
+      { d: 8, w: "Mon" }, { d: 9, w: "Tue", today: true }, { d: 10, w: "Wed" }, { d: 11, w: "Thu" }, { d: 12, w: "Fri" },
+      { d: 13, w: "Sat", wknd: true }, { d: 14, w: "Sun", wknd: true },
+      { d: 15, w: "Mon" }, { d: 16, w: "Tue" }, { d: 17, w: "Wed" }
+    ];
+
+    const ABSENCES = [
+      { id: 1, name: "Ethan Parker", initials: "EP", color: "#2563EB", role: "Software Engineer", dept: "Engineering", type: "Vacation", status: "Approved", start: 15, end: 17, note: "年假出行，核心 API 值班已由 Chloe Lin 接管。" },
+      { id: 2, name: "Liam Carter", initials: "LC", color: "#7C3AED", role: "UI/UX Designer", dept: "Design", type: "Paid Leave", status: "Approved", start: 3, end: 5, note: "带薪事假，设计系统组件库评审提前交付。" },
+      { id: 3, name: "Noah Mitchell", initials: "NM", color: "#0EA5E9", role: "Backend Developer", dept: "Engineering", type: "Sick Leave", status: "Pending", start: 8, end: 11, note: "急性感冒病假申请，等待主管确认交接。" },
+      { id: 4, name: "Ava Thompson", initials: "AT", color: "#10B981", role: "Product Manager", dept: "Product", type: "Vacation", status: "Approved", start: 2, end: 5, note: "Q4 规划评审后休假，PRD 里程碑已锁版。" },
+      { id: 5, name: "Mia Robinson", initials: "MR", color: "#6366F1", role: "QA Engineer", dept: "QA", type: "Paid Leave", status: "Approved", start: 15, end: 17, note: "自动化回归脚本已合入主干，18 日返岗。" },
+      { id: 6, name: "Chloe Lin", initials: "CL", color: "#0F172A", role: "Frontend Engineer", dept: "Engineering", type: "Remote", status: "Approved", start: 8, end: 10, note: "居家远程办公，正常参与每日站会与发布。" },
+      { id: 7, name: "Daniel Brooks", initials: "DB", color: "#EA580C", role: "Design Systems Lead", dept: "Design", type: "Sick Leave", status: "Pending", start: 11, end: 12, note: "牙科手术恢复，需确认周四设计走查替补。" }
+    ];
+
+    const ONBOARDING = [
+      { name: "Sophia Adams", initials: "SA", color: "#EC4899", role: "UI/UX Designer", done: 6, total: 10 },
+      { name: "Lucas Morgan", initials: "LM", color: "#0EA5E9", role: "Mobile Developer", done: 5, total: 10 },
+      { name: "Mason Reed", initials: "MR", color: "#8B5CF6", role: "Cloud Architect", done: 8, total: 10 },
+      { name: "Justin Crown", initials: "JC", color: "#F59E0B", role: "Content Designer", done: 4, total: 10 }
+    ];
+
+    const state = {
+      types: new Set(["Vacation", "Paid Leave", "Sick Leave", "Remote"]),
+      dept: "all",
+      status: "all",
+      query: ""
+    };
+
+    const $ = id => document.getElementById(id);
+    const timelineGrid = $("timelineGrid");
+    const visibleCountPill = $("visibleCountPill");
+    const summaryStats = $("summaryStats");
+    const detailDialog = $("detailDialog");
+    const addDialog = $("addDialog");
+
+    function typeClass(t) {
+      if (t === "Vacation") return "type-vacation";
+      if (t === "Paid Leave") return "type-paid";
+      if (t === "Sick Leave") return "type-sick";
+      return "type-remote";
+    }
+
+    function getFiltered() {
+      const q = state.query.trim().toLowerCase();
+      return ABSENCES.filter(item => {
+        if (!state.types.has(item.type)) return false;
+        if (state.dept !== "all" && item.dept !== state.dept) return false;
+        if (state.status !== "all" && item.status !== state.status) return false;
+        if (q) {
+          const hay = `${item.name} ${item.role} ${item.dept} ${item.type} ${item.status}`.toLowerCase();
+          if (!hay.includes(q)) return false;
+        }
+        return true;
+      });
+    }
+
+    function renderTimeline() {
+      const rows = getFiltered();
+      const total = ABSENCES.length;
+      const approved = rows.filter(r => r.status === "Approved").length;
+      const pending = rows.filter(r => r.status === "Pending").length;
+
+      visibleCountPill.textContent = `Showing ${rows.length} of ${total} absences`;
+      $("teamCountLabel").textContent = `${total} Staff`;
+      summaryStats.innerHTML = `
+        <span>已批准 <strong>${approved}</strong></span>
+        <span>待审批 <strong>${pending}</strong></span>
+        <span>今日 (Tue 9) 离岗 <strong>${rows.filter(r => r.start <= 9 && r.end >= 9).length}</strong></span>
+      `;
+
+      const headHtml = `
+        <div class="tl-head">
+          <div class="tl-emp-col-head">Employees</div>
+          ${DAYS.map(day => `
+            <div class="tl-day-head ${day.today ? "is-today" : ""} ${day.wknd ? "is-wknd" : ""}">
+              <span>${day.w}</span>
+              <strong>${day.d}</strong>
+            </div>
+          `).join("")}
+        </div>
+      `;
+
+      if (!rows.length) {
+        timelineGrid.innerHTML = headHtml + `
+          <div class="empty-roster">
+            <p style="font-weight:600;color:var(--ink);">当前筛选条件下没有匹配的缺勤记录</p>
+            <button type="button" class="btn-primary" id="inlineResetBtn">恢复全部筛选</button>
+          </div>
+        `;
+        $("inlineResetBtn").addEventListener("click", resetFilters);
+        return;
+      }
+
+      const bodyHtml = rows.map(item => `
+        <div class="tl-row">
+          <button type="button" class="emp-cell" data-open-id="${item.id}">
+            <span class="emp-avatar" style="background:${item.color};">${item.initials}</span>
+            <div>
+              <div class="emp-name">${item.name}</div>
+              <div class="emp-role">${item.role} · ${item.dept}</div>
+            </div>
+          </button>
+          ${DAYS.map(day => `<div class="day-cell ${day.wknd ? "is-wknd" : ""} ${day.today ? "is-today" : ""}"></div>`).join("")}
+          <div class="bar-track">
+            <button type="button" class="abs-bar ${typeClass(item.type)} ${(item.end - item.start + 1) <= 2 ? "is-narrow" : ""}" data-open-id="${item.id}" style="grid-column: ${item.start} / ${item.end + 1};" aria-label="${item.name} ${item.type} Dec ${item.start}-${item.end} ${item.status}">
+              <span class="abs-bar-label">${item.type}</span>
+              <span class="status-tag ${item.status === "Approved" ? "approved" : "pending"}"><i></i>${item.status}</span>
+            </button>
+          </div>
+        </div>
+      `).join("");
+
+      timelineGrid.innerHTML = headHtml + bodyHtml;
+      timelineGrid.querySelectorAll("[data-open-id]").forEach(el => {
+        el.addEventListener("click", () => openDetail(Number(el.dataset.openId), el));
+      });
+    }
+
+    function renderOnboarding() {
+      const grid = $("onboardGrid");
+      grid.innerHTML = ONBOARDING.map((p, idx) => {
+        const doneAll = p.done >= p.total;
+        return `
+          <button type="button" class="onboard-tile" data-onboard="${idx}" title="点击推进 1 项入职任务">
+            <span class="emp-avatar" style="background:${p.color};">${p.initials}</span>
+            <div class="onboard-name">${p.name}</div>
+            <div class="onboard-role">${p.role}</div>
+            <span class="task-pill ${doneAll ? "done" : ""}">${p.done}/${p.total} tasks done</span>
+          </button>
+        `;
+      }).join("");
+      grid.querySelectorAll("[data-onboard]").forEach(btn => {
+        btn.addEventListener("click", () => {
+          const item = ONBOARDING[Number(btn.dataset.onboard)];
+          item.done = item.done >= item.total ? 1 : item.done + 1;
+          renderOnboarding();
+        });
+      });
+    }
+
+    let activeDetailId = null;
+    let lastFocus = null;
+    let lastTriggerRole = "bar";
+    function openDetail(id, trigger) {
+      const item = ABSENCES.find(a => a.id === id);
+      if (!item) return;
+      activeDetailId = id;
+      lastFocus = trigger || document.activeElement;
+      if (trigger && trigger.classList) {
+        lastTriggerRole = trigger.classList.contains("emp-cell") ? "emp" : "bar";
+      }
+      $("detailName").textContent = item.name;
+      $("detailRole").textContent = `${item.role} · ${item.dept}`;
+      $("detailKv").innerHTML = `
+        <div class="kv-box"><span>休假类型</span><strong>${item.type}</strong></div>
+        <div class="kv-box"><span>当前状态</span><strong>${item.status}</strong></div>
+        <div class="kv-box"><span>起止日期</span><strong class="mono">Dec ${item.start} – Dec ${item.end}</strong></div>
+        <div class="kv-box"><span>总天数</span><strong class="mono">${item.end - item.start + 1} 天</strong></div>
+      `;
+      $("detailNote").textContent = item.note;
+      $("toggleStatusBtn").textContent = item.status === "Pending" ? "批准该申请 (Approve)" : "退回待审批 (Pending)";
+      detailDialog.showModal();
+    }
+
+    $("toggleStatusBtn").addEventListener("click", () => {
+      const item = ABSENCES.find(a => a.id === activeDetailId);
+      if (!item) return;
+      item.status = item.status === "Pending" ? "Approved" : "Pending";
+      renderTimeline();
+      openDetail(item.id, lastFocus);
+    });
+
+    function setupDialogFallback(dlg) {
+      if (!("closedBy" in HTMLDialogElement.prototype)) {
+        dlg.addEventListener("click", e => {
+          if (e.target !== dlg) return;
+          const r = dlg.getBoundingClientRect();
+          if (!(r.top <= e.clientY && e.clientY <= r.bottom && r.left <= e.clientX && e.clientX <= r.right)) dlg.close();
+        });
+      }
+      dlg.addEventListener("close", () => { dlg.returnValue = ""; });
+    }
+    setupDialogFallback(detailDialog);
+    setupDialogFallback(addDialog);
+    detailDialog.addEventListener("close", () => {
+      if (lastFocus && document.contains(lastFocus)) {
+        lastFocus.focus();
+      } else if (activeDetailId != null) {
+        const selector = lastTriggerRole === "emp"
+          ? `button.emp-cell[data-open-id="${activeDetailId}"]`
+          : `button.abs-bar[data-open-id="${activeDetailId}"]`;
+        const liveEl = timelineGrid.querySelector(selector) || timelineGrid.querySelector(`[data-open-id="${activeDetailId}"]`);
+        if (liveEl) liveEl.focus();
+      }
+    });
+
+    // Filter bindings
+    $("typeFilters").querySelectorAll(".type-toggle").forEach(btn => {
+      btn.addEventListener("click", () => {
+        const t = btn.dataset.type;
+        if (state.types.has(t)) {
+          state.types.delete(t);
+          btn.setAttribute("aria-pressed", "false");
+        } else {
+          state.types.add(t);
+          btn.setAttribute("aria-pressed", "true");
+        }
+        renderTimeline();
+      });
+    });
+
+    $("deptFilter").addEventListener("change", (e) => { state.dept = e.target.value; renderTimeline(); });
+    $("statusFilter").addEventListener("change", (e) => {
+      state.status = e.target.value;
+      syncSegTabs();
+      renderTimeline();
+    });
+    $("empSearch").addEventListener("input", (e) => { state.query = e.target.value; renderTimeline(); });
+
+    function syncSegTabs() {
+      document.querySelectorAll(".seg-tab").forEach(t => {
+        t.setAttribute("aria-selected", String(t.dataset.view === state.status));
+      });
+    }
+    document.querySelectorAll(".seg-tab").forEach(tab => {
+      tab.addEventListener("click", () => {
+        state.status = tab.dataset.view;
+        $("statusFilter").value = state.status;
+        syncSegTabs();
+        renderTimeline();
+      });
+    });
+
+    function resetFilters() {
+      state.types = new Set(["Vacation", "Paid Leave", "Sick Leave", "Remote"]);
+      state.dept = "all";
+      state.status = "all";
+      state.query = "";
+      $("deptFilter").value = "all";
+      $("statusFilter").value = "all";
+      $("empSearch").value = "";
+      $("typeFilters").querySelectorAll(".type-toggle").forEach(b => b.setAttribute("aria-pressed", "true"));
+      syncSegTabs();
+      renderTimeline();
+    }
+    $("clearFiltersBtn").addEventListener("click", resetFilters);
+    $("resetAllRailBtn").addEventListener("click", resetFilters);
+
+    // Add Absence Modal
+    $("openAddBtn").addEventListener("click", () => addDialog.showModal());
+    $("closeAddBtn").addEventListener("click", () => addDialog.close());
+    $("cancelAddBtn").addEventListener("click", () => addDialog.close());
+    $("addForm").addEventListener("submit", (e) => {
+      e.preventDefault();
+      const fd = new FormData(e.target);
+      const name = String(fd.get("name") || "").trim();
+      if (!name) return;
+      const start = Math.max(1, Math.min(17, Number(fd.get("start"))));
+      const end = Math.max(start, Math.min(17, Number(fd.get("end"))));
+      const parts = name.split(/\s+/);
+      const initials = (parts[0][0] + (parts[1]?.[0] || parts[0][1] || "")).toUpperCase();
+      ABSENCES.unshift({
+        id: Date.now(),
+        name,
+        initials,
+        color: "#2563EB",
+        role: String(fd.get("role") || "Member").trim(),
+        dept: String(fd.get("dept") || "Engineering"),
+        type: String(fd.get("type") || "Vacation"),
+        status: String(fd.get("status") || "Pending"),
+        start,
+        end,
+        note: "通过工作台新登记的缺勤记录。"
+      });
+      e.target.reset();
+      addDialog.close();
+      renderTimeline();
+    });
+
+    // AI Assistant quick actions
+    function runAssistant(cmd) {
+      const q = cmd.toLowerCase();
+      if (q.includes("pending") || q.includes("待")) {
+        state.status = "Pending";
+        $("statusFilter").value = "Pending";
+        syncSegTabs();
+        renderTimeline();
+        $("aiReply").textContent = `已为你筛选出 ${getFiltered().length} 条待审批（Pending）记录，点击任意蓝条即可直接批准。`;
+      } else if (q.includes("vacation") || q.includes("年假")) {
+        state.types = new Set(["Vacation"]);
+        $("typeFilters").querySelectorAll(".type-toggle").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.type === "Vacation")));
+        renderTimeline();
+        $("aiReply").textContent = `已仅保留 Vacation 类型，当前显示 ${getFiltered().length} 位员工的年假时段。`;
+      } else if (q.includes("engineering") || q.includes("研发")) {
+        state.dept = "Engineering";
+        $("deptFilter").value = "Engineering";
+        renderTimeline();
+        $("aiReply").textContent = `已定位到 Engineering 部门，当前可见 ${getFiltered().length} 条记录。`;
+      } else {
+        resetFilters();
+        $("aiReply").textContent = `已重置全部筛选条件，完整展示全部 ${ABSENCES.length} 条排班与缺勤记录。`;
+      }
+    }
+    document.querySelectorAll(".ai-chip").forEach(chip => {
+      chip.addEventListener("click", () => runAssistant(chip.dataset.quick));
+    });
+    $("aiForm").addEventListener("submit", (e) => {
+      e.preventDefault();
+      const val = $("aiInput").value.trim();
+      if (!val) return;
+      runAssistant(val);
+      $("aiInput").value = "";
+    });
+
+    renderTimeline();
+    renderOnboarding();
+  </script>
+</body>
+</html>

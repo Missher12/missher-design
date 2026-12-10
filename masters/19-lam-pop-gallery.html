@@ -1,0 +1,658 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>19 · 霓虹波普多维跑马灯画廊（Kinetic Pop Multi-Marquee Gallery）</title>
+<style>
+:root {
+  --bg-top: #B8172C;
+  --bg-mid: #E04B28;
+  --bg-glow: #FF9E2C;
+  --ink-black: #0E0E10;
+  --white: #FFFFFF;
+  --cyan: #24E5E5;
+  --volt: #FFC629;
+  --magenta: #FF3B9A;
+  --speed: 1;
+  --font-sans: "Impact", "Arial Black", -apple-system, BlinkMacSystemFont, "PingFang SC", sans-serif;
+  --font-body: -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif;
+  --font-mono: ui-monospace, "SF Mono", Menlo, monospace;
+}
+[data-palette="cyber"] { --bg-top: #0B1B4A; --bg-mid: #16489A; --bg-glow: #24E5E5; }
+[data-palette="acid"]  { --bg-top: #18181B; --bg-mid: #4B1D7A; --bg-glow: #D8FA00; }
+[data-palette="nova"]  { --bg-top: #2B0A3D; --bg-mid: #A81E68; --bg-glow: #FF9E2C; }
+
+* { box-sizing: border-box; margin: 0; }
+body {
+  font-family: var(--font-body);
+  background: var(--ink-black);
+  color: var(--white);
+  min-height: 100vh;
+  overflow-x: hidden;
+  -webkit-font-smoothing: antialiased;
+  font-variant-numeric: tabular-nums;
+}
+button { font: inherit; color: inherit; border: 0; background: none; cursor: pointer; }
+[hidden] { display: none !important; }
+
+/* Pause / turbo modifiers */
+body.m-paused .mq-track { animation-play-state: paused !important; }
+body.m-turbo { --speed: 0.48; }
+
+.pop-shell {
+  display: grid;
+  grid-template-columns: 98px minmax(0, 1fr);
+  min-height: 100vh;
+}
+
+/* 1. LEFT DUAL-TRACK VERTICAL MARQUEE RIBBON */
+.v-ribbon-wrap {
+  background: var(--white);
+  color: var(--ink-black);
+  display: grid;
+  grid-template-columns: 62px 36px;
+  border-right: 4px solid var(--ink-black);
+  position: sticky;
+  top: 0;
+  height: 100vh;
+  overflow: hidden;
+  z-index: 20;
+}
+.v-lane {
+  position: relative;
+  overflow: hidden;
+  display: flex;
+  justify-content: center;
+}
+.v-lane.dark-lane {
+  background: var(--ink-black);
+  color: var(--cyan);
+  border-left: 2px solid var(--ink-black);
+}
+.v-track-up {
+  display: flex;
+  flex-direction: column;
+  gap: 28px;
+  animation: vUp calc(18s * var(--speed)) linear infinite;
+}
+.v-track-down {
+  display: flex;
+  flex-direction: column;
+  gap: 22px;
+  animation: vDown calc(15s * var(--speed)) linear infinite;
+}
+.v-ribbon-wrap:hover .mq-track { animation-play-state: paused; }
+.v-word {
+  writing-mode: vertical-rl;
+  font-family: var(--font-sans);
+  font-size: 38px;
+  font-weight: 900;
+  letter-spacing: 0.08em;
+  line-height: 1;
+  white-space: nowrap;
+}
+.v-word-sub {
+  writing-mode: vertical-rl;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.14em;
+  white-space: nowrap;
+}
+.v-word-sub em { color: var(--volt); font-style: normal; }
+@keyframes vUp { from { transform: translateY(0); } to { transform: translateY(-50%); } }
+@keyframes vDown { from { transform: translateY(-50%); } to { transform: translateY(0); } }
+
+/* RIGHT MAIN POP STAGE */
+.stage-col {
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  min-width: 0;
+  min-height: 100vh;
+  position: relative;
+  background:
+    radial-gradient(60% 58% at 54% 48%, var(--bg-glow) 0%, var(--bg-mid) 46%, var(--bg-top) 100%);
+  transition: background 380ms ease;
+  overflow: hidden;
+}
+.stage-col::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background-image: radial-gradient(rgba(14, 14, 16, 0.24) 1.4px, transparent 1.4px);
+  background-size: 13px 13px;
+  pointer-events: none;
+  z-index: 1;
+}
+
+/* 2. TOP FULL-BLEED HORIZONTAL ELECTRIC TICKER MARQUEE */
+.top-ticker {
+  position: relative;
+  z-index: 15;
+  height: 36px;
+  background: var(--ink-black);
+  border-bottom: 3px solid var(--volt);
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+}
+.h-track-left {
+  display: flex;
+  align-items: center;
+  gap: 28px;
+  width: max-content;
+  animation: hLeft calc(22s * var(--speed)) linear infinite;
+}
+.top-ticker:hover .mq-track { animation-play-state: paused; }
+.t-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  font-family: var(--font-mono);
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: 0.1em;
+  white-space: nowrap;
+  color: var(--white);
+}
+.t-badge {
+  padding: 2px 8px;
+  background: var(--volt);
+  color: var(--ink-black);
+  font-size: 10.5px;
+  font-weight: 900;
+}
+.t-badge.cyan { background: var(--cyan); }
+.t-badge.pink { background: var(--magenta); color: #FFF; }
+@keyframes hLeft { from { transform: translateX(0); } to { transform: translateX(-50%); } }
+@keyframes hRight { from { transform: translateX(-50%); } to { transform: translateX(0); } }
+
+/* 4. BACKGROUND OVERSIZED KINETIC OUTLINE WATERMARK */
+.bg-marquee {
+  position: absolute;
+  top: 50%;
+  left: -8%;
+  width: 116%;
+  transform: translateY(-50%) rotate(-5deg);
+  z-index: 2;
+  pointer-events: none;
+  overflow: hidden;
+  opacity: 0.16;
+}
+.bg-track {
+  display: flex;
+  gap: 48px;
+  width: max-content;
+  animation: hLeft calc(34s * var(--speed)) linear infinite;
+}
+.bg-word {
+  font-family: var(--font-sans);
+  font-size: clamp(72px, 11vw, 138px);
+  font-weight: 900;
+  letter-spacing: 0.04em;
+  color: transparent;
+  -webkit-text-stroke: 2px #FFFFFF;
+  white-space: nowrap;
+}
+
+/* INNER STAGE CONTENT */
+.pop-inner {
+  position: relative;
+  z-index: 5;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: 22px clamp(18px, 4vw, 44px) 22px;
+  gap: 18px;
+}
+
+.pop-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.sigil {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  padding: 6px 12px 6px 8px;
+  background: var(--ink-black);
+  border: 2px solid var(--white);
+  box-shadow: 5px 5px 0 var(--ink-black);
+  font-family: var(--font-mono);
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+}
+.sigil svg { width: 22px; height: 22px; stroke: var(--cyan); fill: none; stroke-width: 2.2; }
+.pop-controls { display: flex; gap: 8px; flex-wrap: wrap; }
+.pop-pill {
+  height: 36px;
+  padding: 0 14px;
+  background: rgba(14, 14, 16, 0.84);
+  border: 2px solid var(--white);
+  color: var(--white);
+  font-size: 12.5px;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  box-shadow: 4px 4px 0 var(--ink-black);
+  transition: transform 140ms ease, background 140ms ease;
+}
+.pop-pill:hover { transform: translate(-2px, -2px); }
+.pop-pill.active { background: var(--volt); color: var(--ink-black); border-color: var(--ink-black); }
+.pop-pill.speed-btn { border-color: var(--cyan); color: var(--cyan); }
+
+/* Centerpiece Pop Art Canvas */
+.art-stage {
+  display: grid;
+  grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr);
+  gap: clamp(20px, 4vw, 44px);
+  align-items: center;
+  margin: auto 0;
+}
+.art-frame {
+  position: relative;
+  aspect-ratio: 4 / 3;
+  background: var(--ink-black);
+  border: 4px solid var(--white);
+  box-shadow: 14px 14px 0 rgba(14, 14, 16, 0.92);
+  overflow: hidden;
+}
+.art-frame svg { width: 100%; height: 100%; display: block; }
+.frame-corner {
+  position: absolute;
+  top: 12px;
+  left: 12px;
+  padding: 4px 10px;
+  background: var(--volt);
+  color: var(--ink-black);
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 900;
+  border: 2px solid var(--ink-black);
+  box-shadow: 3px 3px 0 var(--ink-black);
+}
+
+.art-info { display: grid; gap: 14px; }
+.art-cat {
+  display: inline-block;
+  justify-self: start;
+  padding: 4px 12px;
+  background: var(--ink-black);
+  color: var(--cyan);
+  border: 2px solid var(--cyan);
+  font-family: var(--font-mono);
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: 0.1em;
+}
+.art-info h1 {
+  font-size: clamp(32px, 4.4vw, 56px);
+  font-weight: 900;
+  line-height: 1.04;
+  letter-spacing: -0.02em;
+  text-shadow: 5px 5px 0 rgba(14, 14, 16, 0.85);
+}
+.art-info p {
+  font-size: 14.5px;
+  line-height: 1.72;
+  background: rgba(14, 14, 16, 0.72);
+  padding: 14px 16px;
+  border-left: 4px solid var(--volt);
+  border-top: 1px solid rgba(255,255,255,0.2);
+}
+
+/* Grid Archive View */
+.archive-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 14px;
+  margin: auto 0;
+}
+.arch-card {
+  background: var(--ink-black);
+  border: 3px solid var(--white);
+  box-shadow: 7px 7px 0 rgba(14, 14, 16, 0.85);
+  overflow: hidden;
+  text-align: left;
+  transition: transform 150ms ease;
+}
+.arch-card:hover { transform: translate(-3px, -3px); }
+.arch-card svg { width: 100%; aspect-ratio: 4/3; display: block; }
+.arch-meta { padding: 10px 12px; display: grid; gap: 3px; }
+.arch-meta strong { font-size: 13.5px; }
+.arch-meta small { font-family: var(--font-mono); font-size: 11px; color: var(--cyan); }
+
+/* Pop Dashboard View */
+.dash-view { display: grid; gap: 16px; margin: auto 0; }
+.dash-kpis { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
+.dash-box {
+  background: rgba(14, 14, 16, 0.88);
+  border: 3px solid var(--white);
+  padding: 18px;
+  box-shadow: 8px 8px 0 var(--ink-black);
+}
+.dash-bars {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 12px;
+  height: 150px;
+  align-items: end;
+  margin-top: 14px;
+}
+.dash-bar { border: 2px solid var(--ink-black); box-shadow: 4px 4px 0 var(--ink-black); transition: height 280ms ease; }
+
+/* Bottom Controls + Diagonal Slash Pager */
+.pop-bottom {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+.pal-row { display: flex; gap: 6px; flex-wrap: wrap; background: var(--ink-black); padding: 6px; border: 2px solid var(--white); }
+.pal-btn { height: 30px; padding: 0 11px; font-size: 11.5px; font-weight: 800; color: rgba(255,255,255,0.78); }
+.pal-btn.active { background: var(--cyan); color: var(--ink-black); }
+
+.slash-pager {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  background: var(--ink-black);
+  border: 2px solid var(--white);
+  padding: 8px 14px;
+  box-shadow: 6px 6px 0 rgba(14, 14, 16, 0.85);
+}
+.pager-arrow {
+  width: 34px;
+  height: 34px;
+  border: 2px solid var(--white);
+  display: grid;
+  place-items: center;
+  font-weight: 900;
+  transition: background 140ms ease, color 140ms ease;
+}
+.pager-arrow:hover { background: var(--volt); color: var(--ink-black); border-color: var(--volt); }
+.slash-num { position: relative; width: 54px; height: 34px; font-family: var(--font-mono); font-weight: 900; }
+.slash-num .cur { position: absolute; top: 0; left: 2px; font-size: 17px; color: var(--cyan); }
+.slash-num .tot { position: absolute; bottom: 0; right: 2px; font-size: 14px; color: rgba(255,255,255,0.76); }
+.slash-num::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 38px;
+  height: 2px;
+  background: var(--white);
+  transform: translate(-50%, -50%) rotate(-38deg);
+}
+
+/* 3. BOTTOM COUNTER-SCROLLING INTERACTIVE KINETIC RIBBON */
+.bottom-ticker {
+  position: relative;
+  z-index: 15;
+  height: 40px;
+  background: var(--white);
+  color: var(--ink-black);
+  border-top: 3px solid var(--ink-black);
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+}
+.h-track-right {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  width: max-content;
+  animation: hRight calc(24s * var(--speed)) linear infinite;
+}
+.bottom-ticker:hover .mq-track { animation-play-state: paused; }
+.jump-chip {
+  height: 26px;
+  padding: 0 12px;
+  background: var(--ink-black);
+  color: var(--white);
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  white-space: nowrap;
+}
+.jump-chip:hover { background: var(--volt); color: var(--ink-black); }
+.jump-sep { font-family: var(--font-sans); font-weight: 900; font-size: 16px; color: var(--ink-black); }
+
+@media (max-width: 960px) {
+  .art-stage { grid-template-columns: minmax(0, 1fr); }
+  .archive-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .dash-kpis { grid-template-columns: minmax(0, 1fr); }
+}
+@media (max-width: 640px) {
+  .pop-shell { grid-template-columns: 54px minmax(0, 1fr); }
+  .v-ribbon-wrap { grid-template-columns: 54px; }
+  .v-lane.dark-lane { display: none; }
+  .v-word { font-size: 26px; }
+  .archive-grid { grid-template-columns: minmax(0, 1fr); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .mq-track { animation: none !important; }
+}
+</style>
+</head>
+<body data-palette="mars">
+<div class="pop-shell">
+  <!-- 1. Left Dual-Track Vertical Marquee Ribbon -->
+  <aside class="v-ribbon-wrap" aria-hidden="true">
+    <div class="v-lane">
+      <div class="v-track-up mq-track">
+        <span class="v-word">WORKS · POP GALLERY · EXHIBITION ·</span>
+        <span class="v-word">WORKS · POP GALLERY · EXHIBITION ·</span>
+      </div>
+    </div>
+    <div class="v-lane dark-lane">
+      <div class="v-track-down mq-track">
+        <span class="v-word-sub"><em>⚡</em> HIGH-VOLTAGE ART · <em>2026</em> · KINETIC ARCHIVE ·</span>
+        <span class="v-word-sub"><em>⚡</em> HIGH-VOLTAGE ART · <em>2026</em> · KINETIC ARCHIVE ·</span>
+      </div>
+    </div>
+  </aside>
+
+  <!-- Right Main Pop Stage -->
+  <div class="stage-col">
+    <!-- 2. Top Full-Bleed Electric Ticker Marquee -->
+    <div class="top-ticker" aria-hidden="true">
+      <div class="h-track-left mq-track">
+        <span class="t-item"><span class="t-badge">LIVE</span> HIGH-VOLTAGE POP GALLERY 2026</span>
+        <span class="t-item"><span class="t-badge cyan">4-AXIS</span> 多维同步跑马灯系统 · 悬停即停</span>
+        <span class="t-item"><span class="t-badge pink">HOT</span> 限定波普画展 × 交互数据看板</span>
+        <span class="t-item"><span class="t-badge">LIVE</span> HIGH-VOLTAGE POP GALLERY 2026</span>
+        <span class="t-item"><span class="t-badge cyan">4-AXIS</span> 多维同步跑马灯系统 · 悬停即停</span>
+        <span class="t-item"><span class="t-badge pink">HOT</span> 限定波普画展 × 交互数据看板</span>
+      </div>
+    </div>
+
+    <!-- 4. Oversized Diagonal Outlined Background Marquee -->
+    <div class="bg-marquee" aria-hidden="true">
+      <div class="bg-track mq-track">
+        <span class="bg-word">KINETIC POP GALLERY // VISUAL ARCHIVE 2026 //</span>
+        <span class="bg-word">KINETIC POP GALLERY // VISUAL ARCHIVE 2026 //</span>
+      </div>
+    </div>
+
+    <main class="pop-inner">
+      <header class="pop-top">
+        <div class="sigil">
+          <svg viewBox="0 0 24 24"><polygon points="12 3 21 19 3 19"/><polygon points="12 9 16.5 17 7.5 17"/></svg>
+          <span>POP // STUDIO 19</span>
+        </div>
+        <div class="pop-controls">
+          <button type="button" class="pop-pill speed-btn" id="speedBtn">跑马灯：标准</button>
+          <button type="button" class="pop-pill active" data-mode="focus">单幅沉浸</button>
+          <button type="button" class="pop-pill" data-mode="grid">全部展品</button>
+          <button type="button" class="pop-pill" data-mode="dash">画廊看板</button>
+        </div>
+      </header>
+
+      <section class="art-stage" id="focusView"></section>
+      <section class="archive-grid" id="gridView" hidden></section>
+
+      <section class="dash-view" id="dashView" hidden>
+        <div class="dash-kpis">
+          <div class="dash-box">
+            <div style="font-family:var(--font-mono);font-size:11px;color:var(--cyan);">EXHIBITION VIEWS</div>
+            <div style="font-size:36px;font-weight:900;margin-top:4px;">86,420</div>
+            <div style="font-size:12px;color:rgba(255,255,255,0.72);margin-top:4px;">本月线上个展访问量 (+31%)</div>
+          </div>
+          <div class="dash-box">
+            <div style="font-family:var(--font-mono);font-size:11px;color:var(--volt);">KINETIC LAYERS</div>
+            <div style="font-size:36px;font-weight:900;margin-top:4px;">4 轨跑马灯</div>
+            <div style="font-size:12px;color:rgba(255,255,255,0.72);margin-top:4px;">左双轨 + 顶电报 + 底反滚 + 背景水印</div>
+          </div>
+          <div class="dash-box">
+            <div style="font-family:var(--font-mono);font-size:11px;color:var(--magenta);">LIMITED EDITIONS</div>
+            <div style="font-size:36px;font-weight:900;margin-top:4px;">18 / 20</div>
+            <div style="font-size:12px;color:rgba(255,255,255,0.72);margin-top:4px;">版画联名收藏进度 90%</div>
+          </div>
+        </div>
+        <div class="dash-box">
+          <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;">
+            <span class="art-cat">POP GALLERY ENGAGEMENT DASHBOARD</span>
+            <span style="font-family:var(--font-mono);font-size:12px;color:var(--volt);">LIVE INTERACTION METRICS</span>
+          </div>
+          <div class="dash-bars">
+            <div class="dash-bar" style="height:46%;background:#FFF;"></div>
+            <div class="dash-bar" style="height:64%;background:#FFF;"></div>
+            <div class="dash-bar" style="height:54%;background:#FFF;"></div>
+            <div class="dash-bar" style="height:96%;background:var(--cyan);"></div>
+            <div class="dash-bar" style="height:82%;background:var(--volt);"></div>
+            <div class="dash-bar" style="height:72%;background:var(--magenta);"></div>
+          </div>
+        </div>
+      </section>
+
+      <footer class="pop-bottom">
+        <div class="pal-row" id="palRow">
+          <button type="button" class="pal-btn active" data-p="mars">MARS 绯红</button>
+          <button type="button" class="pal-btn" data-p="cyber">CYBER 青电</button>
+          <button type="button" class="pal-btn" data-p="acid">ACID 柠檬</button>
+          <button type="button" class="pal-btn" data-p="nova">NOVA 紫曜</button>
+        </div>
+
+        <div class="slash-pager">
+          <button type="button" class="pager-arrow" id="prevArt" aria-label="上一幅">←</button>
+          <div class="slash-num"><span class="cur" id="curIdx">01</span><span class="tot">04</span></div>
+          <button type="button" class="pager-arrow" id="nextArt" aria-label="下一幅">→</button>
+        </div>
+      </footer>
+    </main>
+
+    <!-- 3. Bottom Counter-Scrolling Interactive Jump Ribbon -->
+    <div class="bottom-ticker" id="bottomTicker">
+      <div class="h-track-right mq-track">
+        <button type="button" class="jump-chip" data-jump="0">NO.01 绯红信号塔 →</button><span class="jump-sep">//</span>
+        <button type="button" class="jump-chip" data-jump="1">NO.02 青电霓虹棱镜 →</button><span class="jump-sep">//</span>
+        <button type="button" class="jump-chip" data-jump="2">NO.03 酸柠脉冲视觉 →</button><span class="jump-sep">//</span>
+        <button type="button" class="jump-chip" data-jump="3">NO.04 极昼波普矩阵 →</button><span class="jump-sep">//</span>
+        <button type="button" class="jump-chip" data-jump="0">NO.01 绯红信号塔 →</button><span class="jump-sep">//</span>
+        <button type="button" class="jump-chip" data-jump="1">NO.02 青电霓虹棱镜 →</button><span class="jump-sep">//</span>
+        <button type="button" class="jump-chip" data-jump="2">NO.03 酸柠脉冲视觉 →</button><span class="jump-sep">//</span>
+        <button type="button" class="jump-chip" data-jump="3">NO.04 极昼波普矩阵 →</button><span class="jump-sep">//</span>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+const WORKS = [
+  {
+    idx: '01', cat: 'KEY VISUAL // 2026', title: '绯红信号塔 · MARS POP',
+    desc: '高饱和绯红与琥珀光晕打底，四周由四向同步跑马灯包裹，硬边纯白画框与深黑投影构成强烈日式波普杂志张力。',
+    pal: 'mars',
+    svg: `<svg viewBox="0 0 600 450"><defs><linearGradient id="g1" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#FF3B5C"/><stop offset="55%" stop-color="#FF7A18"/><stop offset="100%" stop-color="#1A0B14"/></linearGradient></defs><rect width="600" height="450" fill="url(#g1)"/><circle cx="320" cy="210" r="142" fill="#FFC629"/><circle cx="320" cy="210" r="98" fill="#0E0E10"/><polygon points="150,390 320,84 490,390" fill="none" stroke="#24E5E5" stroke-width="10"/><rect x="86" y="136" width="160" height="32" fill="#0E0E10"/><rect x="378" y="302" width="144" height="24" fill="#FFFFFF"/><circle cx="176" cy="296" r="34" fill="#24E5E5"/></svg>`
+  },
+  {
+    idx: '02', cat: 'CHARACTER // CYBER', title: '青电霓虹棱镜 · CYBER',
+    desc: '深海钴蓝与高电压青电光束撞色，底部反向跑马灯条支持点击任意编号直达对应展品，并随作品同步切换全场氛围。',
+    pal: 'cyber',
+    svg: `<svg viewBox="0 0 600 450"><defs><linearGradient id="g2" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#0A1542"/><stop offset="60%" stop-color="#1C5BE0"/><stop offset="100%" stop-color="#24E5E5"/></linearGradient></defs><rect width="600" height="450" fill="url(#g2)"/><polygon points="300,56 490,225 300,394 110,225" fill="#0E0E10" stroke="#FFFFFF" stroke-width="8"/><circle cx="300" cy="225" r="76" fill="#24E5E5"/><polygon points="300,148 358,266 242,266" fill="#FFC629"/><line x1="60" y1="90" x2="540" y2="360" stroke="#FF3B9A" stroke-width="7"/></svg>`
+  },
+  {
+    idx: '03', cat: 'POSTER // ACID VOLT', title: '酸柠脉冲视觉 · ACID',
+    desc: '深紫黑与酸柠黄形成极限高对比舞台，配合右上角「极速 / 标准 / 暂停」跑马灯调速钮，自由掌控动态张力。',
+    pal: 'acid',
+    svg: `<svg viewBox="0 0 600 450"><rect width="600" height="450" fill="#181228"/><rect x="52" y="52" width="496" height="346" fill="none" stroke="#D8FA00" stroke-width="8"/><circle cx="220" cy="225" r="112" fill="#D8FA00"/><circle cx="382" cy="225" r="112" fill="#FF3B9A" fill-opacity="0.88"/><rect x="190" y="198" width="220" height="54" fill="#0E0E10" stroke="#FFFFFF" stroke-width="4"/></svg>`
+  },
+  {
+    idx: '04', cat: 'EXHIBITION // NOVA', title: '极昼波普矩阵 · NOVA',
+    desc: '洋红、日落橙与高反差纯黑构成现代波普展览海报，完整覆盖单幅沉浸、全览网格与波普数据看板三种模式。',
+    pal: 'nova',
+    svg: `<svg viewBox="0 0 600 450"><defs><linearGradient id="g4" x1="0" y1="1" x2="1" y2="0"><stop offset="0%" stop-color="#2B0A3D"/><stop offset="50%" stop-color="#C81D77"/><stop offset="100%" stop-color="#FF9E2C"/></linearGradient></defs><rect width="600" height="450" fill="url(#g4)"/><rect x="112" y="84" width="376" height="282" fill="#0E0E10" stroke="#FFFFFF" stroke-width="6"/><circle cx="234" cy="212" r="72" fill="#FF9E2C"/><rect x="308" y="138" width="124" height="174" fill="#24E5E5"/><line x1="112" y1="225" x2="488" y2="225" stroke="#FFFFFF" stroke-width="5"/></svg>`
+  }
+];
+
+let cur = 0, mode = 'focus', speedState = 0; // 0 normal, 1 turbo, 2 paused
+
+function applyPalette(p) {
+  document.body.dataset.palette = p;
+  document.querySelectorAll('#palRow .pal-btn').forEach(b => b.classList.toggle('active', b.dataset.p === p));
+}
+
+function render() {
+  const w = WORKS[cur];
+  applyPalette(w.pal);
+  document.getElementById('curIdx').textContent = w.idx;
+  document.getElementById('focusView').innerHTML = `
+    <div class="art-frame">${w.svg}<span class="frame-corner">EDITION ${w.idx} / 04</span></div>
+    <div class="art-info">
+      <span class="art-cat">${w.cat}</span>
+      <h1>${w.title}</h1>
+      <p>${w.desc}</p>
+    </div>`;
+  document.getElementById('gridView').innerHTML = WORKS.map((item, i) => `
+    <button type="button" class="arch-card" data-pick="${i}">
+      ${item.svg}
+      <div class="arch-meta"><small>${item.idx} · ${item.cat}</small><strong>${item.title}</strong></div>
+    </button>`).join('');
+  document.getElementById('focusView').hidden = mode !== 'focus';
+  document.getElementById('gridView').hidden = mode !== 'grid';
+  document.getElementById('dashView').hidden = mode !== 'dash';
+}
+
+document.querySelectorAll('.pop-pill[data-mode]').forEach(btn => btn.addEventListener('click', () => {
+  mode = btn.dataset.mode;
+  document.querySelectorAll('.pop-pill[data-mode]').forEach(x => x.classList.toggle('active', x === btn));
+  render();
+}));
+
+document.getElementById('speedBtn').addEventListener('click', function () {
+  speedState = (speedState + 1) % 3;
+  document.body.classList.toggle('m-turbo', speedState === 1);
+  document.body.classList.toggle('m-paused', speedState === 2);
+  this.textContent = speedState === 0 ? '跑马灯：标准' : speedState === 1 ? '跑马灯：极速 ⚡' : '跑马灯：已暂停';
+});
+
+document.getElementById('prevArt').addEventListener('click', () => { cur = (cur + WORKS.length - 1) % WORKS.length; mode = 'focus'; document.querySelectorAll('.pop-pill[data-mode]').forEach(x => x.classList.toggle('active', x.dataset.mode === 'focus')); render(); });
+document.getElementById('nextArt').addEventListener('click', () => { cur = (cur + 1) % WORKS.length; mode = 'focus'; document.querySelectorAll('.pop-pill[data-mode]').forEach(x => x.classList.toggle('active', x.dataset.mode === 'focus')); render(); });
+document.getElementById('palRow').addEventListener('click', e => { const b = e.target.closest('.pal-btn'); if (b) applyPalette(b.dataset.p); });
+document.getElementById('gridView').addEventListener('click', e => {
+  const c = e.target.closest('.arch-card'); if (!c) return;
+  cur = Number(c.dataset.pick); mode = 'focus';
+  document.querySelectorAll('.pop-pill[data-mode]').forEach(x => x.classList.toggle('active', x.dataset.mode === 'focus'));
+  render();
+});
+document.getElementById('bottomTicker').addEventListener('click', e => {
+  const j = e.target.closest('.jump-chip'); if (!j) return;
+  cur = Number(j.dataset.jump); mode = 'focus';
+  document.querySelectorAll('.pop-pill[data-mode]').forEach(x => x.classList.toggle('active', x.dataset.mode === 'focus'));
+  render();
+});
+
+render();
+</script>
+</body>
+</html>

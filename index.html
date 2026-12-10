@@ -1,0 +1,539 @@
+<!doctype html>
+<html lang="zh-CN" data-nav-style="c">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light">
+<script>
+try {
+  const saved = localStorage.getItem('studio-puresky-scheme');
+  document.querySelector('meta[name="color-scheme"]').content = saved === 'dark' ? 'dark' : 'light';
+} catch (_) {}
+</script>
+<title>UI/UX 旗舰母版、看板与交互组件库</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;500;600;700&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
+<noscript><link href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;500;600;700&display=swap" rel="stylesheet"></noscript>
+<link rel="stylesheet" href="./styles.css?v=20261209b">
+<link rel="stylesheet" href="./v3.css?v=20261209b">
+</head>
+<body>
+
+<!-- 90% Pure-White True-Round Capsule Sticky Top Navigation Bar (Variant C · 纯白真圆) -->
+<div class="nav-sticky" id="siteTopbar">
+  <header class="nav-shell">
+    <div class="nav-slot-left">
+      <a class="brand brand-logo-slot" href="#top" id="brandHomeBtn" aria-label="返回顶部">
+        <img class="brand-logo-img" src="./assets/missher-logo.png" alt="Missher" width="720" height="207">
+      </a>
+    </div>
+
+    <div class="nav-slot-center">
+      <nav class="mode-nav" id="sectionNav" role="tablist" aria-label="主频道切换">
+        <button type="button" class="active" data-section="masters" role="tab" aria-selected="true"><span class="nav-full">视觉母版</span><span class="nav-short">母版</span></button>
+        <button type="button" data-section="dashboard" role="tab" aria-selected="false"><span class="nav-full">Dashboard 看板</span><span class="nav-short">看板</span></button>
+        <button type="button" data-section="components" role="tab" aria-selected="false"><span class="nav-full">组件与动效</span><span class="nav-short">组件</span></button>
+        <button type="button" data-section="styles40" role="tab" aria-selected="false"><span class="nav-full">风格百科</span><span class="nav-short">风格</span></button>
+        <button type="button" data-section="palettes" role="tab" aria-selected="false"><span class="nav-full">配色方案</span><span class="nav-short">配色</span></button>
+        <button type="button" data-section="ecosystem" role="tab" aria-selected="false"><span class="nav-full">资源生态</span><span class="nav-short">资源</span></button>
+      </nav>
+    </div>
+
+    <div class="nav-slot-right header-actions">
+      <button type="button" class="pill-surface pill-primary icon-adapt-btn" id="copySkillTipBtn" title="复制全局设计提示词" aria-label="复制全局设计提示词">
+        <svg class="icon" viewBox="0 0 24 24"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+        <span class="btn-label">全局指令</span>
+      </button>
+      <button type="button" class="pill-surface icon-adapt-btn" id="themeToggleBtn" title="切换深色/浅色模式" aria-label="切换深色与浅色模式">
+        <svg class="icon theme-ico-moon" id="themeIconMoon" viewBox="0 0 24 24"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+        <svg class="icon theme-ico-sun" id="themeIconSun" viewBox="0 0 24 24" hidden><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32 1.41 1.41M2 12h2m16 0h2M4.93 19.07l1.41-1.41m11.32-11.32 1.41-1.41"/></svg>
+        <span class="btn-label" id="themeToggleLabel">深色模式</span>
+      </button>
+    </div>
+  </header>
+</div>
+
+<div class="wrap stage-90" id="top">
+
+  <!-- Hero · ai.missher.cn 风格 -->
+  <section class="hero-v3" aria-label="站点介绍">
+    <div class="hero-copy">
+      <span class="hero-badge"><i></i>本地托管 · 无需联网即可预览</span>
+      <h1>把设计语言<br><span class="hero-grad">一次做对</span></h1>
+      <p class="hero-sub">母版、整页实景、组件与配色规范放在同一套秩序里，复制提示词就能落到你的项目。</p>
+      <div class="hero-actions">
+        <button type="button" class="hero-btn primary" id="heroBrowseBtn">
+          浏览母版
+          <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14m-6-6 6 6-6 6"/></svg>
+        </button>
+        <button type="button" class="hero-btn" id="heroShowcaseBtn">看整页实景</button>
+      </div>
+      <dl class="hero-stats">
+        <div><dt id="heroStatMasters">54</dt><dd>原创母版</dd></div>
+        <div><dt id="heroStatShowcase">141</dt><dd>整页实景</dd></div>
+        <div><dt>204</dt><dd>组件与动效</dd></div>
+        <div><dt>420</dt><dd>配色方案</dd></div>
+      </dl>
+    </div>
+
+    <div class="term-card" id="termCard" aria-label="提示词生成预览">
+      <div class="term-head">
+        <div class="term-tabs" role="tablist" aria-label="终端标签">
+          <button type="button" class="term-tab" role="tab" data-term="masters" aria-selected="true">母版</button>
+          <button type="button" class="term-tab" role="tab" data-term="showcase" aria-selected="false">实景</button>
+          <button type="button" class="term-tab" role="tab" data-term="components" aria-selected="false">组件</button>
+          <button type="button" class="term-tab" role="tab" data-term="palette" aria-selected="false">配色</button>
+        </div>
+        <span class="term-status"><span class="term-dot"></span><b>200</b> OK</span>
+      </div>
+      <div class="term-body">
+        <div class="term-route"><span class="term-method">POST</span><code id="termRoute">/v1/design/prompt</code></div>
+        <div class="term-panel on" data-panel="masters">
+          <div class="term-lines">
+            <div class="term-line" style="animation-delay:0ms">{ <span class="k">"master"</span>: <span class="s">"airy-aura"</span>, <span class="k">"family"</span>: <span class="s">"官网与落地页"</span> }</div>
+            <div class="term-line" style="animation-delay:90ms"><span class="k">layout</span>: 左文案 1.02fr / 右终端 0.98fr，间距 <span class="n">64</span>px</div>
+            <div class="term-line" style="animation-delay:180ms"><span class="k">type</span>: h1 <span class="n">52</span>/<span class="n">1.15</span>，正文 <span class="n">15</span>/<span class="n">1.625</span></div>
+            <div class="term-line" style="animation-delay:270ms"><span class="k">radius</span>: 卡片 <span class="n">24</span>px，终端 <span class="n">22</span>px，按钮 <span class="n">16</span>px</div>
+            <div class="term-line" style="animation-delay:360ms"><span class="k">ready</span>: 复制提示词即可套用到你的页面</div>
+          </div>
+        </div>
+        <div class="term-panel" data-panel="showcase">
+          <div class="term-lines">
+            <div class="term-line" style="animation-delay:0ms">{ <span class="k">"mirror"</span>: <span class="n">141</span>, <span class="k">"local"</span>: <span class="n">141</span>, <span class="k">"remote"</span>: <span class="n">0</span> }</div>
+            <div class="term-line" style="animation-delay:90ms"><span class="k">status</span>: 全部整页案例已镜像到本地目录</div>
+            <div class="term-line" style="animation-delay:180ms"><span class="k">check</span>: iframe 预览零外部请求</div>
+            <div class="term-line" style="animation-delay:270ms"><span class="k">note</span>: 版权归原作者，详情页可查看来源</div>
+            <div class="term-line" style="animation-delay:360ms"><span class="k">ready</span>: 点击「实景预览」直接查看</div>
+          </div>
+        </div>
+        <div class="term-panel" data-panel="components">
+          <div class="term-lines">
+            <div class="term-line" style="animation-delay:0ms">{ <span class="k">"components"</span>: <span class="n">204</span>, <span class="k">"states"</span>: <span class="n">4</span> }</div>
+            <div class="term-line" style="animation-delay:90ms"><span class="k">hover</span>: 位移 <span class="n">2</span>px，阴影压低不抢焦点</div>
+            <div class="term-line" style="animation-delay:180ms"><span class="k">focus</span>: 保留可见焦点环，Tab 可完整走完</div>
+            <div class="term-line" style="animation-delay:270ms"><span class="k">motion</span>: cubic-bezier(<span class="n">0.16</span>, <span class="n">1</span>, <span class="n">0.3</span>, <span class="n">1</span>)</div>
+            <div class="term-line" style="animation-delay:360ms"><span class="k">ready</span>: 组件可单独复制结构</div>
+          </div>
+        </div>
+        <div class="term-panel" data-panel="palette">
+          <div class="term-lines">
+            <div class="term-line" style="animation-delay:0ms">{ <span class="k">"canvas"</span>: <span class="s">"#FFFFFF"</span>, <span class="k">"ink"</span>: <span class="s">"#0A0A0A"</span> }</div>
+            <div class="term-line" style="animation-delay:90ms"><span class="k">primary</span>: <span class="s">#3EA4EC</span> · <span class="k">violet</span>: <span class="s">#8B5CF6</span></div>
+            <div class="term-line" style="animation-delay:180ms"><span class="k">success</span>: <span class="s">#009767</span> · <span class="k">border</span>: <span class="s">#E8E8E8</span></div>
+            <div class="term-line" style="animation-delay:270ms"><span class="k">usage</span>: 蓝紫渐变仅用于 Hero 关键词</div>
+            <div class="term-line" style="animation-delay:360ms"><span class="k">ready</span>: 420 套配色可在配色页筛选</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="bento" aria-label="站点能力概览">
+    <article class="bento-cell cell-a">
+      <h2 class="bento-title">母版按场景分类</h2>
+      <p class="bento-sub">官网、看板、移动端与品牌陈列各自成体系</p>
+      <div class="bento-widget">
+        <div class="rot-pill" id="rotPill"><i></i><span>官网与落地页</span></div>
+      </div>
+    </article>
+    <article class="bento-cell cell-b">
+      <h2 class="bento-title">全部本地托管</h2>
+      <p class="bento-sub">不依赖外部 CDN，断网也能打开</p>
+      <div class="bento-widget"><div class="breath-ring">OK</div></div>
+    </article>
+    <article class="bento-cell cell-c">
+      <h2 class="bento-title">实景镜像同步</h2>
+      <p class="bento-sub">整页案例已全部落到本地目录</p>
+      <div class="bento-widget">
+        <div class="rail"><i id="railBar" data-target="100"></i></div>
+        <div class="rail-label"><span>已镜像</span><span><b id="railCount">141</b> / 141</span></div>
+      </div>
+    </article>
+    <article class="bento-cell cell-d">
+      <h2 class="bento-title">来源可追溯</h2>
+      <p class="bento-sub">案例与素材的来源、授权状态写进详情</p>
+      <div class="bento-widget"><div class="stack"><b>母版</b><b>实景</b><b>组件</b></div></div>
+    </article>
+  </section>
+
+  <!-- Unified Pure Sky-White Workspace Console -->
+  <section class="workspace-bar" aria-label="搜索与分类筛选">
+    <div class="command-dock unified-dock">
+      <label class="brief-input-wrap search-primary">
+        <svg class="icon" style="color:var(--ink-3);" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+        <input type="search" id="globalSearchInput" placeholder="搜索母版或实景案例，如：晴白真圆 / 液态玻璃 / 看板 / 官网…">
+      </label>
+
+      <span class="dock-sep" aria-hidden="true"></span>
+
+      <label class="brief-input-wrap brief-optional">
+        <svg class="icon" style="color:var(--ink-3);" viewBox="0 0 24 24"><path d="M12 20h9M16.5 3.5a2.12 2.12 0 1 1 3 3L7 19l-4 1 1-4Z"/></svg>
+        <input type="text" id="projectTopicInput" placeholder="定制主题（可选），如：MacHelper…">
+      </label>
+
+      <div class="dock-right-tools">
+        <div class="seg-group" id="targetSeg" role="tablist" aria-label="输出格式">
+          <button type="button" class="seg-btn active" data-target="codex" role="tab" aria-selected="true">通用提示词</button>
+          <button type="button" class="seg-btn" data-target="deepseek" role="tab" aria-selected="false">独立 HTML</button>
+          <button type="button" class="seg-btn" data-target="react" role="tab" aria-selected="false">React + TW</button>
+          <button type="button" class="seg-btn" data-target="tokens" role="tab" aria-selected="false">设计变量</button>
+        </div>
+        <button type="button" class="suite-toggle" id="suiteToggleBtn" aria-pressed="false">
+          <span class="suite-dot" id="suiteDot"></span>
+          <span>配套全家桶</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Contextual True-Round Category Pills for Active Channel -->
+    <div class="filter-row" id="masterFilterRow">
+      <div class="cat-pills" id="catPills" role="tablist" aria-label="按场景筛选母版">
+        <button type="button" class="cat-btn active" data-cat="all">全部母版 (196)</button>
+        <button type="button" class="cat-btn" data-cat="showcase-all">整页实景 (141)</button>
+        <button type="button" class="cat-btn" data-cat="curated">原创交互 (55)</button>
+        <button type="button" class="cat-btn" data-cat="blue-white">蓝白液态与纯净 (18)</button>
+        <button type="button" class="cat-btn" data-cat="gemini-original">原创旗舰 (29)</button>
+        <button type="button" class="cat-btn" data-cat="dashboard">数据与中台看板 (22)</button>
+        <button type="button" class="cat-btn" data-cat="tactile-layout">暖纸导航布局 (8)</button>
+        <button type="button" class="cat-btn" data-cat="acg">游戏与潮酷视觉 (5)</button>
+        <button type="button" class="cat-btn" data-cat="dark">暗黑与液态玻璃 (10)</button>
+      </div>
+      <div class="cat-pills sub-pills" id="showcaseCatPills" hidden>
+        <button type="button" class="cat-btn active" data-scat="all">全部灵感 (141)</button>
+        <button type="button" class="cat-btn" data-scat="landing">官网与落地页 (42)</button>
+        <button type="button" class="cat-btn" data-scat="app">移动与桌面 App (29)</button>
+        <button type="button" class="cat-btn" data-scat="dashboard">看板与工作台 (27)</button>
+        <button type="button" class="cat-btn" data-scat="commerce">电商与艺术品牌 (23)</button>
+        <button type="button" class="cat-btn" data-scat="interactive">组件与互动实验 (20)</button>
+      </div>
+    </div>
+
+    <div class="filter-row" id="dbFilterRow" hidden>
+      <div class="cat-pills" id="dbCatPills" role="tablist" aria-label="筛选看板与积木">
+        <button type="button" class="cat-btn active" data-dbcat="masters-only">完整看板母版 (22)</button>
+        <button type="button" class="cat-btn" data-dbcat="blocks-all">可拼装积木 (24)</button>
+        <button type="button" class="cat-btn" data-dbcat="db-metrics">核心指标与统计 (6)</button>
+        <button type="button" class="cat-btn" data-dbcat="db-tables">数据表格与筛选 (6)</button>
+        <button type="button" class="cat-btn" data-dbcat="db-ops">协作审批与运维 (6)</button>
+        <button type="button" class="cat-btn" data-dbcat="db-account">设置、密钥与账户 (6)</button>
+      </div>
+    </div>
+
+    <div class="filter-row" id="compFilterRow" hidden>
+      <div class="cat-pills" id="compLibTabs" role="tablist" aria-label="按组件能力筛选">
+        <button type="button" class="cat-btn active" data-lib="all">全部元件 (204)</button>
+        <button type="button" class="cat-btn" data-lib="sys-motion">实时动效与光影 (51)</button>
+        <button type="button" class="cat-btn" data-lib="sys-ai">AI 智能体与对话 (26)</button>
+        <button type="button" class="cat-btn" data-lib="sys-charts">数据图表与监控 (24)</button>
+        <button type="button" class="cat-btn" data-lib="sys-data">业务数据与卡片 (34)</button>
+        <button type="button" class="cat-btn" data-lib="sys-forms">表单与触感控件 (35)</button>
+        <button type="button" class="cat-btn" data-lib="sys-nav">导航与协作框架 (34)</button>
+      </div>
+      <div class="cat-pills sub-pills" id="compCatPills" hidden></div>
+    </div>
+
+    <div class="filter-row" id="stylesFilterRow" hidden>
+      <div class="cat-pills" id="dy40GroupPills" role="tablist" aria-label="按设计流派筛选"></div>
+    </div>
+
+    <div class="filter-row" id="palFilterRow" hidden>
+      <div class="cat-pills" id="palCatPills" role="tablist" aria-label="按色系筛选配色">
+        <button type="button" class="cat-btn active" data-pcat="all">全部配色 (421)</button>
+        <button type="button" class="cat-btn" data-pcat="featured">旗舰 UI (37)</button>
+        <button type="button" class="cat-btn" data-pcat="blue-white">蓝白清透 (21)</button>
+        <button type="button" class="cat-btn" data-pcat="dark">暗夜高级 (24)</button>
+        <button type="button" class="cat-btn" data-pcat="wada">日系典藏 (144)</button>
+        <button type="button" class="cat-btn" data-pcat="nature-warm">暖纸自然 (70)</button>
+        <button type="button" class="cat-btn" data-pcat="morandi">柔雾莫兰迪 (41)</button>
+        <button type="button" class="cat-btn" data-pcat="vibrant">高饱和撞色 (121)</button>
+      </div>
+    </div>
+
+    <div class="filter-row" id="ecoFilterRow" hidden>
+      <div class="cat-pills" id="ecoGroupPills" role="tablist" aria-label="按生态资源分组筛选"></div>
+    </div>
+  </section>
+
+  <!-- Interactive Labs Ribbon (Only shown inside Components channel) -->
+  <section class="lab-ribbon-wrap" id="labRibbonWrap" hidden aria-label="交互实验室快捷入口">
+    <div class="lab-ribbon" id="labRibbon"></div>
+  </section>
+
+  <!-- Main Card Grid (Curated Interactive Masters & Dashboard Masters) -->
+  <main class="gallery" id="gallery" aria-label="设计母版展厅"></main>
+
+  <!-- 141 Full-Page Real-Scene Masters -->
+  <section class="oil-section" id="showcaseSection" hidden aria-label="全场景整页实景母版">
+    <div class="studio-chapter-head" id="showcaseChapterHead" hidden style="margin: 32px 0 16px;">
+      <span class="chapter-idx">02</span>
+      <h3>全场景整页实景母版</h3>
+      <p>覆盖官网落地页、App、数据工作台、品牌与互动实验</p>
+      <i aria-hidden="true"></i>
+      <em id="showcaseChapterCount">141 套</em>
+    </div>
+    <div class="oil-grid" id="showcaseGrid"></div>
+  </section>
+
+  <!-- Dashboard Extracted 24 Building Blocks -->
+  <section class="db-blocks-section" id="dbBlocksSection" hidden aria-label="Dashboard 核心积木模块">
+    <div class="studio-chapters" id="dbGroups"></div>
+  </section>
+
+  <!-- Unified 198-Component Visual Catalog -->
+  <section class="comp-explorer" id="compExplorer" hidden aria-label="全量组件与动效图鉴">
+    <div class="studio-chapters" id="compGroups"></div>
+  </section>
+
+  <!-- 7-Volume 100-Style Visual Encyclopedia -->
+  <section class="dy40-section" id="dy40Section" hidden aria-label="7 大分册 100 种前端视觉风格">
+    <div class="studio-chapters" id="dy40Grid"></div>
+  </section>
+
+  <!-- Curated 420 Color Palettes Channel -->
+  <section class="pal-section" id="palSection" hidden aria-label="420 套精选配色方案">
+    <div class="pal-grid" id="palGrid"></div>
+    <div class="pal-load-more" id="palLoadMore" hidden>
+      <button type="button" class="btn-inspect" id="palMoreBtn">加载更多配色</button>
+      <button type="button" class="btn-inspect" id="palAllBtn">展开全部</button>
+    </div>
+  </section>
+
+  <!-- Unified Ecosystem & Resources Channel (0xCodila 11, 21 Designer Sites, Offline Libraries, Skills & Repos, Posts & Rules) -->
+  <section class="eco-section" id="ecoSection" hidden aria-label="前端设计生态与资源库">
+    <div class="studio-chapters" id="ecoGroups"></div>
+  </section>
+
+  <!-- 版权与免责说明 -->
+  <section class="legal-note" aria-label="版权与免责说明">
+    <div class="legal-inner">
+      <header class="legal-head">
+        <span class="legal-kicker">版权与使用说明</span>
+        <h2>关于内容、版权与使用范围的说明</h2>
+        <p class="legal-lede">本站为非商业的设计研究与交流作品集。以下说明适用于站内全部页面、示例、镜像与素材。</p>
+      </header>
+      <div class="legal-grid">
+        <article class="legal-item">
+          <span class="legal-idx">01</span>
+          <h3>内容来源</h3>
+          <p>标为原创的界面范例、示意图与文案均由本站自行设计与撰写，仅用于设计研究与交流，<strong>不据以主张对任何第三方产品、品牌或页面的权利</strong>。</p>
+        </article>
+        <article class="legal-item">
+          <span class="legal-idx">02</span>
+          <h3>第三方素材</h3>
+          <p>「整页实景」中的案例为公开作品集的<strong>本地技术镜像</strong>，仅用于站内预览与加载稳定性，不作商业使用；<strong>著作权归原作者所有</strong>，本站不主张任何权利，未获授权即不代表许可。权利人如有异议，核实后 24 小时内移除。</p>
+        </article>
+        <article class="legal-item">
+          <span class="legal-idx">03</span>
+          <h3>风格名称</h3>
+          <p>「液态玻璃」「Bento 网格」「编辑式排版」等属通用设计语汇与描述性表达，不代表任何企业的专有标识或商标。</p>
+        </article>
+        <article class="legal-item">
+          <span class="legal-idx">04</span>
+          <h3>示例数据</h3>
+          <p>页面中出现的公司名、产品名、版本号与数值均为虚构示例，仅用于排版演示，与真实主体无关。</p>
+        </article>
+        <article class="legal-item">
+          <span class="legal-idx">05</span>
+          <h3>授权范围</h3>
+          <p>本站不提供任何明示或默示的商业授权。商用前请自行确认所用字体、图标、图片与第三方组件的授权状态。</p>
+        </article>
+        <article class="legal-item">
+          <span class="legal-idx">06</span>
+          <h3>侵权告知</h3>
+          <p>如权利人认为本站内容侵犯其合法权益，请通过页面联系方式告知，我们将在核实后 24 小时内移除或修正相关内容，不以"已标注来源"作为免责理由。</p>
+        </article>
+      </div>
+      <p class="legal-foot">本说明自页面发布之日起生效，并可能随内容更新而调整。</p>
+    </div>
+  </section>
+
+  <!-- Pure Sky-White Structural Footer -->
+</div>
+
+<dialog class="inspector" id="inspectorDialog" closedby="any" aria-labelledby="modalTitleText">
+  <div class="modal-shell">
+    <div class="modal-head">
+      <div class="modal-title">
+        <span class="modal-code" id="modalCode">晴白真圆</span>
+        <h2 id="modalTitleText">实景交互预览</h2>
+      </div>
+      <div class="modal-tools">
+        <div class="seg-group" id="viewportSeg" role="tablist" aria-label="预览视口">
+          <button type="button" class="seg-btn active" data-vp="desktop" role="tab" aria-selected="true">PC 1K</button>
+          <button type="button" class="seg-btn" data-vp="tablet" role="tab" aria-selected="false">平板</button>
+          <button type="button" class="seg-btn" data-vp="mobile" role="tab" aria-selected="false">手机</button>
+        </div>
+        <button type="button" class="pill-surface modal-expand-btn" id="modalExpandBtn" aria-pressed="false" title="展开/收起大图预览">
+          <svg class="icon" viewBox="0 0 24 24"><path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7"/></svg>
+          <span id="modalExpandLabel">展开大图</span>
+        </button>
+        <a class="pill-surface modal-open-link" id="openStandaloneLink" href="#" target="_blank" rel="noopener">新窗口</a>
+        <form method="dialog">
+          <button type="submit" class="close-btn" value="close" aria-label="关闭预览">
+            <svg class="icon" viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></svg>
+          </button>
+        </form>
+      </div>
+    </div>
+
+    <div class="modal-body" id="modalBody">
+      <div class="preview-col">
+        <div class="modal-subpages" id="modalSubpages" hidden></div>
+        <div class="preview-stage" id="previewStage">
+          <span class="vp-readout" id="viewportReadout" aria-hidden="true">PC 1K · 1920×1080</span>
+          <div class="iframe-frame" id="iframeFrame">
+            <div class="iframe-loader" id="iframeLoader" aria-hidden="true"><span></span></div>
+            <iframe id="masterIframe" title="设计母版实景交互预览"></iframe>
+          </div>
+        </div>
+      </div>
+
+      <aside class="workbench" id="modalWorkbench">
+        <div class="workbench-scroll">
+          <div class="wb-section">
+            <div class="wb-label">
+              <span>定制业务主题</span>
+              <button type="button" class="suite-toggle" id="modalSuiteBtn" style="height:28px;font-size:12px;padding:0 10px;" aria-pressed="false">
+                <span class="suite-dot" style="width:14px;height:14px;"></span>
+                <span>含配套全家桶</span>
+              </button>
+            </div>
+            <div class="brief-input-wrap modal-topic-wrap">
+              <input type="text" id="modalTopicInput" placeholder="输入项目主题，例如：MacHelper / 监控中台…">
+            </div>
+          </div>
+
+          <div class="wb-section">
+            <div class="wb-label"><span>色板变量（点击单色即复制）</span></div>
+            <div class="swatch-grid" id="modalSwatches"></div>
+          </div>
+
+          <div class="wb-section">
+            <div class="wb-label"><span>核心物理规范</span></div>
+            <div class="physics-grid" id="modalPhysics"></div>
+          </div>
+
+          <div class="wb-section">
+            <div class="wb-label">
+              <span>一键生成提示词</span>
+              <div class="seg-group" id="modalTargetSeg" style="padding:3px;">
+                <button type="button" class="seg-btn active" style="height:26px;padding:0 10px;font-size:11.5px;" data-target="codex">通用</button>
+                <button type="button" class="seg-btn" style="height:26px;padding:0 10px;font-size:11.5px;" data-target="deepseek">HTML</button>
+                <button type="button" class="seg-btn" style="height:26px;padding:0 10px;font-size:11.5px;" data-target="react">React</button>
+                <button type="button" class="seg-btn" style="height:26px;padding:0 10px;font-size:11.5px;" data-target="tokens">变量</button>
+              </div>
+            </div>
+            <pre class="prompt-pre" id="modalPromptPre"></pre>
+          </div>
+        </div>
+
+        <div class="workbench-footer">
+          <button type="button" class="btn-copy-main" id="modalCopyPromptBtn" style="flex:1;">
+            <svg class="icon" viewBox="0 0 24 24"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+            <span>复制提示词</span>
+          </button>
+          <button type="button" class="btn-inspect" id="modalCopyPathBtn">复制预览链接</button>
+        </div>
+      </aside>
+    </div>
+  </div>
+</dialog>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+(function () {
+  var setText = function (id, v) { var el = document.getElementById(id); if (el && v) el.textContent = v; };
+  try {
+    var masters = (window.GEMINI_DESIGN_STYLES || []).length;
+    var shows = (window.OILOIL_WORKS || []).length;
+    setText('heroStatMasters', masters || 54);
+    setText('heroStatShowcase', shows || 141);
+  } catch (e) {}
+  var go = function (sel) { var el = document.querySelector(sel); if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' }); };
+  var b1 = document.getElementById('heroBrowseBtn');
+  if (b1) b1.addEventListener('click', function () {
+    var pill = document.querySelector('#catPills .cat-btn[data-cat="all"]');
+    if (pill) pill.click();
+    go('#gallery');
+  });
+  var b2 = document.getElementById('heroShowcaseBtn');
+  if (b2) b2.addEventListener('click', function () {
+    var pill = document.querySelector('#catPills .cat-btn[data-cat="showcase-all"]') ||
+               document.querySelector('button[data-section="masters"]');
+    if (pill) pill.click();
+    var target = document.getElementById('showcaseSection') || document.getElementById('gallery');
+    if (target) target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  });
+})();
+</script>
+<script>
+(function () {
+  var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  /* 顶栏收束 */
+  var bar = document.getElementById('siteTopbar');
+  var syncBar = function () { if (bar) bar.classList.toggle('is-scrolled', window.scrollY > 24); };
+  syncBar();
+  window.addEventListener('scroll', syncBar, { passive: true });
+
+  /* 终端 Tab */
+  var tabs = [].slice.call(document.querySelectorAll('.term-tab'));
+  var panels = [].slice.call(document.querySelectorAll('.term-panel'));
+  tabs.forEach(function (t) {
+    t.addEventListener('click', function () {
+      tabs.forEach(function (x) { x.setAttribute('aria-selected', x === t ? 'true' : 'false'); });
+      panels.forEach(function (p) { p.classList.toggle('on', p.dataset.panel === t.dataset.term); });
+      var lines = document.querySelectorAll('.term-panel.on .term-line');
+      lines.forEach(function (l, i) {
+        l.style.animation = 'none';
+        void l.offsetWidth;
+        l.style.animation = reduce ? 'none' : 'termIn 520ms var(--ease-expo) forwards';
+        l.style.animationDelay = (i * 90) + 'ms';
+      });
+    });
+    t.addEventListener('keydown', function (e) {
+      var i = tabs.indexOf(t), n = null;
+      if (e.key === 'ArrowRight') n = tabs[(i + 1) % tabs.length];
+      if (e.key === 'ArrowLeft') n = tabs[(i - 1 + tabs.length) % tabs.length];
+      if (n) { e.preventDefault(); n.focus(); n.click(); }
+    });
+  });
+
+  /* 轮播药丸 */
+  var pillText = document.querySelector('#rotPill span');
+  var words = ['官网与落地页', '数据与看板', '移动端 App', '品牌与电商', '组件与动效'];
+  var wi = 0;
+  if (pillText && !reduce) {
+    setInterval(function () {
+      wi = (wi + 1) % words.length;
+      pillText.classList.add('out');
+      setTimeout(function () { pillText.textContent = words[wi]; pillText.classList.remove('out'); }, 420);
+    }, 2600);
+  }
+
+  /* 进度导轨入场 */
+  var rail = document.getElementById('railBar');
+  if (rail) {
+    var run = function () { rail.style.width = (rail.dataset.target || '100') + '%'; };
+    if ('IntersectionObserver' in window) {
+      var io = new IntersectionObserver(function (es) {
+        es.forEach(function (e) { if (e.isIntersecting) { run(); io.disconnect(); } });
+      }, { threshold: 0.4 });
+      io.observe(rail);
+    } else { run(); }
+  }
+})();
+</script>
+<script src="./data/styles-catalog.js?v=20261208i"></script>
+<script src="./data/covers.js?v=20261208i"></script>
+<script src="./data/oiloil-works.js?v=20261208f"></script>
+<script src="./data/dashboard-blocks.js?v=20261207n"></script>
+<script src="./data/douyin-40-styles.js?v=20261207n"></script>
+<script src="./data/components-catalog.js?v=20261207n"></script>
+<script src="./data/color-palettes.js?v=20261208i"></script>
+<script src="./data/ecosystem-resources.js?v=20261208i"></script>
+<script src="./app.js?v=20261209b"></script>
+</body>
+</html>

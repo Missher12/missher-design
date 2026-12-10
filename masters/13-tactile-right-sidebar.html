@@ -1,0 +1,330 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<title>13 · 暖纸右侧悬浮导航 · 圆滑卡片策展台</title>
+<style>
+:root {
+  --canvas: #F2F1EC;
+  --surface: #FFFFFF;
+  --well: #F7F6F1;
+  --ink-1: #1C1C1A;
+  --ink-2: #62605A;
+  --ink-3: #8F8D86;
+  --pill-bg: #111111;
+  --pill-ink: #FFFFFF;
+  --accent: #2B6CE4;
+  --border: rgba(17, 17, 17, 0.06);
+  --rim: rgba(255, 255, 255, 0.96);
+  --shadow-card:
+    inset 0 1px 0 var(--rim),
+    0 1px 2px rgba(24, 24, 22, 0.04),
+    0 10px 24px -12px rgba(24, 24, 22, 0.08),
+    0 28px 54px -26px rgba(24, 24, 22, 0.11);
+  --tile-blue: #DCE5F4;
+  --tile-sage: #E1ECE6;
+  --tile-lav: #E8E6F5;
+  --tile-sand: #EFEAE0;
+  --tile-dark: #0D1220;
+  --r-card: 28px;
+  --pad-card: 12px;
+  --r-tile: max(0px, calc(var(--r-card) - var(--pad-card)));
+  --ease: cubic-bezier(0.22, 1, 0.36, 1);
+  --font-sans: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Plus Jakarta Sans", "PingFang SC", sans-serif;
+  --font-mono: ui-monospace, "SF Mono", Menlo, monospace;
+  --a1: rgba(195, 213, 244, 0.72);
+  --a2: rgba(244, 206, 198, 0.58);
+  --a3: rgba(238, 229, 196, 0.60);
+}
+[data-theme="dark"] {
+  --canvas: #090D16;
+  --surface: #121826;
+  --well: #171F31;
+  --ink-1: #F3F6FC;
+  --ink-2: #A2AEC4;
+  --ink-3: #6F7C94;
+  --pill-bg: #F3F6FC;
+  --pill-ink: #0B0F19;
+  --accent: #609BFF;
+  --border: rgba(255, 255, 255, 0.085);
+  --rim: rgba(255, 255, 255, 0.10);
+  --shadow-card: inset 0 1px 0 var(--rim), 0 18px 38px -16px rgba(0, 0, 0, 0.52);
+  --tile-blue: #182338;
+  --tile-sage: #152624;
+  --tile-lav: #1E1D33;
+  --tile-sand: #22201C;
+  --tile-dark: #070B13;
+  --a1: rgba(64, 116, 220, 0.24);
+  --a2: rgba(154, 108, 214, 0.18);
+  --a3: rgba(56, 160, 148, 0.16);
+}
+
+* { box-sizing: border-box; margin: 0; }
+body {
+  font-family: var(--font-sans);
+  background: var(--canvas);
+  color: var(--ink-1);
+  min-height: 100vh;
+  font-size: 14px;
+  line-height: 1.55;
+  overflow-x: hidden;
+  -webkit-font-smoothing: antialiased;
+  font-variant-numeric: tabular-nums;
+}
+button { font: inherit; color: inherit; border: 0; background: none; cursor: pointer; }
+
+.aura-bg { position: fixed; inset: 0; pointer-events: none; z-index: 0; overflow: hidden; }
+.aura { position: absolute; border-radius: 50%; filter: blur(88px); }
+.a1 { width: 520px; height: 520px; top: -180px; left: -140px; background: radial-gradient(circle, var(--a1), transparent 72%); }
+.a2 { width: 460px; height: 460px; top: -140px; right: -120px; background: radial-gradient(circle, var(--a2), transparent 72%); }
+.a3 { width: 480px; height: 480px; bottom: -200px; left: 10%; background: radial-gradient(circle, var(--a3), transparent 72%); }
+
+.layout {
+  position: relative;
+  z-index: 1;
+  max-width: 1360px;
+  margin: 0 auto;
+  padding: 20px clamp(16px, 2.6vw, 28px) 52px;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 276px;
+  gap: 22px;
+  align-items: start;
+}
+
+/* Left Primary Card Stage */
+.stage { display: grid; gap: 18px; min-width: 0; }
+.stage-head { padding: 6px 4px; }
+.stage-head h1 { font-size: clamp(24px, 3vw, 32px); font-weight: 700; letter-spacing: -0.02em; }
+.stage-head p { color: var(--ink-2); margin-top: 4px; }
+
+.card-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; }
+.t-card {
+  background: var(--surface);
+  border-radius: var(--r-card);
+  padding: var(--pad-card);
+  border: 1px solid var(--border);
+  box-shadow: var(--shadow-card);
+  text-align: left;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  transition: transform 240ms var(--ease), outline-color 180ms ease;
+}
+@supports (corner-shape: squircle) { .t-card, .right-rail { corner-shape: squircle; } }
+.t-card:hover { transform: translateY(-4px); }
+.t-card.selected { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+.tile {
+  border-radius: var(--r-tile);
+  padding: 18px;
+  min-height: 162px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+}
+.tile.blue { background: var(--tile-blue); }
+.tile.sage { background: var(--tile-sage); }
+.tile.lav { background: var(--tile-lav); }
+.tile.sand { background: var(--tile-sand); }
+.tile.obsidian { background: var(--tile-dark); color: #F4F7FF; }
+
+.tile-meta { display: flex; justify-content: space-between; font-family: var(--font-mono); font-size: 12px; opacity: 0.78; }
+.tile-val { font-family: var(--font-mono); font-size: 30px; font-weight: 700; letter-spacing: -0.02em; }
+.wave { display: flex; align-items: flex-end; gap: 6px; height: 58px; }
+.wave i { flex: 1; border-radius: 6px; background: rgba(43, 108, 228, 0.28); display: block; }
+.wave i.hi { background: var(--accent); }
+.tile.obsidian .wave i { background: rgba(255, 255, 255, 0.16); }
+.tile.obsidian .wave i.hi { background: #609BFF; }
+
+.card-info { padding: 2px 8px 6px; display: grid; gap: 4px; }
+.card-info h2 { font-size: 16px; font-weight: 700; }
+.card-info p { font-size: 13px; color: var(--ink-2); }
+
+/* Right Floating Navigation + Live Inspector Rail */
+.right-rail {
+  position: sticky;
+  top: 20px;
+  background: var(--surface);
+  border-radius: var(--r-card);
+  padding: 16px;
+  border: 1px solid var(--border);
+  box-shadow: var(--shadow-card);
+  display: grid;
+  gap: 18px;
+}
+.rail-top { display: flex; align-items: center; justify-content: space-between; }
+.rail-brand { display: flex; align-items: center; gap: 10px; font-weight: 700; }
+.mark {
+  width: 32px;
+  height: 32px;
+  border-radius: 10px;
+  background: var(--pill-bg);
+  color: var(--pill-ink);
+  display: grid;
+  place-items: center;
+  font-family: var(--font-mono);
+  font-size: 12px;
+  font-weight: 700;
+}
+.theme-mini {
+  height: 32px;
+  padding: 0 12px;
+  border-radius: 9999px;
+  background: var(--well);
+  font-size: 12px;
+  font-weight: 500;
+}
+
+.rail-sec-title { font-size: 12px; font-weight: 600; color: var(--ink-3); margin-bottom: 8px; }
+.nav-stack { display: grid; gap: 6px; }
+.nav-row {
+  height: 40px;
+  padding: 0 14px;
+  border-radius: 14px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  color: var(--ink-2);
+  font-weight: 500;
+  transition: background 180ms var(--ease), color 180ms ease;
+}
+.nav-row:hover { background: var(--well); color: var(--ink-1); }
+.nav-row.active { background: var(--pill-bg); color: var(--pill-ink); font-weight: 600; }
+.nav-row span:last-child { font-family: var(--font-mono); font-size: 11px; opacity: 0.72; }
+
+/* Live selected card readout inside right rail */
+.inspector-well {
+  background: var(--well);
+  border-radius: 18px;
+  padding: 16px;
+  display: grid;
+  gap: 10px;
+}
+.inspector-well.dark { background: var(--tile-dark); color: #F4F7FF; }
+.inspector-well small { font-size: 12px; opacity: 0.7; }
+.inspector-well h3 { font-size: 16px; font-weight: 700; }
+.inspector-well p { font-size: 12.5px; line-height: 1.6; opacity: 0.85; }
+.action-pill {
+  height: 36px;
+  border-radius: 9999px;
+  background: var(--pill-bg);
+  color: var(--pill-ink);
+  font-size: 12px;
+  font-weight: 600;
+}
+.inspector-well.dark .action-pill { background: #F4F7FF; color: #0B0F19; }
+
+@media (max-width: 960px) {
+  .layout { grid-template-columns: 1fr; }
+  .right-rail { order: -1; position: static; }
+  .nav-stack { display: flex; overflow-x: auto; scrollbar-width: none; }
+  .nav-row { flex: none; gap: 10px; }
+}
+@media (max-width: 640px) {
+  .card-grid { grid-template-columns: 1fr; }
+}
+</style>
+</head>
+<body>
+<div class="aura-bg" aria-hidden="true"><div class="aura a1"></div><div class="aura a2"></div><div class="aura a3"></div></div>
+
+<div class="layout">
+  <main class="stage">
+    <header class="stage-head">
+      <h1>右侧悬浮导航 · 视觉优先卡片台</h1>
+      <p>视线第一时间落在左侧圆滑卡片主舞台，导航切换与选中卡片实时摘要收束在右侧顺手触达区。</p>
+    </header>
+    <section class="card-grid" id="cardGrid"></section>
+  </main>
+
+  <aside class="right-rail">
+    <div class="rail-top">
+      <div class="rail-brand"><span class="mark">13</span><span>右栏导视</span></div>
+      <button type="button" class="theme-mini" id="themeBtn">暗夜玻璃</button>
+    </div>
+
+    <div>
+      <div class="rail-sec-title">快速分区导航</div>
+      <nav class="nav-stack" id="rightNav">
+        <button type="button" class="nav-row active" data-cat="all"><span>全部展卡</span><span>06</span></button>
+        <button type="button" class="nav-row" data-cat="product"><span>产品主卡片</span><span>02</span></button>
+        <button type="button" class="nav-row" data-cat="metric"><span>数据与指标</span><span>02</span></button>
+        <button type="button" class="nav-row" data-cat="system"><span>深海焦点卡</span><span>02</span></button>
+      </nav>
+    </div>
+
+    <div>
+      <div class="rail-sec-title">当前选中卡片摘要</div>
+      <div class="inspector-well" id="inspectorBox"></div>
+    </div>
+  </aside>
+</div>
+
+<script>
+const CARDS = [
+  { id: 1, cat: 'product', tone: 'blue', code: '01', val: '28 / 16px', title: '圆滑触感主视觉卡', desc: '点击任意卡片，右侧导航底部的实时摘要卡会同步切换对应参数与操作。', bars: [42, 68, 56, 86, 94] },
+  { id: 2, cat: 'system', tone: 'obsidian', code: '02', val: '$412.80', title: '深海黑预算锚点卡', desc: '高对比黑曜内窗天然形成视觉停顿点，让浏览节奏一张一弛。', bars: [64, 78, 92, 68, 84] },
+  { id: 3, cat: 'metric', tone: 'sage', code: '03', val: '99.4%', title: '双端验收健康度', desc: '移动端自动将右侧导视折到顶部横向胶囊，不遮挡卡片主体。', bars: [72, 78, 84, 92, 98] },
+  { id: 4, cat: 'product', tone: 'lav', code: '04', val: '380 ms', title: '弹簧阻尼微交互', desc: '悬停上浮 4px 与边框高亮同步过渡，拒绝生硬跳闪。', bars: [54, 66, 82, 74, 88] },
+  { id: 5, cat: 'metric', tone: 'sand', code: '05', val: '14,820', title: '高频调用分布卡', desc: '暖沙色底搭配等宽数字，适合中低频辅助数据卡片。', bars: [46, 60, 72, 84, 78] },
+  { id: 6, cat: 'system', tone: 'obsidian', code: '06', val: '0 px', title: '窄屏零溢出守护', desc: '全站元素自适应网格轨道，390px 屏宽严格等宽对齐。', bars: [58, 70, 88, 76, 94] }
+];
+let curCat = 'all';
+let activeId = 1;
+
+function render() {
+  const rows = CARDS.filter(c => curCat === 'all' || c.cat === curCat);
+  if (rows.length && !rows.some(c => c.id === activeId)) activeId = rows[0].id;
+
+  const grid = document.getElementById('cardGrid');
+  grid.innerHTML = rows.map(c => `
+    <button type="button" class="t-card ${c.id === activeId ? 'selected' : ''}" data-id="${c.id}">
+      <div class="tile ${c.tone}">
+        <div class="tile-meta"><span>卡片 ${c.code}</span><span>可点选</span></div>
+        <div class="tile-val">${c.val}</div>
+        <div class="wave">${c.bars.map((h, i) => `<i style="height:${h}%" class="${i === 3 || i === 4 ? 'hi' : ''}"></i>`).join('')}</div>
+      </div>
+      <div class="card-info"><h2>${c.title}</h2><p>${c.desc}</p></div>
+    </button>
+  `).join('');
+
+  grid.querySelectorAll('.t-card').forEach(btn => {
+    btn.addEventListener('click', () => { activeId = Number(btn.dataset.id); render(); });
+  });
+
+  const sel = CARDS.find(c => c.id === activeId) || CARDS[0];
+  const box = document.getElementById('inspectorBox');
+  box.className = 'inspector-well' + (sel.tone === 'obsidian' ? ' dark' : '');
+  box.innerHTML = `
+    <small>卡片 #${sel.code} · 读数 ${sel.val}</small>
+    <h3>${sel.title}</h3>
+    <p>${sel.desc}</p>
+    <button type="button" class="action-pill" id="nextCardBtn">切换下一张焦点</button>
+  `;
+  document.getElementById('nextCardBtn').onclick = () => {
+    const idx = rows.findIndex(r => r.id === activeId);
+    activeId = rows[(idx + 1) % rows.length].id;
+    render();
+  };
+}
+
+document.querySelectorAll('#rightNav .nav-row').forEach(btn => {
+  btn.addEventListener('click', () => {
+    curCat = btn.dataset.cat;
+    document.querySelectorAll('#rightNav .nav-row').forEach(b => b.classList.toggle('active', b === btn));
+    render();
+  });
+});
+
+document.getElementById('themeBtn').addEventListener('click', (e) => {
+  const dark = document.documentElement.dataset.theme === 'dark';
+  document.documentElement.dataset.theme = dark ? 'light' : 'dark';
+  e.target.textContent = dark ? '暗夜玻璃' : '暖纸浅色';
+});
+
+render();
+</script>
+</body>
+</html>

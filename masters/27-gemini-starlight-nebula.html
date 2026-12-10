@@ -1,0 +1,232 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>深空星云光谱玻璃 · Spectral Nebula HUD</title>
+<style>
+:root {
+  --bg: #04060D;
+  --glass: rgba(15, 20, 36, 0.66);
+  --well: rgba(255, 255, 255, 0.045);
+  --ink: #F2F6FF;
+  --muted: #93A2C4;
+  --blue: #4C8DFF;
+  --violet: #9B7BFF;
+  --cyan: #38D9F5;
+  --line: rgba(164, 188, 255, 0.16);
+  --ease: cubic-bezier(0.22, 1, 0.36, 1);
+  --sans: -apple-system, BlinkMacSystemFont, "SF Pro Display", "PingFang SC", sans-serif;
+  --mono: ui-monospace, "SF Mono", Menlo, monospace;
+}
+* { box-sizing: border-box; margin: 0; }
+body {
+  font-family: var(--sans);
+  background:
+    radial-gradient(56% 48% at 18% 12%, rgba(76, 141, 255, 0.28), transparent 64%),
+    radial-gradient(50% 44% at 84% 18%, rgba(155, 123, 255, 0.26), transparent 62%),
+    radial-gradient(48% 42% at 54% 92%, rgba(56, 217, 245, 0.18), transparent 62%),
+    var(--bg);
+  color: var(--ink);
+  min-height: 100vh;
+  overflow-x: clip;
+  -webkit-font-smoothing: antialiased;
+  font-variant-numeric: tabular-nums;
+}
+button { font: inherit; color: inherit; border: 0; background: none; cursor: pointer; }
+
+.star-grid {
+  position: fixed; inset: 0; pointer-events: none; z-index: 0;
+  background-image:
+    linear-gradient(rgba(164,188,255,0.04) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(164,188,255,0.04) 1px, transparent 1px);
+  background-size: 56px 56px;
+}
+
+.wrap { position: relative; z-index: 1; max-width: 1220px; margin: 0 auto; padding: 24px clamp(16px, 3vw, 34px) 56px; display: grid; gap: 20px; }
+
+.nav {
+  background: rgba(12, 16, 30, 0.78);
+  backdrop-filter: blur(22px) saturate(165%);
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  padding: 9px 14px 9px 18px;
+  display: flex; align-items: center; justify-content: space-between; gap: 14px; flex-wrap: wrap;
+  box-shadow: inset 0 1px 0 rgba(255,255,255,0.18), 0 16px 40px -18px rgba(0,0,0,0.7);
+}
+.brand { display: flex; align-items: center; gap: 11px; }
+.spark {
+  width: 34px; height: 34px; border-radius: 50%;
+  background: conic-gradient(from 40deg, var(--blue), var(--violet), var(--cyan), var(--blue));
+  display: grid; place-items: center; font-size: 15px; font-weight: 900; color: #04060D;
+  box-shadow: 0 0 20px rgba(76, 141, 255, 0.55);
+}
+.brand strong { font-size: 15px; display: block; }
+.brand small { font-size: 11.5px; color: var(--muted); }
+
+.seg { display: inline-flex; padding: 3px; border-radius: 999px; background: var(--well); border: 1px solid var(--line); gap: 3px; }
+.seg button { height: 32px; padding: 0 14px; border-radius: 999px; font-size: 12.5px; font-weight: 600; color: var(--muted); transition: all 180ms var(--ease); }
+.seg button.active { background: linear-gradient(135deg, var(--blue), var(--violet)); color: #FFFFFF; box-shadow: 0 4px 16px rgba(76, 141, 255, 0.4); }
+
+.prism-grid { display: grid; grid-template-columns: minmax(0, 1.35fr) minmax(0, 0.9fr); gap: 18px; }
+
+.glass-card {
+  position: relative;
+  border-radius: 26px;
+  padding: 1.2px;
+  background: linear-gradient(135deg, rgba(125,211,252,0.45), rgba(155,123,255,0.22) 48%, rgba(255,255,255,0.08));
+  box-shadow: 0 24px 54px -24px rgba(0,0,0,0.78);
+}
+.glass-inner {
+  height: 100%;
+  background: var(--glass);
+  backdrop-filter: blur(26px) saturate(175%);
+  border-radius: 25px;
+  padding: 22px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 18px;
+}
+.spectrum-title {
+  font-size: clamp(26px, 3.2vw, 38px);
+  font-weight: 750;
+  line-height: 1.18;
+  letter-spacing: -0.025em;
+  background: linear-gradient(120deg, #FFFFFF 28%, #9EC5FF 70%, #C4B5FD);
+  -webkit-background-clip: text;
+  color: transparent;
+}
+.lead { color: var(--muted); font-size: 13.5px; line-height: 1.65; max-width: 52ch; }
+
+/* Interactive Constellation SVG */
+.constellation {
+  border-radius: 16px;
+  background: radial-gradient(circle at 50% 45%, rgba(76,141,255,0.16), rgba(4,6,13,0.78));
+  border: 1px solid var(--line);
+  padding: 14px;
+}
+.constellation svg { width: 100%; height: 152px; display: block; }
+
+.kpi-row { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+.kpi {
+  background: var(--well); border: 1px solid var(--line); border-radius: 16px; padding: 14px;
+}
+.kpi small { font-size: 11.5px; color: var(--muted); display: block; }
+.kpi strong { font-family: var(--mono); font-size: 22px; display: block; margin-top: 4px; }
+
+.chain-list { display: grid; gap: 10px; }
+.chain-item {
+  width: 100%; text-align: left;
+  padding: 12px 14px; border-radius: 16px;
+  background: var(--well); border: 1px solid var(--line);
+  display: flex; justify-content: space-between; align-items: center; gap: 10px;
+  transition: border-color 180ms ease, background 180ms ease;
+}
+.chain-item.active, .chain-item:hover {
+  background: rgba(76, 141, 255, 0.14);
+  border-color: rgba(125, 211, 252, 0.45);
+}
+.chain-item strong { font-size: 13px; display: block; }
+.chain-item small { font-size: 11.5px; color: var(--muted); }
+.chain-ms { font-family: var(--mono); font-size: 11.5px; color: var(--cyan); }
+
+@media (max-width: 940px) { .prism-grid { grid-template-columns: 1fr; } }
+@media (max-width: 560px) { .nav { border-radius: 24px; } .kpi-row { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body>
+<div class="star-grid" aria-hidden="true"></div>
+<main class="wrap">
+  <header class="nav">
+    <div class="brand">
+      <span class="spark">✦</span>
+      <div><strong>光谱星云推理工作台</strong><small>双光谱光学描边 · 实时思维链拓扑</small></div>
+    </div>
+    <div class="seg" id="specSeg">
+      <button type="button" class="active" data-s="deep">深度推理</button>
+      <button type="button" class="seg-b" data-s="vision">多模态视觉</button>
+      <button type="button" class="seg-b" data-s="code">架构生成</button>
+    </div>
+  </header>
+
+  <section class="prism-grid">
+    <div class="glass-card">
+      <div class="glass-inner">
+        <div>
+          <h1 class="spectrum-title">把复杂推理过程，折射成清澈的星云光轨。</h1>
+          <p class="lead" style="margin-top:10px;">标志性蓝紫双光谱大气光晕叠加 1.2px 棱镜光边与星图坐标网格，适用于 AI 推理工作台、知识图谱与科研级实时监控系统。</p>
+        </div>
+        <div class="constellation">
+          <svg viewBox="0 0 540 150" id="starSvg">
+            <defs>
+              <linearGradient id="nebGrad" x1="0" y1="0" x2="1" y2="0">
+                <stop offset="0%" stop-color="#38D9F5"/>
+                <stop offset="52%" stop-color="#4C8DFF"/>
+                <stop offset="100%" stop-color="#9B7BFF"/>
+              </linearGradient>
+            </defs>
+            <path id="curvePath" d="M24 112 C110 30, 210 124, 304 56 C380 2, 456 84, 516 28" fill="none" stroke="url(#nebGrad)" stroke-width="3" stroke-linecap="round"/>
+            <g stroke="rgba(164,188,255,0.28)" stroke-dasharray="3 4">
+              <line x1="24" y1="112" x2="164" y2="66"/>
+              <line x1="164" y1="66" x2="304" y2="56"/>
+              <line x1="304" y1="56" x2="432" y2="46"/>
+            </g>
+            <circle cx="24" cy="112" r="5" fill="#38D9F5"/>
+            <circle cx="164" cy="66" r="6" fill="#4C8DFF"/>
+            <circle cx="304" cy="56" r="7" fill="#9B7BFF"/>
+            <circle cx="432" cy="46" r="6" fill="#38D9F5"/>
+            <circle cx="516" cy="28" r="6" fill="#FFFFFF"/>
+          </svg>
+        </div>
+        <div class="kpi-row">
+          <div class="kpi"><small>上下文窗口</small><strong id="kCtx">2.0M</strong></div>
+          <div class="kpi"><small>首字响应</small><strong id="kTtft">186 ms</strong></div>
+          <div class="kpi"><small>语义置信度</small><strong id="kConf">99.4%</strong></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="glass-card">
+      <div class="glass-inner">
+        <div style="display:flex;justify-content:space-between;align-items:center;">
+          <strong style="font-size:15px;">思维链光谱节点</strong>
+          <span style="font-family:var(--mono);font-size:11.5px;color:var(--cyan);">LIVE TRACE</span>
+        </div>
+        <div class="chain-list" id="chainList">
+          <button type="button" class="chain-item active"><div><strong>01 · 跨模态意图解析</strong><small>提取页面视觉变量与空间结构约束</small></div><span class="chain-ms">42ms</span></button>
+          <button type="button" class="chain-item"><div><strong>02 · 同心几何数学求解</strong><small>校验 26/16/10 三级圆角与对比度</small></div><span class="chain-ms">68ms</span></button>
+          <button type="button" class="chain-item"><div><strong>03 · 交互状态机编排</strong><small>生成零抖动弹簧过渡与焦点环</small></div><span class="chain-ms">54ms</span></button>
+          <button type="button" class="chain-item"><div><strong>04 · 双端视口实机自检</strong><small>1440×900 与 390×844 零溢出确认</small></div><span class="chain-ms">22ms</span></button>
+        </div>
+        <div style="padding:12px 14px;border-radius:14px;background:rgba(76,141,255,0.12);border:1px solid rgba(125,211,252,0.26);font-size:12.5px;color:#DCE9FF;" id="traceNote">
+          当前节点：跨模态意图解析已完成，正在校验光学描边与对比度。
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<script>
+const specData = {
+  deep: { ctx: '2.0M', ttft: '186 ms', conf: '99.4%', path: 'M24 112 C110 30, 210 124, 304 56 C380 2, 456 84, 516 28' },
+  vision: { ctx: '1.0M', ttft: '142 ms', conf: '98.9%', path: 'M24 96 C120 124, 210 22, 310 78 C392 118, 452 34, 516 40' },
+  code: { ctx: '1.5M', ttft: '118 ms', conf: '99.7%', path: 'M24 118 C118 88, 224 46, 316 42 C400 38, 456 26, 516 18' }
+};
+document.getElementById('specSeg').addEventListener('click', e => {
+  const b = e.target.closest('button[data-s]'); if (!b) return;
+  document.querySelectorAll('#specSeg button').forEach(x => x.classList.toggle('active', x === b));
+  const d = specData[b.dataset.s];
+  document.getElementById('kCtx').textContent = d.ctx;
+  document.getElementById('kTtft').textContent = d.ttft;
+  document.getElementById('kConf').textContent = d.conf;
+  document.getElementById('curvePath').setAttribute('d', d.path);
+});
+document.getElementById('chainList').addEventListener('click', e => {
+  const item = e.target.closest('.chain-item'); if (!item) return;
+  document.querySelectorAll('.chain-item').forEach(x => x.classList.toggle('active', x === item));
+  document.getElementById('traceNote').textContent = `当前节点：${item.querySelector('strong').textContent} — ${item.querySelector('small').textContent}`;
+});
+</script>
+</body>
+</html>

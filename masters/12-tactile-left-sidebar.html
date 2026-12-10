@@ -1,0 +1,394 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<title>12 · 暖纸左侧悬浮导航 · 圆滑卡片工作台</title>
+<style>
+:root {
+  --canvas: #F2F1EC;
+  --surface: #FFFFFF;
+  --well: #F7F6F1;
+  --ink-1: #1C1C1A;
+  --ink-2: #62605A;
+  --ink-3: #8F8D86;
+  --pill-bg: #111111;
+  --pill-ink: #FFFFFF;
+  --accent: #2B6CE4;
+  --border: rgba(17, 17, 17, 0.06);
+  --rim: rgba(255, 255, 255, 0.96);
+  --shadow-card:
+    inset 0 1px 0 var(--rim),
+    0 1px 2px rgba(24, 24, 22, 0.04),
+    0 10px 24px -12px rgba(24, 24, 22, 0.08),
+    0 28px 54px -26px rgba(24, 24, 22, 0.11);
+  --tile-blue: #DCE5F4;
+  --tile-sage: #E1ECE6;
+  --tile-lav: #E8E6F5;
+  --tile-sand: #EFEAE0;
+  --tile-dark: #0D1220;
+  --r-card: 28px;
+  --pad-card: 12px;
+  --r-tile: max(0px, calc(var(--r-card) - var(--pad-card)));
+  --ease: cubic-bezier(0.22, 1, 0.36, 1);
+  --font-sans: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Plus Jakarta Sans", "PingFang SC", sans-serif;
+  --font-mono: ui-monospace, "SF Mono", Menlo, monospace;
+  --a1: rgba(195, 213, 244, 0.72);
+  --a2: rgba(244, 206, 198, 0.58);
+  --a3: rgba(238, 229, 196, 0.60);
+}
+[data-theme="dark"] {
+  --canvas: #090D16;
+  --surface: #121826;
+  --well: #171F31;
+  --ink-1: #F3F6FC;
+  --ink-2: #A2AEC4;
+  --ink-3: #6F7C94;
+  --pill-bg: #F3F6FC;
+  --pill-ink: #0B0F19;
+  --accent: #609BFF;
+  --border: rgba(255, 255, 255, 0.085);
+  --rim: rgba(255, 255, 255, 0.10);
+  --shadow-card: inset 0 1px 0 var(--rim), 0 18px 38px -16px rgba(0, 0, 0, 0.52);
+  --tile-blue: #182338;
+  --tile-sage: #152624;
+  --tile-lav: #1E1D33;
+  --tile-sand: #22201C;
+  --tile-dark: #070B13;
+  --a1: rgba(64, 116, 220, 0.24);
+  --a2: rgba(154, 108, 214, 0.18);
+  --a3: rgba(56, 160, 148, 0.16);
+}
+
+* { box-sizing: border-box; margin: 0; }
+body {
+  font-family: var(--font-sans);
+  background: var(--canvas);
+  color: var(--ink-1);
+  min-height: 100vh;
+  font-size: 14px;
+  line-height: 1.55;
+  overflow-x: hidden;
+  -webkit-font-smoothing: antialiased;
+  font-variant-numeric: tabular-nums;
+}
+button { font: inherit; color: inherit; border: 0; background: none; cursor: pointer; }
+svg.i { width: 16px; height: 16px; flex: none; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+
+.aura-bg { position: fixed; inset: 0; pointer-events: none; z-index: 0; overflow: hidden; }
+.aura { position: absolute; border-radius: 50%; filter: blur(88px); }
+.a1 { width: 520px; height: 520px; top: -180px; left: -140px; background: radial-gradient(circle, var(--a1), transparent 72%); }
+.a2 { width: 460px; height: 460px; top: -140px; right: -120px; background: radial-gradient(circle, var(--a2), transparent 72%); }
+.a3 { width: 480px; height: 480px; bottom: -200px; left: 10%; background: radial-gradient(circle, var(--a3), transparent 72%); }
+
+.app-frame {
+  position: relative;
+  z-index: 1;
+  max-width: 1360px;
+  margin: 0 auto;
+  padding: 20px clamp(16px, 2.6vw, 28px) 48px;
+  display: grid;
+  grid-template-columns: 248px minmax(0, 1fr);
+  gap: 20px;
+  align-items: start;
+  transition: grid-template-columns 280ms var(--ease);
+}
+.app-frame.collapsed { grid-template-columns: 80px minmax(0, 1fr); }
+
+/* Floating Left Tactile Sidebar Card */
+.left-rail {
+  position: sticky;
+  top: 20px;
+  min-width: 0;
+  max-width: 100%;
+  background: var(--surface);
+  border-radius: var(--r-card);
+  padding: 14px;
+  border: 1px solid var(--border);
+  box-shadow: var(--shadow-card);
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  min-height: calc(100vh - 40px);
+}
+@supports (corner-shape: squircle) { .left-rail, .t-card { corner-shape: squircle; } }
+
+.rail-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 4px; }
+.rail-brand { display: flex; align-items: center; gap: 10px; font-weight: 700; min-width: 0; }
+.mark {
+  width: 34px;
+  height: 34px;
+  border-radius: 12px;
+  background: var(--pill-bg);
+  color: var(--pill-ink);
+  display: grid;
+  place-items: center;
+  font-family: var(--font-mono);
+  font-size: 12px;
+  font-weight: 700;
+  flex: none;
+}
+.collapse-btn {
+  width: 32px;
+  height: 32px;
+  border-radius: 10px;
+  background: var(--well);
+  color: var(--ink-2);
+  display: grid;
+  place-items: center;
+  flex: none;
+}
+.app-frame.collapsed .hide-when-slim { display: none; }
+.app-frame.collapsed .rail-head { flex-direction: column; }
+
+.rail-nav { display: grid; gap: 6px; }
+.rail-btn {
+  height: 44px;
+  padding: 0 12px;
+  border-radius: 16px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  color: var(--ink-2);
+  font-weight: 500;
+  transition: background 180ms var(--ease), color 180ms ease;
+}
+.app-frame.collapsed .rail-btn { justify-content: center; padding: 0; }
+.rail-btn:hover { background: var(--well); color: var(--ink-1); }
+.rail-btn.active { background: var(--pill-bg); color: var(--pill-ink); font-weight: 600; }
+.rail-btn .left-part { display: inline-flex; align-items: center; gap: 10px; min-width: 0; }
+.rail-count { font-family: var(--font-mono); font-size: 11px; opacity: 0.72; }
+
+/* Obsidian Status Tile pinned to bottom of Left Sidebar */
+.rail-foot { margin-top: auto; display: grid; gap: 10px; }
+.rail-obsidian {
+  background: var(--tile-dark);
+  color: #F4F7FF;
+  border-radius: 18px;
+  padding: 14px;
+  display: grid;
+  gap: 8px;
+}
+.rail-obsidian small { font-size: 12px; color: rgba(244, 247, 255, 0.68); }
+.rail-obsidian strong { font-family: var(--font-mono); font-size: 20px; }
+.mini-bar { height: 6px; border-radius: 999px; background: rgba(255, 255, 255, 0.14); overflow: hidden; }
+.mini-bar i { display: block; width: 78%; height: 100%; border-radius: 999px; background: #609BFF; }
+
+.theme-btn {
+  height: 40px;
+  border-radius: 14px;
+  background: var(--well);
+  color: var(--ink-1);
+  font-size: 13px;
+  font-weight: 500;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+}
+
+/* Main Tactile Card Canvas */
+.main-stage { display: grid; gap: 20px; min-width: 0; }
+.main-head {
+  background: var(--surface);
+  border-radius: var(--r-card);
+  padding: 20px 24px;
+  border: 1px solid var(--border);
+  box-shadow: var(--shadow-card);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+.main-head h1 { font-size: 24px; font-weight: 700; letter-spacing: -0.02em; }
+.main-head p { color: var(--ink-2); margin-top: 2px; font-size: 13px; }
+.head-pills { display: flex; gap: 8px; flex-wrap: wrap; }
+.chip {
+  height: 34px;
+  padding: 0 14px;
+  border-radius: 9999px;
+  background: var(--well);
+  color: var(--ink-2);
+  font-size: 13px;
+  font-weight: 500;
+}
+.chip.on { background: var(--pill-bg); color: var(--pill-ink); font-weight: 600; }
+
+.cards-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px; }
+.t-card {
+  background: var(--surface);
+  border-radius: var(--r-card);
+  padding: var(--pad-card);
+  border: 1px solid var(--border);
+  box-shadow: var(--shadow-card);
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  transition: transform 240ms var(--ease);
+}
+.t-card:hover { transform: translateY(-4px); }
+.t-card.span-2 { grid-column: span 2; }
+.tile {
+  border-radius: var(--r-tile);
+  padding: 18px;
+  min-height: 158px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+}
+.tile.blue { background: var(--tile-blue); }
+.tile.sage { background: var(--tile-sage); }
+.tile.lav { background: var(--tile-lav); }
+.tile.sand { background: var(--tile-sand); }
+.tile.obsidian { background: var(--tile-dark); color: #F4F7FF; }
+
+.tile-top { display: flex; justify-content: space-between; align-items: center; font-size: 12px; opacity: 0.78; }
+.tile-num { font-family: var(--font-mono); font-size: 32px; font-weight: 700; letter-spacing: -0.02em; }
+.bars { display: flex; align-items: flex-end; gap: 8px; height: 74px; }
+.bars i { flex: 1; border-radius: 8px; background: rgba(43, 108, 228, 0.28); display: block; }
+.bars i.hi { background: var(--accent); }
+.tile.obsidian .bars i { background: rgba(255, 255, 255, 0.16); }
+.tile.obsidian .bars i.hi { background: #609BFF; }
+
+.card-body { padding: 2px 8px 6px; display: grid; gap: 4px; }
+.card-body h2 { font-size: 16px; font-weight: 700; }
+.card-body p { font-size: 13px; color: var(--ink-2); }
+
+@media (max-width: 1020px) {
+  .cards-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .t-card.span-2 { grid-column: span 2; }
+}
+@media (max-width: 760px) {
+  .app-frame, .app-frame.collapsed { grid-template-columns: minmax(0, 1fr); }
+  .left-rail { position: static; min-height: auto; }
+  .rail-nav { display: flex; overflow-x: auto; scrollbar-width: none; max-width: 100%; }
+  .rail-btn { white-space: nowrap; flex: none; }
+  .rail-obsidian { display: none; }
+  .cards-grid { grid-template-columns: 1fr; }
+  .t-card.span-2 { grid-column: span 1; }
+}
+</style>
+</head>
+<body>
+<div class="aura-bg" aria-hidden="true"><div class="aura a1"></div><div class="aura a2"></div><div class="aura a3"></div></div>
+
+<div class="app-frame" id="appFrame">
+  <aside class="left-rail">
+    <div class="rail-head">
+      <div class="rail-brand">
+        <span class="mark">12</span>
+        <span class="hide-when-slim">左栏暖纸台</span>
+      </div>
+      <button type="button" class="collapse-btn" id="collapseBtn" title="收起/展开侧栏" aria-label="收起或展开左侧导航">
+        <svg class="i" viewBox="0 0 24 24"><path d="M15 18l-6-6 6-6"/></svg>
+      </button>
+    </div>
+
+    <nav class="rail-nav" id="railNav">
+      <button type="button" class="rail-btn active" data-sec="overview">
+        <span class="left-part"><svg class="i" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="2"/><rect x="14" y="3" width="7" height="7" rx="2"/><rect x="3" y="14" width="7" height="7" rx="2"/><rect x="14" y="14" width="7" height="7" rx="2"/></svg><span class="hide-when-slim">卡片总览</span></span>
+        <span class="rail-count hide-when-slim">05</span>
+      </button>
+      <button type="button" class="rail-btn" data-sec="design">
+        <span class="left-part"><svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg><span class="hide-when-slim">组件资产</span></span>
+        <span class="rail-count hide-when-slim">03</span>
+      </button>
+      <button type="button" class="rail-btn" data-sec="data">
+        <span class="left-part"><svg class="i" viewBox="0 0 24 24"><path d="M4 19h16M7 16V9m5 7V5m5 11v-5"/></svg><span class="hide-when-slim">指标洞察</span></span>
+        <span class="rail-count hide-when-slim">02</span>
+      </button>
+      <button type="button" class="rail-btn" data-sec="team">
+        <span class="left-part"><svg class="i" viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/></svg><span class="hide-when-slim">协作空间</span></span>
+        <span class="rail-count hide-when-slim">02</span>
+      </button>
+    </nav>
+
+    <div class="rail-foot">
+      <div class="rail-obsidian hide-when-slim">
+        <small>今日算力配额</small>
+        <strong>78% 充裕</strong>
+        <div class="mini-bar"><i></i></div>
+      </div>
+      <button type="button" class="theme-btn" id="themeBtn">
+        <svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2"/></svg>
+        <span class="hide-when-slim" id="themeLbl">切换暗夜玻璃</span>
+      </button>
+    </div>
+  </aside>
+
+  <main class="main-stage">
+    <header class="main-head">
+      <div>
+        <h1 id="stageTitle">左侧悬浮导航 · 卡片总览</h1>
+        <p>左侧 248px 独立悬浮圆角导航卡支持一键收起为图标轨，右侧专注展现同心触感大卡片。</p>
+      </div>
+      <div class="head-pills" id="sortPills">
+        <button type="button" class="chip on" data-sort="all">全部色调</button>
+        <button type="button" class="chip" data-sort="dark">仅深海重点</button>
+      </div>
+    </header>
+
+    <section class="cards-grid" id="cardsGrid"></section>
+  </main>
+</div>
+
+<script>
+const DATA = [
+  { sec: 'design', tone: 'blue', span: 2, num: '96.8%', title: '同心卡片设计系统趋势', desc: '28px 外卡配合 12px 垫距与 16px 内窗，视觉连续且无锐角打架。', bars: [48, 62, 74, 82, 76, 94, 88] },
+  { sec: 'data', tone: 'obsidian', span: 1, num: '412 ms', title: '深海黑核心延迟卡', desc: '关键运行指标用深海黑锚定焦点，与浅彩形成画册级节律。', bars: [70, 62, 56, 48, 42] },
+  { sec: 'design', tone: 'sage', span: 1, num: '28 个', title: '已封装可复用组件', desc: '涵盖按钮、滑块、弹窗与暖纸表格。', bars: [50, 64, 72, 86, 90] },
+  { sec: 'team', tone: 'lav', span: 1, num: '12 轮', title: '本周实机视觉验收', desc: '桌面与手机双端截图零横向溢出。', bars: [44, 58, 70, 80, 92] },
+  { sec: 'team', tone: 'sand', span: 1, num: '100%', title: '文档与提示词同步', desc: '每套设计改动自动回写 Codex 规范。', bars: [60, 74, 82, 88, 96] }
+];
+let curSec = 'overview';
+let curSort = 'all';
+
+function render() {
+  const rows = DATA.filter(d => (curSec === 'overview' || d.sec === curSec) && (curSort === 'all' || d.tone === 'obsidian'));
+  document.getElementById('cardsGrid').innerHTML = rows.map(c => `
+    <article class="t-card ${c.span === 2 && curSec === 'overview' && curSort === 'all' ? 'span-2' : ''}">
+      <div class="tile ${c.tone}">
+        <div class="tile-top"><span>${c.title}</span><span>实时</span></div>
+        <div class="tile-num">${c.num}</div>
+        <div class="bars">${c.bars.map((h, i) => `<i style="height:${h}%" class="${i === c.bars.length - 1 ? 'hi' : ''}"></i>`).join('')}</div>
+      </div>
+      <div class="card-body"><h2>${c.title}</h2><p>${c.desc}</p></div>
+    </article>
+  `).join('');
+}
+
+document.querySelectorAll('#railNav .rail-btn').forEach(btn => {
+  btn.addEventListener('click', () => {
+    curSec = btn.dataset.sec;
+    document.querySelectorAll('#railNav .rail-btn').forEach(b => b.classList.toggle('active', b === btn));
+    const names = { overview: '左侧悬浮导航 · 卡片总览', design: '组件资产卡片', data: '指标洞察卡片', team: '协作空间卡片' };
+    document.getElementById('stageTitle').textContent = names[curSec];
+    render();
+  });
+});
+
+document.querySelectorAll('#sortPills .chip').forEach(btn => {
+  btn.addEventListener('click', () => {
+    curSort = btn.dataset.sort;
+    document.querySelectorAll('#sortPills .chip').forEach(b => b.classList.toggle('on', b === btn));
+    render();
+  });
+});
+
+document.getElementById('collapseBtn').addEventListener('click', () => {
+  document.getElementById('appFrame').classList.toggle('collapsed');
+});
+
+document.getElementById('themeBtn').addEventListener('click', () => {
+  const dark = document.documentElement.dataset.theme === 'dark';
+  document.documentElement.dataset.theme = dark ? 'light' : 'dark';
+  document.getElementById('themeLbl').textContent = dark ? '切换暗夜玻璃' : '切回暖纸浅色';
+});
+
+render();
+</script>
+</body>
+</html>

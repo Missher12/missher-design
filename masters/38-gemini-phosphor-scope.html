@@ -1,0 +1,216 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>荧光示波器与电子管实验室 · Phosphor Oscilloscope Lab</title>
+<style>
+:root {
+  --case: #181B18;
+  --crt: #06110A;
+  --phos: #3CFF7B;
+  --phos-dim: rgba(60, 255, 123, 0.28);
+  --grid: rgba(60, 255, 123, 0.13);
+  --ink: #D8FFE5;
+  --muted: #76A888;
+  --mono: ui-monospace, "SF Mono", "JetBrains Mono", Menlo, monospace;
+}
+body[data-tube="amber"] {
+  --crt: #120C05;
+  --phos: #FFB830;
+  --phos-dim: rgba(255, 184, 48, 0.30);
+  --grid: rgba(255, 184, 48, 0.14);
+  --ink: #FFF1D6;
+  --muted: #B39058;
+}
+* { box-sizing: border-box; margin: 0; }
+body {
+  font-family: var(--mono);
+  background: #0F1110;
+  color: var(--ink);
+  min-height: 100vh;
+  padding: 24px clamp(14px, 3vw, 34px) 52px;
+  overflow-x: clip;
+  font-variant-numeric: tabular-nums;
+}
+button { font: inherit; color: inherit; border: 0; background: none; cursor: pointer; }
+
+.lab {
+  max-width: 1180px; margin: 0 auto;
+  background: var(--case);
+  border: 2px solid #2B302C;
+  border-radius: 24px;
+  padding: 20px;
+  box-shadow: inset 0 2px 0 rgba(255,255,255,0.06), 0 28px 60px rgba(0,0,0,0.68);
+  display: grid; gap: 18px;
+}
+.lab-head { display: flex; justify-content: space-between; align-items: center; gap: 14px; flex-wrap: wrap; }
+.lab-head h1 { font-size: 16px; letter-spacing: 0.06em; color: var(--phos); text-shadow: 0 0 10px var(--phos-dim); }
+.lab-head small { display: block; font-size: 11.5px; color: var(--muted); margin-top: 2px; }
+
+.tube-tabs { display: flex; gap: 8px; flex-wrap: wrap; }
+.t-btn {
+  height: 32px; padding: 0 14px; border-radius: 8px;
+  background: #101311; border: 1px solid #303732; font-size: 12px; color: var(--muted);
+}
+.t-btn.active { border-color: var(--phos); color: var(--phos); box-shadow: 0 0 12px var(--phos-dim); }
+
+.scope-grid { display: grid; grid-template-columns: minmax(0, 1.45fr) minmax(0, 0.75fr); gap: 18px; }
+.crt-frame {
+  background: #0D0F0D; border-radius: 20px; padding: 12px;
+  border: 1px solid #2A302B;
+  box-shadow: inset 0 4px 16px rgba(0,0,0,0.85);
+}
+.crt-screen {
+  position: relative;
+  border-radius: 14px;
+  background-color: var(--crt);
+  background-image:
+    linear-gradient(var(--grid) 1px, transparent 1px),
+    linear-gradient(90deg, var(--grid) 1px, transparent 1px);
+  background-size: 40px 40px;
+  border: 1px solid var(--phos-dim);
+  padding: 14px;
+  overflow: hidden;
+}
+.crt-screen::after {
+  content: "";
+  position: absolute; inset: 0; pointer-events: none;
+  background: repeating-linear-gradient(0deg, transparent, transparent 2px, rgba(0,0,0,0.22) 2px, rgba(0,0,0,0.22) 4px);
+}
+canvas { width: 100%; height: 248px; display: block; position: relative; z-index: 1; }
+.crt-readouts {
+  display: flex; justify-content: space-between; gap: 10px; flex-wrap: wrap;
+  font-size: 11.5px; color: var(--phos); padding-top: 10px; position: relative; z-index: 2;
+}
+
+.ctrl-rack {
+  background: #121513; border: 1px solid #2B312C; border-radius: 18px; padding: 18px;
+  display: flex; flex-direction: column; justify-content: space-between; gap: 14px;
+}
+.sl-row { display: grid; gap: 6px; font-size: 12px; }
+.sl-row label { display: flex; justify-content: space-between; color: var(--muted); }
+.sl-row strong { color: var(--phos); }
+.sl-row input[type="range"] { width: 100%; accent-color: var(--phos); }
+
+.wave-btns { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
+.w-btn {
+  height: 32px; border-radius: 6px; background: #1A1F1C; border: 1px solid #2F3731; font-size: 11.5px; color: var(--muted);
+}
+.w-btn.active { border-color: var(--phos); color: var(--phos); background: rgba(60,255,123,0.08); }
+
+.meter-row { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+.m-box { background: #111412; border: 1px solid #2A302B; border-radius: 12px; padding: 12px 14px; }
+.m-box small { display: block; font-size: 10.5px; color: var(--muted); }
+.m-box strong { display: block; margin-top: 4px; font-size: 19px; color: var(--phos); text-shadow: 0 0 8px var(--phos-dim); }
+
+@media (max-width: 920px) { .scope-grid { grid-template-columns: 1fr; } }
+@media (max-width: 560px) { .meter-row { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body data-tube="green">
+<main class="lab">
+  <header class="lab-head">
+    <div>
+      <h1>OSC-74 · PHOSPHOR SIGNAL LAB</h1>
+      <small>荧光余晖 CRT 示波屏 × 实时动态波形渲染 × 极客信号实验台</small>
+    </div>
+    <div class="tube-tabs" id="tubeTabs">
+      <button type="button" class="t-btn active" data-t="green">P31 荧光绿管</button>
+      <button type="button" class="t-btn" data-t="amber">P3 琥珀暖管</button>
+    </div>
+  </header>
+
+  <section class="scope-grid">
+    <div class="crt-frame">
+      <div class="crt-screen">
+        <canvas id="scopeCanvas" width="760" height="248"></canvas>
+        <div class="crt-readouts">
+          <span id="rdWave">WAVE: SINE</span>
+          <span id="rdFreq">FREQ: 2.40 kHz</span>
+          <span id="rdAmp">VPP: 4.80 V</span>
+          <span>TIME/DIV: 200 µs</span>
+        </div>
+      </div>
+    </div>
+
+    <aside class="ctrl-rack">
+      <div style="font-size:12px;color:var(--phos);">OSCILLATOR CONTROLS</div>
+      <div class="wave-btns" id="waveBtns">
+        <button type="button" class="w-btn active" data-w="sine">正弦波</button>
+        <button type="button" class="w-btn" data-w="square">方波</button>
+        <button type="button" class="w-btn" data-w="mod">调幅波</button>
+      </div>
+      <div class="sl-row">
+        <label><span>FREQUENCY</span><strong id="vFreq">2.40 kHz</strong></label>
+        <input type="range" id="slFreq" min="1" max="8" step="0.2" value="2.4">
+      </div>
+      <div class="sl-row">
+        <label><span>AMPLITUDE</span><strong id="vAmp">72%</strong></label>
+        <input type="range" id="slAmp" min="20" max="95" value="72">
+      </div>
+      <div style="font-size:11px;color:var(--muted);line-height:1.55;">
+        提示：Canvas 实时以 60fps 渲染真实磷光辉光，极适合音频合成器、协议分析器与硬件监控面板。
+      </div>
+    </aside>
+  </section>
+
+  <section class="meter-row">
+    <div class="m-box"><small>SIGNAL NOISE RATIO</small><strong>94.6 dB</strong></div>
+    <div class="m-box"><small>PHASE LOCK JITTER</small><strong>0.012 ps</strong></div>
+    <div class="m-box"><small>TUBE BIAS TEMP</small><strong>52.4 °C</strong></div>
+  </section>
+</main>
+
+<script>
+const cv = document.getElementById('scopeCanvas');
+const ctx = cv.getContext('2d');
+let wave = 'sine', freq = 2.4, amp = 72, phase = 0;
+
+function draw() {
+  const w = cv.width, h = cv.height;
+  ctx.clearRect(0, 0, w, h);
+  const col = getComputedStyle(document.body).getPropertyValue('--phos').trim() || '#3CFF7B';
+  ctx.strokeStyle = col;
+  ctx.lineWidth = 2.4;
+  ctx.shadowColor = col;
+  ctx.shadowBlur = 12;
+  ctx.beginPath();
+  for (let x = 0; x <= w; x += 3) {
+    const t = (x / w) * Math.PI * 2 * freq + phase;
+    let yVal = Math.sin(t);
+    if (wave === 'square') yVal = Math.sin(t) >= 0 ? 0.85 : -0.85;
+    if (wave === 'mod') yVal = Math.sin(t * 2.2) * Math.cos(t * 0.35);
+    const y = h / 2 - yVal * (h * 0.40 * (amp / 100));
+    if (x === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+  }
+  ctx.stroke();
+  phase += 0.045;
+  requestAnimationFrame(draw);
+}
+draw();
+
+document.getElementById('tubeTabs').addEventListener('click', e => {
+  const b = e.target.closest('.t-btn'); if (!b) return;
+  document.body.dataset.tube = b.dataset.t;
+  document.querySelectorAll('.t-btn').forEach(x => x.classList.toggle('active', x === b));
+});
+document.getElementById('waveBtns').addEventListener('click', e => {
+  const b = e.target.closest('.w-btn'); if (!b) return;
+  wave = b.dataset.w;
+  document.querySelectorAll('.w-btn').forEach(x => x.classList.toggle('active', x === b));
+  document.getElementById('rdWave').textContent = `WAVE: ${wave.toUpperCase()}`;
+});
+document.getElementById('slFreq').addEventListener('input', e => {
+  freq = Number(e.target.value);
+  document.getElementById('vFreq').textContent = `${freq.toFixed(2)} kHz`;
+  document.getElementById('rdFreq').textContent = `FREQ: ${freq.toFixed(2)} kHz`;
+});
+document.getElementById('slAmp').addEventListener('input', e => {
+  amp = Number(e.target.value);
+  document.getElementById('vAmp').textContent = `${amp}%`;
+  document.getElementById('rdAmp').textContent = `VPP: ${(amp * 0.066).toFixed(2)} V`;
+});
+</script>
+</body>
+</html>
