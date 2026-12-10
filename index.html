@@ -11,12 +11,15 @@ try {
 } catch (_) {}
 </script>
 <title>UI/UX 旗舰母版、看板与交互组件库</title>
+<meta name="description" content="母版、整页实景、组件与配色规范放在同一套秩序里，本地托管的 UI/UX 旗舰母版、看板与交互组件库。">
+<meta property="og:title" content="UI/UX 旗舰母版、看板与交互组件库">
+<meta property="og:description" content="母版、整页实景、组件与配色规范放在同一套秩序里，本地托管的 UI/UX 旗舰母版、看板与交互组件库。">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;500;600;700&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
 <noscript><link href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;500;600;700&display=swap" rel="stylesheet"></noscript>
 <link rel="stylesheet" href="./styles.css?v=20261209b">
-<link rel="stylesheet" href="./v3.css?v=20261209b">
+<link rel="stylesheet" href="./v3.css?v=20261209c">
 </head>
 <body>
 
@@ -70,7 +73,7 @@ try {
         <button type="button" class="hero-btn" id="heroShowcaseBtn">看整页实景</button>
       </div>
       <dl class="hero-stats">
-        <div><dt id="heroStatMasters">54</dt><dd>原创母版</dd></div>
+        <div><dt id="heroStatMasters">59</dt><dd>原创母版</dd></div>
         <div><dt id="heroStatShowcase">141</dt><dd>整页实景</dd></div>
         <div><dt>204</dt><dd>组件与动效</dd></div>
         <div><dt>420</dt><dd>配色方案</dd></div>
@@ -189,15 +192,15 @@ try {
     <!-- Contextual True-Round Category Pills for Active Channel -->
     <div class="filter-row" id="masterFilterRow">
       <div class="cat-pills" id="catPills" role="tablist" aria-label="按场景筛选母版">
-        <button type="button" class="cat-btn active" data-cat="all">全部母版 (196)</button>
+        <button type="button" class="cat-btn active" data-cat="all">全部母版 (200)</button>
         <button type="button" class="cat-btn" data-cat="showcase-all">整页实景 (141)</button>
-        <button type="button" class="cat-btn" data-cat="curated">原创交互 (55)</button>
+        <button type="button" class="cat-btn" data-cat="curated">原创交互 (59)</button>
         <button type="button" class="cat-btn" data-cat="blue-white">蓝白液态与纯净 (18)</button>
-        <button type="button" class="cat-btn" data-cat="gemini-original">原创旗舰 (29)</button>
-        <button type="button" class="cat-btn" data-cat="dashboard">数据与中台看板 (22)</button>
+        <button type="button" class="cat-btn" data-cat="gemini-original">原创旗舰 (33)</button>
+        <button type="button" class="cat-btn" data-cat="dashboard">数据与中台看板 (26)</button>
         <button type="button" class="cat-btn" data-cat="tactile-layout">暖纸导航布局 (8)</button>
         <button type="button" class="cat-btn" data-cat="acg">游戏与潮酷视觉 (5)</button>
-        <button type="button" class="cat-btn" data-cat="dark">暗黑与液态玻璃 (10)</button>
+        <button type="button" class="cat-btn" data-cat="dark">暗黑与液态玻璃 (11)</button>
       </div>
       <div class="cat-pills sub-pills" id="showcaseCatPills" hidden>
         <button type="button" class="cat-btn active" data-scat="all">全部灵感 (141)</button>
@@ -211,8 +214,9 @@ try {
 
     <div class="filter-row" id="dbFilterRow" hidden>
       <div class="cat-pills" id="dbCatPills" role="tablist" aria-label="筛选看板与积木">
-        <button type="button" class="cat-btn active" data-dbcat="masters-only">完整看板母版 (22)</button>
-        <button type="button" class="cat-btn" data-dbcat="blocks-all">可拼装积木 (24)</button>
+        <button type="button" class="cat-btn active" data-dbcat="masters-only">完整看板母版 (26)</button>
+        <button type="button" class="cat-btn" data-dbcat="blocks-all">可拼装积木 (30)</button>
+        <button type="button" class="cat-btn" data-dbcat="db-ai-commerce">AI 算力与业务转化 (6)</button>
         <button type="button" class="cat-btn" data-dbcat="db-metrics">核心指标与统计 (6)</button>
         <button type="button" class="cat-btn" data-dbcat="db-tables">数据表格与筛选 (6)</button>
         <button type="button" class="cat-btn" data-dbcat="db-ops">协作审批与运维 (6)</button>
@@ -445,12 +449,16 @@ try {
 <script>
 (function () {
   var setText = function (id, v) { var el = document.getElementById(id); if (el && v) el.textContent = v; };
-  try {
-    var masters = (window.GEMINI_DESIGN_STYLES || []).length;
-    var shows = (window.OILOIL_WORKS || []).length;
-    setText('heroStatMasters', masters || 54);
-    setText('heroStatShowcase', shows || 141);
-  } catch (e) {}
+  var syncStats = function () {
+    try {
+      var masters = (window.GEMINI_DESIGN_STYLES || []).length;
+      var shows = (window.OILOIL_WORKS || []).length;
+      setText('heroStatMasters', masters || 59);
+      setText('heroStatShowcase', shows || 141);
+    } catch (e) {}
+  };
+  document.addEventListener('DOMContentLoaded', syncStats);
+  syncStats();
   var go = function (sel) { var el = document.querySelector(sel); if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' }); };
   var b1 = document.getElementById('heroBrowseBtn');
   if (b1) b1.addEventListener('click', function () {
@@ -526,14 +534,14 @@ try {
   }
 })();
 </script>
-<script src="./data/styles-catalog.js?v=20261208i"></script>
-<script src="./data/covers.js?v=20261208i"></script>
+<script src="./data/styles-catalog.js?v=20261209c"></script>
+<script src="./data/covers.js?v=20261209c"></script>
 <script src="./data/oiloil-works.js?v=20261208f"></script>
-<script src="./data/dashboard-blocks.js?v=20261207n"></script>
+<script src="./data/dashboard-blocks.js?v=20261209c"></script>
 <script src="./data/douyin-40-styles.js?v=20261207n"></script>
 <script src="./data/components-catalog.js?v=20261207n"></script>
 <script src="./data/color-palettes.js?v=20261208i"></script>
 <script src="./data/ecosystem-resources.js?v=20261208i"></script>
-<script src="./app.js?v=20261209b"></script>
+<script src="./app.js?v=20261209c"></script>
 </body>
 </html>

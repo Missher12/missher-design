@@ -1,0 +1,1289 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>59 · 瓷白晴青 跨境电商运营与履约看板 — Commerce Pulse Workbench</title>
+  <style>
+    :root {
+      --font-ui: -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", "Noto Sans SC", "Source Han Sans SC", Arial, sans-serif;
+      --bg-canvas: #F5F8FA;
+      --bg-surface: #FFFFFF;
+      --bg-subtle: #EDF3F6;
+      --bg-hover: #F2F7F9;
+      --ink-primary: #0F172A;
+      --ink-secondary: #475569;
+      --ink-muted: #64748B;
+      --line-soft: #E2EBF0;
+      --line-strong: #CBD8E0;
+      --teal-600: #0D9488;
+      --teal-700: #0F766E;
+      --teal-50: #F0FDFA;
+      --teal-100: #CCFBF1;
+      --coral-600: #EA580C;
+      --coral-50: #FFF7ED;
+      --amber-600: #D97706;
+      --emerald-600: #059669;
+      --radius-lg: 20px;
+      --radius-md: 12px;
+      --radius-sm: 8px;
+      --shadow-card: 0 1px 2px rgba(15, 23, 42, 0.04), 0 8px 24px -16px rgba(15, 23, 42, 0.12);
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: var(--bg-canvas);
+      color: var(--ink-primary);
+      font-family: var(--font-ui);
+      -webkit-font-smoothing: antialiased;
+      line-height: 1.5;
+      overflow-x: hidden;
+    }
+
+    button, input, select, textarea {
+      font-family: var(--font-ui);
+    }
+
+    .numeric-text,
+    .stat-number,
+    .table-number,
+    .order-number,
+    .date-number {
+      font-family: var(--font-ui);
+      font-variant-numeric: lining-nums tabular-nums;
+      font-feature-settings: "zero" 0;
+    }
+
+    .app-shell {
+      display: grid;
+      grid-template-columns: 244px minmax(0, 1fr);
+      min-height: 100vh;
+    }
+
+    /* Sidebar */
+    .sidebar {
+      background: var(--bg-surface);
+      border-right: 1px solid var(--line-soft);
+      padding: 24px 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 24px;
+      position: sticky;
+      top: 0;
+      height: 100vh;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 4px 6px;
+    }
+
+    .brand-mark {
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      background: linear-gradient(135deg, #0D9488 0%, #0F766E 100%);
+      display: grid;
+      place-items: center;
+      color: #FFFFFF;
+      flex-shrink: 0;
+    }
+
+    .brand-name {
+      font-size: 15px;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+      color: var(--ink-primary);
+    }
+
+    .brand-sub {
+      font-size: 12px;
+      color: var(--ink-muted);
+      margin-top: 1px;
+    }
+
+    .nav-section-title {
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--ink-muted);
+      padding: 0 10px 8px;
+      letter-spacing: 0.04em;
+    }
+
+    .nav-list {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .nav-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 9px 12px;
+      border-radius: 10px;
+      border: none;
+      background: transparent;
+      color: var(--ink-secondary);
+      font-size: 13.5px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: background 0.16s ease, color 0.16s ease;
+      text-align: left;
+    }
+
+    .nav-item:hover {
+      background: var(--bg-hover);
+      color: var(--ink-primary);
+    }
+
+    .nav-item.active {
+      background: var(--teal-50);
+      color: var(--teal-700);
+      font-weight: 600;
+    }
+
+    .nav-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .nav-count {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--ink-muted);
+    }
+
+    .nav-item.active .nav-count {
+      color: var(--teal-700);
+    }
+
+    .warehouse-box {
+      margin-top: auto;
+      padding: 14px;
+      border-radius: 14px;
+      background: var(--bg-canvas);
+      border: 1px solid var(--line-soft);
+    }
+
+    .warehouse-title {
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--ink-primary);
+      margin-bottom: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .warehouse-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 12px;
+      color: var(--ink-secondary);
+      padding: 5px 0;
+    }
+
+    .warehouse-bar {
+      height: 5px;
+      border-radius: 99px;
+      background: #DCE7ED;
+      overflow: hidden;
+      margin-bottom: 8px;
+    }
+
+    .warehouse-fill {
+      height: 100%;
+      border-radius: 99px;
+      background: var(--teal-600);
+    }
+
+    /* Main Content */
+    .main {
+      padding: 24px 32px 48px;
+      max-width: 1360px;
+      width: 100%;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+
+    .topbar {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+
+    .page-title {
+      margin: 0;
+      font-size: clamp(22px, 2.2vw, 28px);
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      color: var(--ink-primary);
+    }
+
+    .page-desc {
+      margin: 4px 0 0;
+      font-size: 13.5px;
+      color: var(--ink-secondary);
+    }
+
+    .topbar-controls {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .segmented {
+      display: inline-flex;
+      background: var(--bg-surface);
+      border: 1px solid var(--line-soft);
+      border-radius: 12px;
+      padding: 4px;
+      gap: 2px;
+    }
+
+    .seg-btn {
+      border: none;
+      background: transparent;
+      color: var(--ink-secondary);
+      padding: 7px 14px;
+      border-radius: 8px;
+      font-size: 13px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: background 0.16s ease, color 0.16s ease;
+    }
+
+    .seg-btn:hover {
+      color: var(--ink-primary);
+    }
+
+    .seg-btn.active {
+      background: var(--teal-600);
+      color: #FFFFFF;
+      font-weight: 600;
+    }
+
+    .btn-primary {
+      border: none;
+      background: var(--ink-primary);
+      color: #FFFFFF;
+      padding: 10px 16px;
+      border-radius: 10px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      transition: transform 0.14s ease, background 0.16s ease;
+    }
+
+    .btn-primary:hover {
+      background: #1E293B;
+    }
+
+    .btn-primary:active {
+      transform: translateY(1px);
+    }
+
+    /* KPI Strip */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 16px;
+    }
+
+    .card {
+      background: var(--bg-surface);
+      border: 1px solid var(--line-soft);
+      border-radius: var(--radius-lg);
+      padding: 20px 22px;
+      box-shadow: var(--shadow-card);
+    }
+
+    .kpi-label {
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--ink-secondary);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .kpi-value {
+      font-size: clamp(24px, 2.2vw, 30px);
+      font-weight: 700;
+      letter-spacing: -0.025em;
+      color: var(--ink-primary);
+      margin: 10px 0 8px;
+      line-height: 1.15;
+    }
+
+    .kpi-meta {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 12.5px;
+      color: var(--ink-muted);
+    }
+
+    .delta-up {
+      color: var(--emerald-600);
+      font-weight: 600;
+    }
+
+    .delta-warn {
+      color: var(--coral-600);
+      font-weight: 600;
+    }
+
+    /* Middle Analytics Grid */
+    .analytics-grid {
+      display: grid;
+      grid-template-columns: 1.35fr 1fr;
+      gap: 16px;
+    }
+
+    .card-head {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+
+    .card-title {
+      margin: 0;
+      font-size: 16px;
+      font-weight: 700;
+      color: var(--ink-primary);
+      letter-spacing: -0.01em;
+    }
+
+    .card-sub {
+      margin: 3px 0 0;
+      font-size: 12.5px;
+      color: var(--ink-muted);
+    }
+
+    .metric-summary-inline {
+      text-align: right;
+    }
+
+    .metric-summary-inline strong {
+      display: block;
+      font-size: 20px;
+      color: var(--teal-700);
+      line-height: 1.1;
+    }
+
+    .metric-summary-inline span {
+      font-size: 12px;
+      color: var(--ink-muted);
+    }
+
+    /* Funnel Visual */
+    .funnel-list {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .funnel-step {
+      display: grid;
+      grid-template-columns: 112px minmax(0, 1fr) 92px;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .funnel-name {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--ink-primary);
+    }
+
+    .funnel-sub {
+      font-size: 11.5px;
+      color: var(--ink-muted);
+      margin-top: 2px;
+    }
+
+    .funnel-track {
+      height: 30px;
+      border-radius: 9px;
+      background: var(--bg-subtle);
+      overflow: hidden;
+      position: relative;
+      display: flex;
+      align-items: center;
+    }
+
+    .funnel-fill {
+      height: 100%;
+      border-radius: 9px;
+      background: linear-gradient(90deg, #0D9488 0%, #14B8A6 100%);
+      transition: width 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      padding-right: 10px;
+      color: #FFFFFF;
+      font-size: 12px;
+      font-weight: 600;
+      min-width: 52px;
+    }
+
+    .funnel-rate {
+      text-align: right;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--ink-primary);
+    }
+
+    .funnel-drop {
+      display: block;
+      font-size: 11.5px;
+      font-weight: 500;
+      color: var(--ink-muted);
+    }
+
+    /* Category Mix */
+    .mix-list {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .mix-item {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .mix-head {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      font-size: 13px;
+    }
+
+    .mix-name {
+      font-weight: 600;
+      color: var(--ink-primary);
+    }
+
+    .mix-val {
+      color: var(--ink-secondary);
+      font-weight: 600;
+    }
+
+    .mix-bar {
+      height: 8px;
+      border-radius: 99px;
+      background: var(--bg-subtle);
+      overflow: hidden;
+    }
+
+    .mix-fill {
+      height: 100%;
+      border-radius: 99px;
+      transition: width 0.35s ease;
+    }
+
+    .sla-strip {
+      margin-top: 18px;
+      padding-top: 16px;
+      border-top: 1px solid var(--line-soft);
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 10px;
+    }
+
+    .sla-cell {
+      padding: 10px 12px;
+      border-radius: 12px;
+      background: var(--bg-canvas);
+    }
+
+    .sla-cell-label {
+      font-size: 11.5px;
+      color: var(--ink-muted);
+    }
+
+    .sla-cell-val {
+      font-size: 16px;
+      font-weight: 700;
+      color: var(--ink-primary);
+      margin-top: 2px;
+    }
+
+    /* Inventory & Fulfillment Table */
+    .table-toolbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-bottom: 16px;
+    }
+
+    .filter-tabs {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .filter-btn {
+      border: 1px solid var(--line-soft);
+      background: var(--bg-surface);
+      color: var(--ink-secondary);
+      padding: 6px 12px;
+      border-radius: 8px;
+      font-size: 12.5px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .filter-btn:hover {
+      border-color: var(--line-strong);
+      color: var(--ink-primary);
+    }
+
+    .filter-btn.active {
+      background: var(--teal-50);
+      border-color: #99F6E4;
+      color: var(--teal-700);
+      font-weight: 600;
+    }
+
+    .search-input {
+      height: 36px;
+      width: 248px;
+      max-width: 100%;
+      border: 1px solid var(--line-strong);
+      border-radius: 9px;
+      padding: 0 12px;
+      font-size: 13px;
+      color: var(--ink-primary);
+      background: var(--bg-surface);
+      outline: none;
+    }
+
+    .search-input:focus {
+      border-color: var(--teal-600);
+      box-shadow: 0 0 0 3px rgba(13, 148, 136, 0.12);
+    }
+
+    .table-wrap {
+      width: 100%;
+      overflow-x: auto;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      min-width: 720px;
+    }
+
+    th {
+      text-align: left;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--ink-muted);
+      padding: 10px 12px;
+      border-bottom: 1px solid var(--line-soft);
+      white-space: nowrap;
+    }
+
+    td {
+      padding: 13px 12px;
+      font-size: 13.5px;
+      color: var(--ink-primary);
+      border-bottom: 1px solid var(--line-soft);
+      vertical-align: middle;
+    }
+
+    tbody tr:last-child td {
+      border-bottom: none;
+    }
+
+    tbody tr:hover {
+      background: var(--bg-hover);
+    }
+
+    .sku-title {
+      font-weight: 600;
+      color: var(--ink-primary);
+    }
+
+    .sku-code {
+      font-size: 12px;
+      color: var(--ink-muted);
+      margin-top: 2px;
+    }
+
+    .status-inline {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      font-size: 13px;
+      font-weight: 600;
+      white-space: nowrap;
+    }
+
+    .status-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      flex-shrink: 0;
+    }
+
+    .dot-urgent { background: var(--coral-600); }
+    .dot-transit { background: var(--amber-600); }
+    .dot-healthy { background: var(--emerald-600); }
+
+    .text-urgent { color: var(--coral-600); }
+    .text-transit { color: var(--amber-600); }
+    .text-healthy { color: var(--emerald-600); }
+
+    .action-btn {
+      border: 1px solid var(--line-strong);
+      background: var(--bg-surface);
+      color: var(--ink-primary);
+      padding: 6px 12px;
+      border-radius: 8px;
+      font-size: 12.5px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s ease;
+      white-space: nowrap;
+    }
+
+    .action-btn:hover {
+      border-color: var(--teal-600);
+      color: var(--teal-700);
+      background: var(--teal-50);
+    }
+
+    .action-btn.urgent {
+      background: var(--coral-600);
+      border-color: var(--coral-600);
+      color: #FFFFFF;
+    }
+
+    .action-btn.urgent:hover {
+      background: #C2410C;
+    }
+
+    .toast {
+      position: fixed;
+      right: 24px;
+      bottom: 24px;
+      background: var(--ink-primary);
+      color: #FFFFFF;
+      padding: 12px 16px;
+      border-radius: 12px;
+      font-size: 13px;
+      font-weight: 500;
+      box-shadow: 0 12px 30px rgba(15, 23, 42, 0.22);
+      opacity: 0;
+      transform: translateY(10px);
+      pointer-events: none;
+      transition: opacity 0.2s ease, transform 0.2s ease;
+      z-index: 40;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    /* Dialog */
+    dialog {
+      border: 1px solid var(--line-soft);
+      border-radius: 18px;
+      padding: 24px;
+      width: min(440px, calc(100vw - 32px));
+      box-shadow: 0 24px 60px rgba(15, 23, 42, 0.2);
+      color: var(--ink-primary);
+    }
+
+    dialog::backdrop {
+      background: rgba(15, 23, 42, 0.42);
+      backdrop-filter: blur(2px);
+    }
+
+    .dialog-title {
+      margin: 0 0 6px;
+      font-size: 18px;
+      font-weight: 700;
+    }
+
+    .dialog-sub {
+      margin: 0 0 18px;
+      font-size: 13px;
+      color: var(--ink-secondary);
+    }
+
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      margin-bottom: 14px;
+    }
+
+    .field label {
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--ink-secondary);
+    }
+
+    .field input, .field select {
+      height: 38px;
+      border: 1px solid var(--line-strong);
+      border-radius: 9px;
+      padding: 0 12px;
+      font-size: 13.5px;
+      color: var(--ink-primary);
+    }
+
+    .dialog-actions {
+      display: flex;
+      justify-content: flex-end;
+      gap: 10px;
+      margin-top: 20px;
+    }
+
+    .btn-ghost {
+      border: 1px solid var(--line-strong);
+      background: var(--bg-surface);
+      color: var(--ink-secondary);
+      padding: 9px 14px;
+      border-radius: 9px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    @media (max-width: 1120px) {
+      .app-shell { grid-template-columns: 1fr; }
+      .sidebar { display: none; }
+      .main { padding: 20px 18px 40px; }
+      .kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .analytics-grid { grid-template-columns: 1fr; }
+    }
+
+    @media (max-width: 640px) {
+      .kpi-grid { grid-template-columns: 1fr; }
+      .funnel-step { grid-template-columns: 92px minmax(0, 1fr) 74px; gap: 10px; }
+      .sla-strip { grid-template-columns: 1fr; }
+      .search-input { width: 100%; }
+      .segmented { width: 100%; overflow-x: auto; }
+      .seg-btn { flex: 1; white-space: nowrap; padding: 7px 10px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar" aria-label="导航栏">
+      <div class="brand">
+        <div class="brand-mark" aria-hidden="true">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"></path>
+            <line x1="3" y1="6" x2="21" y2="6"></line>
+            <path d="M16 10a4 4 0 0 1-8 0"></path>
+          </svg>
+        </div>
+        <div>
+          <div class="brand-name">青瓷履约台</div>
+          <div class="brand-sub">全球零售与仓配中枢</div>
+        </div>
+      </div>
+
+      <div>
+        <div class="nav-section-title">经营视图</div>
+        <nav class="nav-list">
+          <button type="button" class="nav-item active" data-channel-nav="all">
+            <span class="nav-left">全渠道经营总览</span>
+            <span class="nav-count numeric-text">100%</span>
+          </button>
+          <button type="button" class="nav-item" data-channel-nav="dtc">
+            <span class="nav-left">品牌独立站</span>
+            <span class="nav-count numeric-text">48%</span>
+          </button>
+          <button type="button" class="nav-item" data-channel-nav="apac">
+            <span class="nav-left">亚太旗舰仓</span>
+            <span class="nav-count numeric-text">31%</span>
+          </button>
+          <button type="button" class="nav-item" data-channel-nav="eu">
+            <span class="nav-left">欧洲保税站</span>
+            <span class="nav-count numeric-text">21%</span>
+          </button>
+        </nav>
+      </div>
+
+      <div class="warehouse-box">
+        <div class="warehouse-title">
+          <span>海外仓库容负荷</span>
+          <span class="numeric-text" style="color: var(--teal-700);">82%</span>
+        </div>
+        <div class="warehouse-row">
+          <span>东京成田枢纽</span>
+          <span class="numeric-text">86%</span>
+        </div>
+        <div class="warehouse-bar"><div class="warehouse-fill" style="width: 86%;"></div></div>
+        <div class="warehouse-row">
+          <span>鹿特丹保税仓</span>
+          <span class="numeric-text">74%</span>
+        </div>
+        <div class="warehouse-bar"><div class="warehouse-fill" style="width: 74%;"></div></div>
+        <div class="warehouse-row">
+          <span>洛杉矶西岸仓</span>
+          <span class="numeric-text">68%</span>
+        </div>
+        <div class="warehouse-bar" style="margin-bottom: 0;"><div class="warehouse-fill" style="width: 68%;"></div></div>
+      </div>
+    </aside>
+
+    <main class="main">
+      <header class="topbar">
+        <div>
+          <h1 class="page-title">跨境电商运营与履约看板</h1>
+          <p class="page-desc">实时追踪成交额、转化漏斗、热销类目与海外仓安全库存 · 周期 <span class="date-number">2026-06-01 至 2026-06-30</span></p>
+        </div>
+        <div class="topbar-controls">
+          <div class="segmented" role="tablist" aria-label="渠道切换">
+            <button type="button" class="seg-btn active" data-channel="all">全渠道</button>
+            <button type="button" class="seg-btn" data-channel="dtc">独立站</button>
+            <button type="button" class="seg-btn" data-channel="apac">亚太站</button>
+            <button type="button" class="seg-btn" data-channel="eu">欧洲站</button>
+          </div>
+          <button type="button" class="btn-primary" id="openRestockDialogBtn">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>
+            发起调拨单
+          </button>
+        </div>
+      </header>
+
+      <section class="kpi-grid" aria-label="核心经营指标">
+        <article class="card">
+          <div class="kpi-label"><span>净成交总额 (GMV)</span><span class="delta-up numeric-text" id="kpiGmvDelta">+18.4%</span></div>
+          <div class="kpi-value stat-number" id="kpiGmv">¥14,820,600</div>
+          <div class="kpi-meta"><span>目标完成率</span><span class="numeric-text" id="kpiGmvGoal">104.2%</span></div>
+        </article>
+        <article class="card">
+          <div class="kpi-label"><span>有效支付订单</span><span class="delta-up numeric-text" id="kpiOrdersDelta">+12.6%</span></div>
+          <div class="kpi-value stat-number" id="kpiOrders">38,490</div>
+          <div class="kpi-meta"><span>客单价 AOV</span><span class="numeric-text" id="kpiAov">¥385.05</span></div>
+        </article>
+        <article class="card">
+          <div class="kpi-label"><span>24小时履约准时率</span><span class="delta-up numeric-text" id="kpiSlaDelta">+1.8%</span></div>
+          <div class="kpi-value stat-number" id="kpiSla">98.40%</div>
+          <div class="kpi-meta"><span>平均签收周期</span><span class="numeric-text" id="kpiTransit">2.8 天</span></div>
+        </article>
+        <article class="card">
+          <div class="kpi-label"><span>库存告急 SKU</span><span class="delta-warn numeric-text" id="kpiUrgentNote">需优先补货</span></div>
+          <div class="kpi-value stat-number" id="kpiUrgentCount">2</div>
+          <div class="kpi-meta"><span>安全水位阈值</span><span class="numeric-text">150 件</span></div>
+        </article>
+      </section>
+
+      <section class="analytics-grid">
+        <article class="card">
+          <div class="card-head">
+            <div>
+              <h2 class="card-title">全链路购物转化漏斗</h2>
+              <p class="card-sub">从独立访客到最终支付完成的逐级留存效率</p>
+            </div>
+            <div class="metric-summary-inline">
+              <strong class="stat-number" id="funnelOverallRate">4.12%</strong>
+              <span>整体支付转化率</span>
+            </div>
+          </div>
+          <div class="funnel-list" id="funnelContainer"></div>
+        </article>
+
+        <article class="card">
+          <div class="card-head">
+            <div>
+              <h2 class="card-title">核心品类的成交占比</h2>
+              <p class="card-sub">按毛利与动销速度排序的重点商品线</p>
+            </div>
+          </div>
+          <div class="mix-list" id="mixContainer"></div>
+          <div class="sla-strip">
+            <div class="sla-cell">
+              <div class="sla-cell-label">退换货率</div>
+              <div class="sla-cell-val stat-number" id="slaReturn">1.64%</div>
+            </div>
+            <div class="sla-cell">
+              <div class="sla-cell-label">复购客占比</div>
+              <div class="sla-cell-val stat-number" id="slaRepeat">36.8%</div>
+            </div>
+            <div class="sla-cell">
+              <div class="sla-cell-label">清关放行均值</div>
+              <div class="sla-cell-val stat-number" id="slaCustoms">4.2 小时</div>
+            </div>
+          </div>
+        </article>
+      </section>
+
+      <section class="card" aria-label="SKU 库存与补货队列">
+        <div class="card-head" style="margin-bottom: 14px;">
+          <div>
+            <h2 class="card-title">SKU 库存水位与一键补货队列</h2>
+            <p class="card-sub">支持按库存状态筛选、搜索商品编码，点击补货即时增加在途备货</p>
+          </div>
+        </div>
+
+        <div class="table-toolbar">
+          <div class="filter-tabs" role="tablist" aria-label="库存状态筛选">
+            <button type="button" class="filter-btn active" data-status="all">全部商品</button>
+            <button type="button" class="filter-btn" data-status="urgent">库存告急</button>
+            <button type="button" class="filter-btn" data-status="transit">补货在途</button>
+            <button type="button" class="filter-btn" data-status="healthy">库存充足</button>
+          </div>
+          <input type="search" class="search-input" id="skuSearchInput" placeholder="搜索 SKU 编码或商品名称..." aria-label="搜索 SKU">
+        </div>
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>商品与编码</th>
+                <th>所属渠道</th>
+                <th>海外仓位</th>
+                <th>当前可用库存</th>
+                <th>日均销量</th>
+                <th>可售天数</th>
+                <th>库存状态</th>
+                <th style="text-align: right;">补货调度</th>
+              </tr>
+            </thead>
+            <tbody id="skuTableBody"></tbody>
+          </table>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <dialog id="restockDialog">
+    <h3 class="dialog-title">发起跨仓调拨单</h3>
+    <p class="dialog-sub">新建补货计划后将直接写入实时库存队列并更新安全水位。</p>
+    <form id="restockForm">
+      <div class="field">
+        <label for="formSkuName">商品名称</label>
+        <input id="formSkuName" type="text" required placeholder="例如：降噪头戴耳机 Studio Pro">
+      </div>
+      <div class="field">
+        <label for="formSkuChannel">投放渠道</label>
+        <select id="formSkuChannel">
+          <option value="dtc">品牌独立站</option>
+          <option value="apac">亚太旗舰仓</option>
+          <option value="eu">欧洲保税站</option>
+        </select>
+      </div>
+      <div class="field">
+        <label for="formSkuQty">调拨数量（件）</label>
+        <input id="formSkuQty" type="number" min="50" max="5000" value="320" required class="numeric-text">
+      </div>
+      <div class="dialog-actions">
+        <button type="button" class="btn-ghost" id="closeDialogBtn">取消</button>
+        <button type="submit" class="btn-primary">确认入库</button>
+      </div>
+    </form>
+  </dialog>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    const CHANNEL_DATA = {
+      all: {
+        gmv: '¥14,820,600', gmvDelta: '+18.4%', gmvGoal: '104.2%',
+        orders: '38,490', ordersDelta: '+12.6%', aov: '¥385.05',
+        sla: '98.40%', slaDelta: '+1.8%', transit: '2.8 天',
+        overallRate: '4.12%', ret: '1.64%', repeat: '36.8%', customs: '4.2 小时',
+        funnel: [
+          { name: '商品详情浏览', sub: '去重独立访客', count: 934200, pct: 100, rate: '100.0%', drop: '基准流量' },
+          { name: '加入购物车', sub: '主动加购人数', count: 168156, pct: 68, rate: '18.00%', drop: '加购转化' },
+          { name: '发起结算页', sub: '填写收货地址', count: 69130, pct: 42, rate: '41.11%', drop: '结算承接' },
+          { name: '完成在线支付', sub: '实付有效订单', count: 38490, pct: 24, rate: '55.68%', drop: '支付成功' }
+        ],
+        mix: [
+          { name: '智能便携音频与穿戴', share: 38, amount: '¥5,631,800', color: '#0D9488' },
+          { name: '极简桌面办公外设', share: 29, amount: '¥4,297,900', color: '#0284C7' },
+          { name: '轻量户外与差旅装备', share: 21, amount: '¥3,112,300', color: '#14B8A6' },
+          { name: '居家香氛与生活器物', share: 12, amount: '¥1,778,600', color: '#EA580C' }
+        ]
+      },
+      dtc: {
+        gmv: '¥7,113,800', gmvDelta: '+22.1%', gmvGoal: '109.5%',
+        orders: '16,940', ordersDelta: '+16.4%', aov: '¥419.94',
+        sla: '98.90%', slaDelta: '+2.1%', transit: '2.4 天',
+        overallRate: '4.58%', ret: '1.42%', repeat: '42.3%', customs: '3.8 小时',
+        funnel: [
+          { name: '商品详情浏览', sub: '官网落地页访客', count: 369800, pct: 100, rate: '100.0%', drop: '基准流量' },
+          { name: '加入购物车', sub: '主动加购人数', count: 72110, pct: 72, rate: '19.50%', drop: '加购转化' },
+          { name: '发起结算页', sub: '填写收货地址', count: 30286, pct: 46, rate: '42.00%', drop: '结算承接' },
+          { name: '完成在线支付', sub: '实付有效订单', count: 16940, pct: 28, rate: '55.93%', drop: '支付成功' }
+        ],
+        mix: [
+          { name: '智能便携音频与穿戴', share: 43, amount: '¥3,058,900', color: '#0D9488' },
+          { name: '极简桌面办公外设', share: 31, amount: '¥2,205,300', color: '#0284C7' },
+          { name: '轻量户外与差旅装备', share: 16, amount: '¥1,138,200', color: '#14B8A6' },
+          { name: '居家香氛与生活器物', share: 10, amount: '¥711,400', color: '#EA580C' }
+        ]
+      },
+      apac: {
+        gmv: '¥4,594,400', gmvDelta: '+15.8%', gmvGoal: '101.6%',
+        orders: '13,120', ordersDelta: '+11.2%', aov: '¥350.18',
+        sla: '98.60%', slaDelta: '+1.5%', transit: '2.1 天',
+        overallRate: '3.96%', ret: '1.71%', repeat: '34.5%', customs: '3.5 小时',
+        funnel: [
+          { name: '商品详情浏览', sub: '亚太站点访客', count: 331300, pct: 100, rate: '100.0%', drop: '基准流量' },
+          { name: '加入购物车', sub: '主动加购人数', count: 57977, pct: 66, rate: '17.50%', drop: '加购转化' },
+          { name: '发起结算页', sub: '填写收货地址', count: 23770, pct: 40, rate: '41.00%', drop: '结算承接' },
+          { name: '完成在线支付', sub: '实付有效订单', count: 13120, pct: 23, rate: '55.20%', drop: '支付成功' }
+        ],
+        mix: [
+          { name: '智能便携音频与穿戴', share: 34, amount: '¥1,562,100', color: '#0D9488' },
+          { name: '极简桌面办公外设', share: 28, amount: '¥1,286,400', color: '#0284C7' },
+          { name: '轻量户外与差旅装备', share: 24, amount: '¥1,102,700', color: '#14B8A6' },
+          { name: '居家香氛与生活器物', share: 14, amount: '¥643,200', color: '#EA580C' }
+        ]
+      },
+      eu: {
+        gmv: '¥3,112,400', gmvDelta: '+13.2%', gmvGoal: '98.8%',
+        orders: '8,430', ordersDelta: '+8.9%', aov: '¥369.21',
+        sla: '97.40%', slaDelta: '+1.1%', transit: '3.6 天',
+        overallRate: '3.62%', ret: '1.92%', repeat: '29.4%', customs: '5.4 小时',
+        funnel: [
+          { name: '商品详情浏览', sub: '欧洲保税站访客', count: 233100, pct: 100, rate: '100.0%', drop: '基准流量' },
+          { name: '加入购物车', sub: '主动加购人数', count: 38069, pct: 62, rate: '16.33%', drop: '加购转化' },
+          { name: '发起结算页', sub: '填写收货地址', count: 15074, pct: 37, rate: '39.60%', drop: '结算承接' },
+          { name: '完成在线支付', sub: '实付有效订单', count: 8430, pct: 21, rate: '55.92%', drop: '支付成功' }
+        ],
+        mix: [
+          { name: '智能便携音频与穿戴', share: 32, amount: '¥995,900', color: '#0D9488' },
+          { name: '轻量户外与差旅装备', share: 30, amount: '¥933,700', color: '#14B8A6' },
+          { name: '极简桌面办公外设', share: 25, amount: '¥778,100', color: '#0284C7' },
+          { name: '居家香氛与生活器物', share: 13, amount: '¥404,700', color: '#EA580C' }
+        ]
+      }
+    };
+
+    const CHANNEL_LABEL = { dtc: '品牌独立站', apac: '亚太旗舰仓', eu: '欧洲保税站' };
+
+    let skuInventory = [
+      { id: 'SKU-20260104', name: '云声开放式蓝牙耳机 Air', channel: 'dtc', warehouse: '洛杉矶西岸仓', stock: 84, dailySales: 38, status: 'urgent' },
+      { id: 'SKU-20260118', name: '磁吸铝合金三合一充电座', channel: 'apac', warehouse: '东京成田枢纽', stock: 112, dailySales: 44, status: 'urgent' },
+      { id: 'SKU-20260205', name: '超轻碳纤维折叠旅行伞', channel: 'eu', warehouse: '鹿特丹保税仓', stock: 265, dailySales: 21, status: 'transit' },
+      { id: 'SKU-20260229', name: '静音低轴无线机械键盘 75%', channel: 'dtc', warehouse: '洛杉矶西岸仓', stock: 640, dailySales: 29, status: 'healthy' },
+      { id: 'SKU-20260312', name: '便携温控手冲咖啡杯 350ml', channel: 'apac', warehouse: '东京成田枢纽', stock: 518, dailySales: 26, status: 'healthy' },
+      { id: 'SKU-20260340', name: '极简防水通勤双肩包 20L', channel: 'eu', warehouse: '鹿特丹保税仓', stock: 190, dailySales: 18, status: 'transit' }
+    ];
+
+    let activeChannel = 'all';
+    let activeStatus = 'all';
+    let searchQuery = '';
+
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.classList.add('show');
+      clearTimeout(showToast._t);
+      showToast._t = setTimeout(() => el.classList.remove('show'), 2600);
+    }
+
+    function renderOverview() {
+      const data = CHANNEL_DATA[activeChannel];
+      document.getElementById('kpiGmv').textContent = data.gmv;
+      document.getElementById('kpiGmvDelta').textContent = data.gmvDelta;
+      document.getElementById('kpiGmvGoal').textContent = data.gmvGoal;
+      document.getElementById('kpiOrders').textContent = data.orders;
+      document.getElementById('kpiOrdersDelta').textContent = data.ordersDelta;
+      document.getElementById('kpiAov').textContent = data.aov;
+      document.getElementById('kpiSla').textContent = data.sla;
+      document.getElementById('kpiSlaDelta').textContent = data.slaDelta;
+      document.getElementById('kpiTransit').textContent = data.transit;
+      document.getElementById('funnelOverallRate').textContent = data.overallRate;
+      document.getElementById('slaReturn').textContent = data.ret;
+      document.getElementById('slaRepeat').textContent = data.repeat;
+      document.getElementById('slaCustoms').textContent = data.customs;
+
+      const funnelEl = document.getElementById('funnelContainer');
+      funnelEl.innerHTML = data.funnel.map(step => `
+        <div class="funnel-step">
+          <div>
+            <div class="funnel-name">${step.name}</div>
+            <div class="funnel-sub">${step.sub}</div>
+          </div>
+          <div class="funnel-track">
+            <div class="funnel-fill numeric-text" style="width: ${step.pct}%;">${step.count.toLocaleString('zh-CN')}</div>
+          </div>
+          <div class="funnel-rate numeric-text">
+            ${step.rate}
+            <span class="funnel-drop">${step.drop}</span>
+          </div>
+        </div>
+      `).join('');
+
+      const mixEl = document.getElementById('mixContainer');
+      mixEl.innerHTML = data.mix.map(item => `
+        <div class="mix-item">
+          <div class="mix-head">
+            <span class="mix-name">${item.name}</span>
+            <span class="mix-val numeric-text">${item.amount} · ${item.share}%</span>
+          </div>
+          <div class="mix-bar">
+            <div class="mix-fill" style="width: ${item.share}%; background: ${item.color};"></div>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function getStatusMeta(status) {
+      if (status === 'urgent') return { dot: 'dot-urgent', cls: 'text-urgent', label: '库存告急' };
+      if (status === 'transit') return { dot: 'dot-transit', cls: 'text-transit', label: '补货在途' };
+      return { dot: 'dot-healthy', cls: 'text-healthy', label: '库存充足' };
+    }
+
+    function renderTable() {
+      const visible = skuInventory.filter(item => {
+        if (activeChannel !== 'all' && item.channel !== activeChannel) return false;
+        if (activeStatus !== 'all' && item.status !== activeStatus) return false;
+        if (searchQuery) {
+          const q = searchQuery.toLowerCase();
+          if (!item.name.toLowerCase().includes(q) && !item.id.toLowerCase().includes(q)) return false;
+        }
+        return true;
+      });
+
+      const urgentTotal = skuInventory.filter(item => item.status === 'urgent').length;
+      document.getElementById('kpiUrgentCount').textContent = String(urgentTotal);
+      document.getElementById('kpiUrgentNote').textContent = urgentTotal > 0 ? '需优先补货' : '水位全部健康';
+
+      const tbody = document.getElementById('skuTableBody');
+      if (!visible.length) {
+        tbody.innerHTML = `<tr><td colspan="8" style="text-align:center;color:var(--ink-muted);padding:28px;">当前筛选条件下暂无匹配商品</td></tr>`;
+        return;
+      }
+
+      tbody.innerHTML = visible.map(item => {
+        const meta = getStatusMeta(item.status);
+        const daysLeft = Math.max(1, Math.round(item.stock / item.dailySales));
+        return `
+          <tr>
+            <td>
+              <div class="sku-title">${item.name}</div>
+              <div class="sku-code order-number">${item.id}</div>
+            </td>
+            <td>${CHANNEL_LABEL[item.channel]}</td>
+            <td>${item.warehouse}</td>
+            <td class="table-number" style="font-weight:700;">${item.stock.toLocaleString('zh-CN')} 件</td>
+            <td class="table-number">${item.dailySales} 件/日</td>
+            <td class="table-number">${daysLeft} 天</td>
+            <td>
+              <span class="status-inline ${meta.cls}">
+                <span class="status-dot ${meta.dot}"></span>${meta.label}
+              </span>
+            </td>
+            <td style="text-align:right;">
+              <button type="button" class="action-btn ${item.status === 'urgent' ? 'urgent' : ''}" data-restock-id="${item.id}">
+                一键补货 +200
+              </button>
+            </td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    function setChannel(ch) {
+      activeChannel = ch;
+      document.querySelectorAll('[data-channel]').forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.channel === ch);
+      });
+      document.querySelectorAll('[data-channel-nav]').forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.channelNav === ch);
+      });
+      renderOverview();
+      renderTable();
+    }
+
+    document.querySelectorAll('[data-channel]').forEach(btn => {
+      btn.addEventListener('click', () => setChannel(btn.dataset.channel));
+    });
+    document.querySelectorAll('[data-channel-nav]').forEach(btn => {
+      btn.addEventListener('click', () => setChannel(btn.dataset.channelNav));
+    });
+
+    document.querySelectorAll('[data-status]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        activeStatus = btn.dataset.status;
+        document.querySelectorAll('[data-status]').forEach(b => b.classList.toggle('active', b === btn));
+        renderTable();
+      });
+    });
+
+    document.getElementById('skuSearchInput').addEventListener('input', (e) => {
+      searchQuery = e.target.value.trim();
+      renderTable();
+    });
+
+    document.getElementById('skuTableBody').addEventListener('click', (e) => {
+      const btn = e.target.closest('[data-restock-id]');
+      if (!btn) return;
+      const target = skuInventory.find(item => item.id === btn.dataset.restockId);
+      if (!target) return;
+      target.stock += 200;
+      target.status = target.stock >= 300 ? 'healthy' : 'transit';
+      renderTable();
+      showToast(`已为「${target.name}」补货 200 件，当前库存 ${target.stock} 件`);
+    });
+
+    const dialog = document.getElementById('restockDialog');
+    document.getElementById('openRestockDialogBtn').addEventListener('click', () => dialog.showModal());
+    document.getElementById('closeDialogBtn').addEventListener('click', () => dialog.close());
+    document.getElementById('restockForm').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const name = document.getElementById('formSkuName').value.trim();
+      const channel = document.getElementById('formSkuChannel').value;
+      const qty = Math.max(50, parseInt(document.getElementById('formSkuQty').value, 10) || 200);
+      if (!name) return;
+      const warehouseMap = { dtc: '洛杉矶西岸仓', apac: '东京成田枢纽', eu: '鹿特丹保税仓' };
+      const code = `SKU-20260${Math.floor(400 + Math.random() * 500)}`;
+      skuInventory.unshift({
+        id: code,
+        name,
+        channel,
+        warehouse: warehouseMap[channel],
+        stock: qty,
+        dailySales: 20,
+        status: qty >= 300 ? 'healthy' : 'transit'
+      });
+      dialog.close();
+      e.target.reset();
+      renderTable();
+      showToast(`调拨单 ${code} 已创建并入库 ${qty} 件`);
+    });
+
+    renderOverview();
+    renderTable();
+  </script>
+</body>
+</html>

@@ -225,6 +225,62 @@ window.GEMINI_DASHBOARD_BLOCKS = [
         spec: '烟熏暗黑 999px 胶囊 + 翠绿呼吸状态环 + 点击展开详细用量面板。'
       }
     ]
+  },
+  {
+    id: 'db-ai-commerce',
+    name: 'AI 算力与业务转化模块',
+    subtitle: '分位延迟曲线、购物转化漏斗、算力权重滑杆、现金流双柱与库存补货行',
+    accent: '#0D9488',
+    items: [
+      {
+        id: 'latency-percentile-chart',
+        name: 'P50 / P95 / P99 分位延迟图',
+        tag: 'AI 遥测',
+        desc: '深空石板多曲线 SVG 图表，同屏对照中位数、长尾与峰值响应延迟',
+        preview: 'latency-percentile',
+        spec: '冰青 P50 / 钴蓝 P95 / 琥珀 P99 三层曲线 + 半透明微填充面积 + 等宽坐标刻度。'
+      },
+      {
+        id: 'traffic-weight-balancer',
+        name: '多区域集群流量权重器',
+        tag: '算力路由',
+        desc: '支持拖动实时调权与一键均衡的多区域节点滑杆组，自动归一化输出占比',
+        preview: 'traffic-balancer',
+        spec: '单行节点内网延迟状态 + 实时百分比读数 + 原生可拖拽范围滑块与自动归一化重算。'
+      },
+      {
+        id: 'conversion-funnel-card',
+        name: '全链路购物转化漏斗卡',
+        tag: '电商增长',
+        desc: '浏览、加购、结算、支付四级渐变条形漏斗，直观标注单步留存率与整体转化',
+        preview: 'conversion-funnel',
+        spec: '三栏对齐（步骤名 / 渐变实心条 / 等宽转化率），切换渠道平滑过渡宽度。'
+      },
+      {
+        id: 'cashflow-dual-axis',
+        name: '收支现金流双柱折线卡',
+        tag: '财务总账',
+        desc: '瑞士极净墨黑流入柱与浅灰流出柱并列，叠加翠绿净现金流趋势折线',
+        preview: 'cashflow-dual',
+        spec: '极淡虚线参考轴 + 圆角顶双柱 + 翠绿空心圆点折线，周期切换动态重绘。'
+      },
+      {
+        id: 'sprint-velocity-ring',
+        name: '迭代故事点燃尽进度卡',
+        tag: '研发排期',
+        desc: '展示当前 Sprint 故事点交付百分比、WIP 上限与高优 P0 剩余阻塞数',
+        preview: 'sprint-velocity',
+        spec: '暖雾白卡配圆角钴蓝进度条 + 右上角实时百分比 + 底部已交付/总故事点对照。'
+      },
+      {
+        id: 'inventory-alert-row',
+        name: 'SKU 库存水位与一键补货行',
+        tag: '供应链履约',
+        desc: '语义状态圆点标示告急/在途/充足水位，右侧提供即时生效的一键补货动作钮',
+        preview: 'inventory-alert',
+        spec: '左侧商品名与圆零 SKU 编码 + 中间可售天数 + 右侧高对比一键补货按钮与状态即时更新。'
+      }
+    ]
   }
 ];
 

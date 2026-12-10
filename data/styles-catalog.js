@@ -1,5 +1,210 @@
 window.GEMINI_DESIGN_STYLES = [
   {
+    "id": "57-ledger-treasury-console",
+    "code": "极净财务总账",
+    "name": "瑞士极净 · 财务现金流与总账审批看板",
+    "enName": "Swiss Editorial Treasury & Cashflow Console",
+    "category": "dashboard",
+    "categoryLabel": "财务与总账中台",
+    "isGeminiOriginal": true,
+    "dashboardFeatured": true,
+    "summary": "高克制瑞士编辑风财务资金中台：极浅暖白画布（#F8F8F6）配纯白卡片与墨黑主数字，内置本月/本季/全年周期切换、SVG 双柱现金流+净额趋势折线、成本中心预算占用条、可筛选可检索的总账审批队列、行内直接审批放行、侧滑凭证抽屉与原生新建付款单弹窗。",
+    "bestFor": [
+      "现金流双柱趋势图",
+      "总账流水与行内审批",
+      "侧滑凭证详情抽屉",
+      "新建付款单弹窗"
+    ],
+    "masterRel": "./masters/57-ledger-treasury-console.html",
+    "masterAbs": "/Users/missher/Documents/GeminiDesign/masters/57-ledger-treasury-console.html",
+    "skillRef": "~/.gemini/config/skills/gemini-design/SKILL.md",
+    "physics": [
+      [
+        "瑞士极净财务层次",
+        "90% 中性纸白与墨黑字形承托账务可读性，仅以翠绿流入、钴蓝研发与琥珀待审做克制语义区分"
+      ],
+      [
+        "圆零等宽账务数字",
+        "金额、凭证号与百分比统一开启 lining-nums tabular-nums 与 zero 0，纵向小数位严格齐平"
+      ],
+      [
+        "单屏完整审批闭环",
+        "支持待审批付款直接点击放行，同步刷新应付余额、入账状态与侧滑凭证详情"
+      ],
+      [
+        "全端零溢出适配",
+        "桌面左侧固定账务视图栏配主区多栏网格，移动端自动折叠侧栏并保持表格平滑横滚"
+      ]
+    ],
+    "swatches": [
+      { "label": "纸白画布", "value": "#F8F8F6" },
+      { "label": "纯白卡片", "value": "#FFFFFF" },
+      { "label": "财务墨黑", "value": "#111315" },
+      { "label": "流入翠绿", "value": "#15803D" },
+      { "label": "预算钴蓝", "value": "#2563EB" }
+    ],
+    "guardrails": [
+      "所有财务金额与凭证编号严禁使用带斜线零的编程等宽字体，统一使用系统无衬线等宽数字特性",
+      "严禁把状态标签做成高饱和彩色大胶囊，采用克制语义文字与轻底色保持审计级阅读体验",
+      "每张 KPI 卡保持严格等高对齐，关键变动指标始终放在主数字正下方形成稳定扫视路径"
+    ],
+    "cssTokens": ":root {\n  --bg-canvas: #F8F8F6; --bg-surface: #FFFFFF; --ink-primary: #111315;\n  --ink-secondary: #525866; --line-soft: #E6E8EC; --accent-green: #15803D;\n  --accent-blue: #2563EB; --accent-amber: #D97706;\n}"
+  },
+  {
+    "id": "58-llm-observability-deck",
+    "code": "深空 AI 遥测",
+    "name": "深空石板 · AI 模型网关与算力遥测看板",
+    "enName": "Obsidian Slate AI Gateway & Telemetry Deck",
+    "category": "dashboard",
+    "categoryLabel": "AI 算力与遥测中台",
+    "isDark": true,
+    "isGeminiOriginal": true,
+    "dashboardFeatured": true,
+    "summary": "面向大模型推理网关的深空石板暗色可观测性控制台：沉稳深石板底色（#0B0F17）配 1px 微光冷灰边框，内置多模型路由分组切换、P50/P95/P99 分位延迟多曲线 SVG 图表、支持拖动调节且带一键智能均衡的多区域推理集群权重面板，以及可按状态过滤的请求追踪表。",
+    "bestFor": [
+      "P50/P95/P99 分位延迟图",
+      "多区域算力权重滑杆",
+      "模型路由实时切换",
+      "请求 Trace 诊断队列"
+    ],
+    "masterRel": "./masters/58-llm-observability-deck.html",
+    "masterAbs": "/Users/missher/Documents/GeminiDesign/masters/58-llm-observability-deck.html",
+    "skillRef": "~/.gemini/config/skills/gemini-design/SKILL.md",
+    "physics": [
+      [
+        "深空石板防眩光",
+        "摒弃刺眼纯黑与廉价紫粉霓虹，采用 #0B0F17 至 #131A26 分层冷石板承载长时监控阅读"
+      ],
+      [
+        "分位延迟同屏对照",
+        "冰蓝 P50、钴蓝 P95 与琥珀 P99 三条采样曲线清晰分层，切换模型分组即时重绘曲线与 KPI"
+      ],
+      [
+        "真实流量权重调度",
+        "4 个区域集群滑杆支持实时拖拽并自动归一化计算实际流量占比，一键均衡按延迟反比重新分配"
+      ],
+      [
+        "高密度追踪队列",
+        "首字延迟、Token 消耗与状态码采用无斜线圆零等宽排布，支持搜索与异常状态快速聚焦"
+      ]
+    ],
+    "swatches": [
+      { "label": "深空石板", "value": "#0B0F17" },
+      { "label": "卡片层底", "value": "#111827" },
+      { "label": "冰青主色", "value": "#38BDF8" },
+      { "label": "路由钴蓝", "value": "#3B82F6" },
+      { "label": "尾延迟琥珀", "value": "#F59E0B" }
+    ],
+    "guardrails": [
+      "暗色遥测界面严禁滥用大面积霓虹发光外阴影，保持 1px 柔和冷灰描边与清晰文字对比度",
+      "所有吞吐速率、延迟毫秒数与费用统一使用普通圆形 0 等宽数字，禁止编程等宽斜线零",
+      "交互式权重调节必须即时反馈真实百分比总和，拒绝静态装饰假滑块"
+    ],
+    "cssTokens": ":root {\n  --bg-canvas: #0B0F17; --bg-surface: #111827; --bg-elevated: #172033;\n  --ink-primary: #F8FAFC; --ink-secondary: #94A3B8; --line-soft: rgba(148,163,184,0.16);\n  --accent-cyan: #38BDF8; --accent-blue: #3B82F6; --accent-amber: #F59E0B;\n}"
+  },
+  {
+    "id": "59-commerce-pulse-workbench",
+    "code": "瓷白跨境履约",
+    "name": "瓷白晴青 · 跨境电商运营与履约看板",
+    "enName": "Porcelain Teal Commerce & Fulfillment Workbench",
+    "category": "dashboard",
+    "categoryLabel": "电商运营与供应链看板",
+    "isGeminiOriginal": true,
+    "dashboardFeatured": true,
+    "summary": "瓷白底色（#F5F8FA）与晴青主色（#0D9488）构建的全球零售与仓配运营工作台：支持全渠道/独立站/亚太站/欧洲站联动切换，内置海外仓库容负荷侧栏、4 项经营 KPI、全链路购物转化漏斗、核心品类成交占比，以及支持筛选、一键补货 +200 与跨仓调拨建单的 SKU 库存队列。",
+    "bestFor": [
+      "多渠道经营实时切换",
+      "全链路购物转化漏斗",
+      "海外仓库容与履约 SLA",
+      "SKU 一键补货与调拨"
+    ],
+    "masterRel": "./masters/59-commerce-pulse-workbench.html",
+    "masterAbs": "/Users/missher/Documents/GeminiDesign/masters/59-commerce-pulse-workbench.html",
+    "skillRef": "~/.gemini/config/skills/gemini-design/SKILL.md",
+    "physics": [
+      [
+        "瓷白晴青高辨识度",
+        "冷瓷浅底配晴青转化条与暖橙告急提醒，让高转化指标与库存预警在首屏瞬间分离"
+      ],
+      [
+        "逐级漏斗留存可视化",
+        "浏览、加购、结算、支付四级条形漏斗直观呈现单步留存率与整体支付转化率"
+      ],
+      [
+        "库存水位即时闭环",
+        "点击任意商品的一键补货或右上角发起调拨单，实时刷新可用库存、可售天数与告急 SKU 计数"
+      ],
+      [
+        "克制状态点表达",
+        "摒弃多余胶囊堆叠，以 8px 语义圆点 + 清晰中文状态标示告急、在途与充足水位"
+      ]
+    ],
+    "swatches": [
+      { "label": "瓷白画布", "value": "#F5F8FA" },
+      { "label": "纯白面板", "value": "#FFFFFF" },
+      { "label": "晴青主色", "value": "#0D9488" },
+      { "label": "深海墨字", "value": "#0F172A" },
+      { "label": "告急暖橙", "value": "#EA580C" }
+    ],
+    "guardrails": [
+      "多渠道切换必须同步更新 KPI、漏斗数值、类目占比与库存表，严禁局部假数据不同步",
+      "GMV、订单量、SKU 编码与日期编号严格保持圆零等宽数字对齐",
+      "补货与新建调拨操作需提供即时的轻量 Toast 反馈与库存重算"
+    ],
+    "cssTokens": ":root {\n  --bg-canvas: #F5F8FA; --bg-surface: #FFFFFF; --ink-primary: #0F172A;\n  --teal-600: #0D9488; --teal-50: #F0FDFA; --coral-600: #EA580C;\n  --line-soft: #E2EBF0;\n}"
+  },
+  {
+    "id": "60-sprint-roadmap-studio",
+    "code": "暖雾研发排期",
+    "name": "暖雾极简 · 产品迭代与研发排期看板",
+    "enName": "Warm Mist Product Sprint & Roadmap Studio",
+    "category": "dashboard",
+    "categoryLabel": "研发协作与迭代看板",
+    "isGeminiOriginal": true,
+    "dashboardFeatured": true,
+    "summary": "暖雾石膏浅底（#F5F4F0）配微沉列槽（#ECEAE3）与纯白任务卡的研发协作看板：内置 Sprint 24/25 迭代切换、看板列视图与 10 天时间线甘特视图双模切换、优先级筛选与检索、任务卡一键推进/退回阶段自动重算故事点完成度，以及新建需求弹窗闭环。",
+    "bestFor": [
+      "4 列研发看板与阶段推进",
+      "看板 / 时间线双视图",
+      "故事点完成度实时重算",
+      "优先级筛选与新建需求"
+    ],
+    "masterRel": "./masters/60-sprint-roadmap-studio.html",
+    "masterAbs": "/Users/missher/Documents/GeminiDesign/masters/60-sprint-roadmap-studio.html",
+    "skillRef": "~/.gemini/config/skills/gemini-design/SKILL.md",
+    "physics": [
+      [
+        "暖雾双层同心列槽",
+        "20px 外圆角暖雾列槽内嵌 12px 纯白任务卡，低噪柔和对比确保长时间敏捷排期不疲惫"
+      ],
+      [
+        "双视图同源数据驱动",
+        "看板列推进阶段或新建需求后，切换至 10 日时间线视图立即同步反映最新状态与排期色条"
+      ],
+      [
+        "实时故事点燃尽汇总",
+        "顶部交付进度条、WIP 在制数与 P0 剩余项随每次阶段推进自动重新计算并平滑过渡"
+      ],
+      [
+        "轻盈低噪卡片信息",
+        "单卡仅保留编号模块、优先级、标题、负责人与故事点，底部提供明确退回与推进动作"
+      ]
+    ],
+    "swatches": [
+      { "label": "暖雾画布", "value": "#F5F4F0" },
+      { "label": "列槽浅石", "value": "#ECEAE3" },
+      { "label": "纯白任务卡", "value": "#FFFFFF" },
+      { "label": "动作钴蓝", "value": "#2563EB" },
+      { "label": "炭墨正文", "value": "#18181B" }
+    ],
+    "guardrails": [
+      "保持列槽外圆角与内部卡片圆角满足同心数学关系（R_inner ≈ R_outer - padding）",
+      "优先级标识仅用精炼 P0/P1/P2 语义文字色，不在每张任务卡上堆砌花哨标签胶囊",
+      "移动端下 4 列自动优雅折行为单列流，时间线视图支持横向平滑滚动且页面无全局溢出"
+    ],
+    "cssTokens": ":root {\n  --bg-canvas: #F5F4F0; --bg-column: #ECEAE3; --bg-surface: #FFFFFF;\n  --ink-primary: #18181B; --cobalt-600: #2563EB; --line-soft: #E4E2DA;\n}"
+  },
+  {
     "id": "56-airy-aura-gateway",
     "code": "光晕空气极简",
     "name": "冰蓝光晕 · 悬浮胶囊与微动效官网",

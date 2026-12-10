@@ -1,0 +1,426 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>深空石板 · AI 模型网关与算力遥测看板</title>
+<style>
+  :root {
+    --font-ui: -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", "Noto Sans SC", "Source Han Sans SC", Arial, sans-serif;
+    --bg: #0B0E14;
+    --surface: #121722;
+    --surface-2: #181F2E;
+    --ink-1: #F3F6FC;
+    --ink-2: #9AA6BC;
+    --ink-3: #68758E;
+    --border: rgba(255, 255, 255, 0.085);
+    --border-strong: rgba(255, 255, 255, 0.16);
+    --cyan: #38BDF8;
+    --blue: #3B82F6;
+    --green: #10B981;
+    --amber: #F59E0B;
+    --red: #EF4444;
+    --r-card: 20px;
+    --ease: cubic-bezier(0.16, 1, 0.3, 1);
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: var(--font-ui);
+    background: var(--bg);
+    color: var(--ink-1);
+    font-size: 14px;
+    line-height: 1.5;
+    letter-spacing: 0.01em;
+    -webkit-font-smoothing: antialiased;
+  }
+  .num {
+    font-family: var(--font-ui);
+    font-variant-numeric: lining-nums tabular-nums;
+    font-feature-settings: "tnum" 1, "zero" 0;
+  }
+  button, input { font-family: var(--font-ui); }
+  button { cursor: pointer; border: 0; background: none; color: inherit; }
+
+  .shell {
+    max-width: 1320px;
+    margin: 0 auto;
+    padding: 0 clamp(14px, 3vw, 28px) 48px;
+    display: grid;
+    gap: 18px;
+  }
+
+  .topbar {
+    position: sticky; top: 0; z-index: 20;
+    background: rgba(11, 14, 20, 0.86);
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
+    border-bottom: 1px solid var(--border);
+    padding: 14px clamp(14px, 3vw, 28px);
+    display: flex; align-items: center; justify-content: space-between; gap: 14px; flex-wrap: wrap;
+  }
+  .brand { display: flex; align-items: center; gap: 10px; }
+  .brand-ico {
+    width: 30px; height: 30px; border-radius: 9px;
+    background: linear-gradient(135deg, #2563EB, #38BDF8);
+    display: grid; place-items: center; font-weight: 800; font-size: 13px; color: #fff;
+  }
+  .brand-txt { font-size: 15px; font-weight: 700; letter-spacing: -0.01em; }
+  .route-tabs {
+    display: flex; gap: 4px; padding: 3px; border-radius: 12px;
+    background: var(--surface); border: 1px solid var(--border);
+    overflow-x: auto; scrollbar-width: none;
+  }
+  .route-tabs::-webkit-scrollbar { display: none; }
+  .route-tabs button {
+    padding: 6px 13px; border-radius: 9px; font-size: 13px; font-weight: 500;
+    color: var(--ink-2); white-space: nowrap;
+    transition: background 160ms var(--ease), color 160ms var(--ease);
+  }
+  .route-tabs button.active { background: var(--surface-2); color: var(--ink-1); font-weight: 600; }
+
+  .rebalance-btn {
+    height: 36px; padding: 0 14px; border-radius: 10px;
+    background: var(--blue); color: #fff; font-size: 13px; font-weight: 600; white-space: nowrap;
+    transition: opacity 150ms ease;
+  }
+  .rebalance-btn:hover { opacity: 0.9; }
+
+  /* KPI Row */
+  .kpi-row {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 14px;
+    margin-top: 18px;
+  }
+  .kpi {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--r-card);
+    padding: 18px 20px;
+    display: grid; gap: 6px;
+  }
+  .kpi-label { font-size: 12.5px; color: var(--ink-2); display: flex; justify-content: space-between; }
+  .kpi-val { font-size: clamp(22px, 2.4vw, 28px); font-weight: 700; letter-spacing: -0.02em; }
+  .kpi-sub { font-size: 12px; color: var(--ink-3); }
+  .ok { color: var(--green); }
+  .warn { color: var(--amber); }
+  .err { color: var(--red); }
+
+  /* Split Grid */
+  .split {
+    display: grid;
+    grid-template-columns: minmax(0, 1.55fr) minmax(0, 1fr);
+    gap: 16px;
+  }
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--r-card);
+    padding: 20px;
+    display: grid; gap: 16px;
+    min-width: 0;
+  }
+  .card-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; flex-wrap: wrap; }
+  .card-title { font-size: 15.5px; font-weight: 700; }
+  .card-sub { font-size: 12.5px; color: var(--ink-3); margin-top: 2px; }
+  .legend { display: flex; gap: 12px; font-size: 12px; color: var(--ink-2); }
+  .legend span { display: inline-flex; align-items: center; gap: 6px; }
+  .legend i { width: 10px; height: 3px; border-radius: 99px; display: inline-block; }
+
+  .svg-chart { width: 100%; height: 224px; display: block; }
+
+  /* Node Weights */
+  .node-list { display: grid; gap: 14px; }
+  .node-row {
+    padding: 12px 14px; border-radius: 14px;
+    background: var(--surface-2); border: 1px solid var(--border);
+    display: grid; gap: 8px;
+  }
+  .node-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+  .node-name { font-size: 13.5px; font-weight: 600; }
+  .node-meta { font-size: 12px; color: var(--ink-3); }
+  .node-slider { width: 100%; accent-color: var(--cyan); cursor: pointer; }
+
+  /* Traces Table */
+  .toolbar { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; }
+  .search {
+    height: 36px; width: min(280px, 100%);
+    padding: 0 12px; border-radius: 10px;
+    border: 1px solid var(--border); background: var(--bg);
+    color: var(--ink-1); font-size: 13px; outline: none;
+  }
+  .search:focus { border-color: var(--cyan); }
+  .table-wrap { width: 100%; overflow-x: auto; -webkit-overflow-scrolling: touch; }
+  table { width: 100%; border-collapse: collapse; min-width: 720px; }
+  th {
+    text-align: left; font-size: 12px; font-weight: 600; color: var(--ink-3);
+    padding: 10px 12px; border-bottom: 1px solid var(--border);
+  }
+  th.r, td.r { text-align: right; }
+  td { padding: 12px; border-bottom: 1px solid var(--border); font-size: 13px; }
+  tbody tr:last-child td { border-bottom: 0; }
+  tbody tr:hover { background: rgba(255,255,255,0.03); }
+
+  @media (max-width: 1024px) {
+    .kpi-row { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .split { grid-template-columns: 1fr; }
+  }
+  @media (max-width: 560px) {
+    .kpi-row { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+<header class="topbar">
+  <div class="brand">
+    <span class="brand-ico">AI</span>
+    <span class="brand-txt">星轨推理网关 · 遥测台</span>
+  </div>
+  <nav class="route-tabs" id="modelTabs" role="tablist" aria-label="模型路由分组">
+    <button type="button" class="active" data-model="all">全部模型</button>
+    <button type="button" data-model="pro">推理旗舰</button>
+    <button type="button" data-model="flash">极速轻量</button>
+    <button type="button" data-model="vision">多模态视觉</button>
+  </nav>
+  <button type="button" class="rebalance-btn" id="autoBalanceBtn">智能均衡权重</button>
+</header>
+
+<main class="shell">
+  <section class="kpi-row">
+    <article class="kpi">
+      <div class="kpi-label"><span>实时吞吐速率</span><span class="ok">运行正常</span></div>
+      <div class="kpi-val num" id="mTps">184,260 tok/s</div>
+      <div class="kpi-sub">峰值 216,400 · 并发 1,420 路</div>
+    </article>
+    <article class="kpi">
+      <div class="kpi-label"><span>首字延迟 P95</span><span id="mLatBadge" class="ok">达标</span></div>
+      <div class="kpi-val num" id="mP95">342 ms</div>
+      <div class="kpi-sub">P50 168 ms · P99 612 ms</div>
+    </article>
+    <article class="kpi">
+      <div class="kpi-label"><span>24 小时错误率</span><span>SLA 99.95%</span></div>
+      <div class="kpi-val num" id="mErr">0.04%</div>
+      <div class="kpi-sub">限流自动降级已开启</div>
+    </article>
+    <article class="kpi">
+      <div class="kpi-label"><span>今日估算算力成本</span><span>预算 ¥18,000</span></div>
+      <div class="kpi-val num" id="mCost">¥11,420</div>
+      <div class="kpi-sub">较昨日同段 -6.8%（缓存命中 31%）</div>
+    </article>
+  </section>
+
+  <section class="split">
+    <article class="card">
+      <div class="card-head">
+        <div>
+          <h2 class="card-title">分位延迟分布曲线（P50 / P95 / P99）</h2>
+          <p class="card-sub">过去 12 小时按整点采样的首字响应延迟（ms）</p>
+        </div>
+        <div class="legend">
+          <span><i style="background:#38BDF8"></i>P50</span>
+          <span><i style="background:#3B82F6"></i>P95</span>
+          <span><i style="background:#F59E0B"></i>P99</span>
+        </div>
+      </div>
+      <svg class="svg-chart" id="latencySvg" viewBox="0 0 640 224" preserveAspectRatio="none"></svg>
+    </article>
+
+    <article class="card">
+      <div class="card-head">
+        <div>
+          <h2 class="card-title">多区域推理集群权重</h2>
+          <p class="card-sub">拖动滑杆实时调整边缘集群流量配比</p>
+        </div>
+        <span class="num" style="font-size:12.5px;color:var(--cyan);font-weight:600;" id="weightTotal">总权重 100%</span>
+      </div>
+      <div class="node-list" id="nodeList"></div>
+    </article>
+  </section>
+
+  <section class="card">
+    <div class="toolbar">
+      <div>
+        <h2 class="card-title">近期请求追踪日志</h2>
+        <p class="card-sub">支持按请求编号、模型路由或地域节点实时检索</p>
+      </div>
+      <input type="search" class="search" id="traceSearch" placeholder="搜索 Request ID、模型或区域…">
+    </div>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>请求编号</th>
+            <th>路由模型</th>
+            <th>调度节点</th>
+            <th class="r">输入 / 输出 Token</th>
+            <th class="r">首字延迟</th>
+            <th class="r">状态</th>
+          </tr>
+        </thead>
+        <tbody id="traceBody"></tbody>
+      </table>
+    </div>
+  </section>
+</main>
+
+<script>
+(function () {
+  const MODELS = {
+    all: {
+      tps: '184,260 tok/s', p95: '342 ms', err: '0.04%', cost: '¥11,420',
+      p50: [160,172,165,180,174,162,158,170,176,164,168,162],
+      p95Arr: [330,352,340,388,364,332,320,348,360,336,342,328],
+      p99: [580,620,605,690,640,595,570,618,632,598,612,586]
+    },
+    pro: {
+      tps: '62,480 tok/s', p95: '486 ms', err: '0.06%', cost: '¥6,840',
+      p50: [240,258,248,272,260,242,238,255,264,246,252,244],
+      p95Arr: [460,492,478,540,512,470,455,495,510,480,486,472],
+      p99: [760,810,790,880,835,775,748,805,824,782,796,770]
+    },
+    flash: {
+      tps: '94,820 tok/s', p95: '164 ms', err: '0.02%', cost: '¥2,460',
+      p50: [82,88,84,95,90,80,78,86,92,84,86,82],
+      p95Arr: [158,172,162,190,176,154,148,168,174,160,164,156],
+      p99: [280,310,295,342,320,278,266,302,315,288,296,282]
+    },
+    vision: {
+      tps: '26,960 tok/s', p95: '418 ms', err: '0.05%', cost: '¥2,120',
+      p50: [210,224,218,236,228,208,202,220,226,214,218,210],
+      p95Arr: [402,430,415,468,442,398,388,424,436,410,418,406],
+      p99: [660,704,688,754,718,668,645,698,712,676,688,665]
+    }
+  };
+
+  let nodes = [
+    { id: 'sh', name: '华东 · 上海张江 A100', latency: '24 ms', weight: 40, status: '健康' },
+    { id: 'bj', name: '华北 · 北京亦庄 H200', latency: '31 ms', weight: 30, status: '健康' },
+    { id: 'sg', name: '亚太 · 新加坡边缘', latency: '58 ms', weight: 20, status: '健康' },
+    { id: 'tyo', name: '东亚 · 东京灾备集群', latency: '64 ms', weight: 10, status: '热备' }
+  ];
+
+  const TRACES = [
+    { id: 'req_202612090184', model: 'reasoning-pro-4', group: 'pro', node: '华东 · 上海', tokens: '3,420 / 1,180', lat: '462 ms', ok: true },
+    { id: 'req_202612090183', model: 'flash-lite-3', group: 'flash', node: '华北 · 北京', tokens: '840 / 320', lat: '138 ms', ok: true },
+    { id: 'req_202612090182', model: 'vision-omni-2', group: 'vision', node: '亚太 · 新加坡', tokens: '5,120 / 640', lat: '412 ms', ok: true },
+    { id: 'req_202612090181', model: 'reasoning-pro-4', group: 'pro', node: '东亚 · 东京', tokens: '6,800 / 0', lat: '1,240 ms', ok: false },
+    { id: 'req_202612090180', model: 'flash-lite-3', group: 'flash', node: '华东 · 上海', tokens: '1,240 / 480', lat: '154 ms', ok: true },
+    { id: 'req_202612090179', model: 'vision-omni-2', group: 'vision', node: '华北 · 北京', tokens: '4,090 / 510', lat: '389 ms', ok: true }
+  ];
+
+  let curModel = 'all';
+  let curQuery = '';
+
+  function renderChart() {
+    const m = MODELS[curModel];
+    const svg = document.getElementById('latencySvg');
+    const maxV = Math.max(...m.p99) * 1.12;
+    const W = 640, H = 224, padL = 42, padR = 16, padT = 16, padB = 28;
+    const pW = W - padL - padR, pH = H - padT - padB;
+    let out = '';
+
+    for (let i = 0; i <= 4; i++) {
+      const y = padT + (pH / 4) * i;
+      const v = Math.round(maxV * (1 - i / 4));
+      out += `<line x1="${padL}" y1="${y}" x2="${W - padR}" y2="${y}" stroke="rgba(255,255,255,0.06)"/>`;
+      out += `<text x="${padL - 8}" y="${y + 4}" text-anchor="end" font-size="11" fill="#68758E" class="num">${v}</text>`;
+    }
+
+    const drawLine = (arr, color, area) => {
+      const pts = arr.map((v, i) => [padL + (pW / (arr.length - 1)) * i, padT + pH - (v / maxV) * pH]);
+      const d = pts.map((p, i) => (i === 0 ? 'M' : 'L') + p[0].toFixed(1) + ',' + p[1].toFixed(1)).join(' ');
+      if (area) {
+        out += `<path d="${d} L${pts[pts.length - 1][0]},${padT + pH} L${pts[0][0]},${padT + pH} Z" fill="${color}" fill-opacity="0.10"/>`;
+      }
+      out += `<path d="${d}" fill="none" stroke="${color}" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>`;
+    };
+
+    drawLine(m.p99, '#F59E0B', false);
+    drawLine(m.p95Arr, '#3B82F6', true);
+    drawLine(m.p50, '#38BDF8', false);
+
+    ['02:00','04:00','06:00','08:00','10:00','12:00'].forEach((lbl, idx) => {
+      const x = padL + (pW / 5) * idx;
+      out += `<text x="${x}" y="${H - 6}" text-anchor="middle" font-size="11" fill="#68758E" class="num">${lbl}</text>`;
+    });
+    svg.innerHTML = out;
+  }
+
+  function renderNodes() {
+    const sum = nodes.reduce((s, n) => s + n.weight, 0);
+    document.getElementById('weightTotal').textContent = `总权重 ${sum}%`;
+    document.getElementById('nodeList').innerHTML = nodes.map(n => `
+      <div class="node-row">
+        <div class="node-top">
+          <span class="node-name">${n.name}</span>
+          <strong class="num" style="color:var(--cyan)">${n.weight}%</strong>
+        </div>
+        <div class="node-top">
+          <span class="node-meta">内网延迟 ${n.latency} · ${n.status}</span>
+          <span class="node-meta num">实际占比 ${sum ? Math.round((n.weight / sum) * 100) : 0}%</span>
+        </div>
+        <input type="range" class="node-slider" min="0" max="70" step="5" value="${n.weight}" data-node="${n.id}" aria-label="${n.name} 流量权重">
+      </div>
+    `).join('');
+  }
+
+  function renderTraces() {
+    const q = curQuery.trim().toLowerCase();
+    const list = TRACES.filter(t => {
+      if (curModel !== 'all' && t.group !== curModel) return false;
+      if (q && !(t.id + ' ' + t.model + ' ' + t.node).toLowerCase().includes(q)) return false;
+      return true;
+    });
+    document.getElementById('traceBody').innerHTML = list.map(t => `
+      <tr>
+        <td class="num" style="font-weight:600;">${t.id}</td>
+        <td>${t.model}</td>
+        <td style="color:var(--ink-2)">${t.node}</td>
+        <td class="r num">${t.tokens}</td>
+        <td class="r num">${t.lat}</td>
+        <td class="r" style="font-weight:600;color:${t.ok ? 'var(--green)' : 'var(--red)'}">${t.ok ? '200 成功' : '429 重试降级'}</td>
+      </tr>
+    `).join('') || '<tr><td colspan="6" style="text-align:center;color:var(--ink-3);padding:24px;">无匹配追踪记录</td></tr>';
+  }
+
+  function renderAll() {
+    const m = MODELS[curModel];
+    document.getElementById('mTps').textContent = m.tps;
+    document.getElementById('mP95').textContent = m.p95;
+    document.getElementById('mErr').textContent = m.err;
+    document.getElementById('mCost').textContent = m.cost;
+    renderChart();
+    renderNodes();
+    renderTraces();
+  }
+
+  document.getElementById('modelTabs').addEventListener('click', (e) => {
+    const btn = e.target.closest('button[data-model]');
+    if (!btn) return;
+    curModel = btn.dataset.model;
+    document.querySelectorAll('#modelTabs button').forEach(b => b.classList.toggle('active', b === btn));
+    renderAll();
+  });
+
+  document.getElementById('nodeList').addEventListener('input', (e) => {
+    const slider = e.target.closest('input[data-node]');
+    if (!slider) return;
+    const node = nodes.find(n => n.id === slider.dataset.node);
+    if (node) { node.weight = Number(slider.value); renderNodes(); }
+  });
+
+  document.getElementById('autoBalanceBtn').addEventListener('click', () => {
+    nodes[0].weight = 35; nodes[1].weight = 30; nodes[2].weight = 20; nodes[3].weight = 15;
+    renderNodes();
+  });
+
+  document.getElementById('traceSearch').addEventListener('input', (e) => {
+    curQuery = e.target.value;
+    renderTraces();
+  });
+
+  renderAll();
+})();
+</script>
+</body>
+</html>

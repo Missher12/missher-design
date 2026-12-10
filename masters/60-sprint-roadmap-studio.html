@@ -1,0 +1,887 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>60 · 暖雾极简 产品迭代与研发排期看板 — Sprint Roadmap Studio</title>
+  <style>
+    :root {
+      --font-ui: -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", "Noto Sans SC", "Source Han Sans SC", Arial, sans-serif;
+      --bg-canvas: #F5F4F0;
+      --bg-surface: #FFFFFF;
+      --bg-column: #ECEAE3;
+      --bg-hover: #F8F7F4;
+      --ink-primary: #18181B;
+      --ink-secondary: #52525B;
+      --ink-muted: #71717A;
+      --line-soft: #E4E2DA;
+      --line-strong: #D4D1C7;
+      --cobalt-600: #2563EB;
+      --cobalt-700: #1D4ED8;
+      --cobalt-50: #EFF6FF;
+      --rose-600: #E11D48;
+      --amber-600: #D97706;
+      --emerald-600: #059669;
+      --radius-xl: 20px;
+      --radius-lg: 14px;
+      --radius-md: 10px;
+      --shadow-card: 0 1px 2px rgba(24, 24, 27, 0.05), 0 6px 18px -12px rgba(24, 24, 27, 0.14);
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: var(--bg-canvas);
+      color: var(--ink-primary);
+      font-family: var(--font-ui);
+      -webkit-font-smoothing: antialiased;
+      line-height: 1.5;
+      overflow-x: hidden;
+    }
+
+    button, input, select, textarea { font-family: var(--font-ui); }
+
+    .numeric-text,
+    .stat-number,
+    .date-number {
+      font-family: var(--font-ui);
+      font-variant-numeric: lining-nums tabular-nums;
+      font-feature-settings: "zero" 0;
+    }
+
+    .page {
+      max-width: 1400px;
+      margin: 0 auto;
+      padding: 24px 28px 48px;
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+
+    /* Header */
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+      padding-bottom: 18px;
+      border-bottom: 1px solid var(--line-soft);
+    }
+
+    .brand-row {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .brand-icon {
+      width: 36px;
+      height: 36px;
+      border-radius: 10px;
+      background: var(--ink-primary);
+      color: #FFFFFF;
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+    }
+
+    .title {
+      margin: 0;
+      font-size: clamp(20px, 2vw, 26px);
+      font-weight: 700;
+      letter-spacing: -0.02em;
+    }
+
+    .subtitle {
+      margin: 2px 0 0;
+      font-size: 13px;
+      color: var(--ink-secondary);
+    }
+
+    .controls {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .segmented {
+      display: inline-flex;
+      background: var(--bg-column);
+      padding: 4px;
+      border-radius: 11px;
+      gap: 2px;
+    }
+
+    .seg-btn {
+      border: none;
+      background: transparent;
+      color: var(--ink-secondary);
+      padding: 7px 14px;
+      border-radius: 8px;
+      font-size: 13px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .seg-btn:hover { color: var(--ink-primary); }
+
+    .seg-btn.active {
+      background: var(--bg-surface);
+      color: var(--ink-primary);
+      font-weight: 600;
+      box-shadow: 0 1px 3px rgba(24, 24, 27, 0.08);
+    }
+
+    .btn-primary {
+      border: none;
+      background: var(--cobalt-600);
+      color: #FFFFFF;
+      padding: 9px 16px;
+      border-radius: 10px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: background 0.15s ease;
+    }
+
+    .btn-primary:hover { background: var(--cobalt-700); }
+
+    /* Summary Strip */
+    .summary-grid {
+      display: grid;
+      grid-template-columns: 1.5fr repeat(3, minmax(0, 1fr));
+      gap: 14px;
+    }
+
+    .summary-card {
+      background: var(--bg-surface);
+      border: 1px solid var(--line-soft);
+      border-radius: var(--radius-xl);
+      padding: 18px 20px;
+      box-shadow: var(--shadow-card);
+    }
+
+    .summary-label {
+      font-size: 12.5px;
+      font-weight: 500;
+      color: var(--ink-muted);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .summary-val {
+      font-size: 26px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      margin: 8px 0 6px;
+      line-height: 1.15;
+    }
+
+    .summary-foot {
+      font-size: 12px;
+      color: var(--ink-secondary);
+    }
+
+    .progress-track {
+      height: 8px;
+      border-radius: 99px;
+      background: var(--bg-column);
+      overflow: hidden;
+      margin: 12px 0 8px;
+    }
+
+    .progress-fill {
+      height: 100%;
+      border-radius: 99px;
+      background: var(--cobalt-600);
+      transition: width 0.3s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    /* Filter Bar */
+    .toolbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .priority-filters {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .filter-btn {
+      border: 1px solid var(--line-soft);
+      background: var(--bg-surface);
+      color: var(--ink-secondary);
+      padding: 6px 12px;
+      border-radius: 8px;
+      font-size: 12.5px;
+      font-weight: 500;
+      cursor: pointer;
+    }
+
+    .filter-btn.active {
+      border-color: var(--cobalt-600);
+      background: var(--cobalt-50);
+      color: var(--cobalt-700);
+      font-weight: 600;
+    }
+
+    .search-box {
+      height: 36px;
+      width: 240px;
+      max-width: 100%;
+      border: 1px solid var(--line-strong);
+      border-radius: 9px;
+      padding: 0 12px;
+      font-size: 13px;
+      background: var(--bg-surface);
+      color: var(--ink-primary);
+      outline: none;
+    }
+
+    .search-box:focus {
+      border-color: var(--cobalt-600);
+      box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.12);
+    }
+
+    /* Board Grid */
+    .board-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 14px;
+      align-items: start;
+    }
+
+    .board-col {
+      background: var(--bg-column);
+      border-radius: var(--radius-xl);
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      min-height: 440px;
+    }
+
+    .col-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 4px 6px 6px;
+    }
+
+    .col-title-wrap {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 13.5px;
+      font-weight: 700;
+      color: var(--ink-primary);
+    }
+
+    .col-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+    }
+
+    .col-count {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--ink-secondary);
+    }
+
+    .task-card {
+      background: var(--bg-surface);
+      border: 1px solid var(--line-soft);
+      border-radius: 12px;
+      padding: 14px;
+      box-shadow: 0 1px 2px rgba(24, 24, 27, 0.04);
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      transition: transform 0.15s ease, border-color 0.15s ease;
+    }
+
+    .task-card:hover {
+      border-color: var(--line-strong);
+      transform: translateY(-1px);
+    }
+
+    .task-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 12px;
+      color: var(--ink-muted);
+    }
+
+    .priority-text {
+      font-weight: 700;
+      font-size: 11.5px;
+    }
+
+    .p0 { color: var(--rose-600); }
+    .p1 { color: var(--amber-600); }
+    .p2 { color: var(--cobalt-600); }
+
+    .task-title {
+      margin: 0;
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--ink-primary);
+      line-height: 1.4;
+    }
+
+    .task-meta {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 12px;
+      color: var(--ink-secondary);
+    }
+
+    .task-owner {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .avatar {
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      background: var(--bg-column);
+      color: var(--ink-primary);
+      font-size: 11px;
+      font-weight: 700;
+      display: grid;
+      place-items: center;
+    }
+
+    .task-actions {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding-top: 8px;
+      border-top: 1px solid var(--line-soft);
+      gap: 6px;
+    }
+
+    .step-btn {
+      border: 1px solid var(--line-soft);
+      background: var(--bg-hover);
+      color: var(--ink-secondary);
+      padding: 4px 9px;
+      border-radius: 7px;
+      font-size: 11.5px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.14s ease;
+    }
+
+    .step-btn:hover {
+      border-color: var(--cobalt-600);
+      color: var(--cobalt-700);
+      background: var(--cobalt-50);
+    }
+
+    .step-btn.primary-step {
+      color: var(--cobalt-700);
+      background: var(--cobalt-50);
+      border-color: #BFDBFE;
+    }
+
+    /* Timeline View */
+    .timeline-card {
+      background: var(--bg-surface);
+      border: 1px solid var(--line-soft);
+      border-radius: var(--radius-xl);
+      padding: 20px 22px;
+      box-shadow: var(--shadow-card);
+      overflow-x: auto;
+    }
+
+    .timeline-grid {
+      min-width: 760px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .tl-head {
+      display: grid;
+      grid-template-columns: 240px repeat(10, minmax(0, 1fr));
+      gap: 4px;
+      padding-bottom: 10px;
+      border-bottom: 1px solid var(--line-soft);
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--ink-muted);
+      text-align: center;
+    }
+
+    .tl-head div:first-child { text-align: left; }
+
+    .tl-row {
+      display: grid;
+      grid-template-columns: 240px repeat(10, minmax(0, 1fr));
+      gap: 4px;
+      align-items: center;
+      padding: 6px 0;
+      border-bottom: 1px dashed var(--line-soft);
+    }
+
+    .tl-row:last-child { border-bottom: none; }
+
+    .tl-name {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--ink-primary);
+      padding-right: 12px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .tl-sub {
+      font-size: 11.5px;
+      color: var(--ink-muted);
+      font-weight: 500;
+    }
+
+    .tl-bar {
+      height: 28px;
+      border-radius: 8px;
+      display: flex;
+      align-items: center;
+      padding: 0 10px;
+      font-size: 11.5px;
+      font-weight: 600;
+      color: #FFFFFF;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .hidden { display: none !important; }
+
+    /* Dialog */
+    dialog {
+      border: 1px solid var(--line-soft);
+      border-radius: 18px;
+      padding: 24px;
+      width: min(440px, calc(100vw - 32px));
+      box-shadow: 0 24px 60px rgba(24, 24, 27, 0.22);
+      color: var(--ink-primary);
+    }
+
+    dialog::backdrop {
+      background: rgba(24, 24, 27, 0.42);
+      backdrop-filter: blur(2px);
+    }
+
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      margin-bottom: 14px;
+    }
+
+    .field label {
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--ink-secondary);
+    }
+
+    .field input, .field select {
+      height: 38px;
+      border: 1px solid var(--line-strong);
+      border-radius: 9px;
+      padding: 0 12px;
+      font-size: 13.5px;
+      color: var(--ink-primary);
+    }
+
+    .dialog-actions {
+      display: flex;
+      justify-content: flex-end;
+      gap: 10px;
+      margin-top: 18px;
+    }
+
+    .btn-ghost {
+      border: 1px solid var(--line-strong);
+      background: var(--bg-surface);
+      color: var(--ink-secondary);
+      padding: 8px 14px;
+      border-radius: 9px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    @media (max-width: 1120px) {
+      .summary-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .board-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+
+    @media (max-width: 680px) {
+      .page { padding: 18px 16px 36px; }
+      .summary-grid { grid-template-columns: 1fr; }
+      .board-grid { grid-template-columns: 1fr; }
+      .board-col { min-height: auto; }
+      .search-box { width: 100%; }
+    }
+  </style>
+</head>
+<body>
+  <div class="page">
+    <header class="topbar">
+      <div class="brand-row">
+        <div class="brand-icon" aria-hidden="true">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="3" y="3" width="7" height="7"></rect>
+            <rect x="14" y="3" width="7" height="7"></rect>
+            <rect x="14" y="14" width="7" height="7"></rect>
+            <rect x="3" y="14" width="7" height="7"></rect>
+          </svg>
+        </div>
+        <div>
+          <h1 class="title">产品迭代与研发排期看板</h1>
+          <p class="subtitle">暖雾极简协作空间 · 目标发布版本 <span class="numeric-text" id="releaseVersion">v4.2.0</span> · 窗口 <span class="date-number" id="sprintWindow">2026-06-15 至 2026-06-26</span></p>
+        </div>
+      </div>
+
+      <div class="controls">
+        <div class="segmented" role="tablist" aria-label="迭代切换">
+          <button type="button" class="seg-btn active" data-sprint="s24">Sprint 24</button>
+          <button type="button" class="seg-btn" data-sprint="s25">Sprint 25</button>
+        </div>
+        <div class="segmented" role="tablist" aria-label="视图切换">
+          <button type="button" class="seg-btn active" data-view="board">看板列视图</button>
+          <button type="button" class="seg-btn" data-view="timeline">时间线视图</button>
+        </div>
+        <button type="button" class="btn-primary" id="newTaskBtn">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>
+          新建需求
+        </button>
+      </div>
+    </header>
+
+    <section class="summary-grid" aria-label="迭代进度概览">
+      <article class="summary-card">
+        <div class="summary-label">
+          <span>当前迭代交付完成度</span>
+          <strong class="numeric-text" style="color: var(--cobalt-700);" id="completionPct">42%</strong>
+        </div>
+        <div class="progress-track">
+          <div class="progress-fill" id="progressBar" style="width: 42%;"></div>
+        </div>
+        <div class="summary-foot">已交付 <span class="numeric-text" id="donePoints">18</span> / 总故事点 <span class="numeric-text" id="totalPoints">43</span> pt</div>
+      </article>
+      <article class="summary-card">
+        <div class="summary-label"><span>进行中需求</span><span class="numeric-text">WIP 上限 6</span></div>
+        <div class="summary-val stat-number" id="inProgressCount">3</div>
+        <div class="summary-foot">含评审待合并 <span class="numeric-text" id="reviewCount">2</span> 项</div>
+      </article>
+      <article class="summary-card">
+        <div class="summary-label"><span>近 3 期平均速率</span><span style="color: var(--emerald-600); font-weight: 600;">稳定</span></div>
+        <div class="summary-val stat-number" id="velocityVal">46 pt</div>
+        <div class="summary-foot">吞吐偏差 <span class="numeric-text">+4.2%</span></div>
+      </article>
+      <article class="summary-card">
+        <div class="summary-label"><span>高优 P0 剩余项</span><span class="numeric-text">上线门槛</span></div>
+        <div class="summary-val stat-number" id="p0RemainCount">2</div>
+        <div class="summary-foot">封版日期 <span class="date-number" id="freezeDate">2026-06-25</span></div>
+      </article>
+    </section>
+
+    <div class="toolbar">
+      <div class="priority-filters" role="tablist" aria-label="优先级筛选">
+        <button type="button" class="filter-btn active" data-priority="all">全部优先级</button>
+        <button type="button" class="filter-btn" data-priority="P0">P0 紧急</button>
+        <button type="button" class="filter-btn" data-priority="P1">P1 核心</button>
+        <button type="button" class="filter-btn" data-priority="P2">P2 优化</button>
+      </div>
+      <input type="search" class="search-box" id="taskSearch" placeholder="按需求编号、标题或负责人搜索..." aria-label="搜索需求">
+    </div>
+
+    <section class="board-grid" id="boardView" aria-label="迭代需求看板"></section>
+
+    <section class="timeline-card hidden" id="timelineView" aria-label="时间线排期视图">
+      <div class="timeline-grid" id="timelineGrid"></div>
+    </section>
+  </div>
+
+  <dialog id="taskDialog">
+    <h3 style="margin: 0 0 6px; font-size: 18px;">新建研发需求卡片</h3>
+    <p style="margin: 0 0 16px; font-size: 13px; color: var(--ink-secondary);">新需求将写入当前迭代的“待规划”列，并自动计入总故事点。</p>
+    <form id="taskForm">
+      <div class="field">
+        <label for="fTitle">需求标题</label>
+        <input id="fTitle" type="text" required placeholder="例如：优化移动端表格粘性首列滚动性能">
+      </div>
+      <div class="field">
+        <label for="fOwner">负责人</label>
+        <input id="fOwner" type="text" required value="林澄">
+      </div>
+      <div class="field">
+        <label for="fPriority">优先级</label>
+        <select id="fPriority">
+          <option value="P0">P0 紧急</option>
+          <option value="P1" selected>P1 核心</option>
+          <option value="P2">P2 优化</option>
+        </select>
+      </div>
+      <div class="field">
+        <label for="fPoints">预估故事点 (pt)</label>
+        <input id="fPoints" type="number" min="1" max="13" value="5" required class="numeric-text">
+      </div>
+      <div class="dialog-actions">
+        <button type="button" class="btn-ghost" id="cancelTaskBtn">取消</button>
+        <button type="submit" class="btn-primary">添加到看板</button>
+      </div>
+    </form>
+  </dialog>
+
+  <script>
+    const COLUMNS = [
+      { id: 'backlog', title: '待规划', color: '#71717A' },
+      { id: 'progress', title: '开发中', color: '#2563EB' },
+      { id: 'review', title: '评审中', color: '#D97706' },
+      { id: 'done', title: '已交付', color: '#059669' }
+    ];
+
+    const SPRINT_META = {
+      s24: { version: 'v4.2.0', window: '2026-06-15 至 2026-06-26', freeze: '2026-06-25', velocity: '46 pt' },
+      s25: { version: 'v4.3.0', window: '2026-06-29 至 2026-07-10', freeze: '2026-07-09', velocity: '48 pt' }
+    };
+
+    let tasks = [
+      { id: 'RD-2401', sprint: 's24', col: 'done', title: '统一多币种结算小数位精度与四舍五入校验', owner: '周行', module: '结算核心', priority: 'P0', points: 8, startDay: 1, span: 3 },
+      { id: 'RD-2402', sprint: 's24', col: 'done', title: '设计系统表格组件支持零宽字符与等宽数字对齐', owner: '沈舟', module: '前端基建', priority: 'P1', points: 5, startDay: 1, span: 2 },
+      { id: 'RD-2403', sprint: 's24', col: 'done', title: '工作台快捷筛选状态持久化与分享链接回放', owner: '林澄', module: '交互体验', priority: 'P2', points: 5, startDay: 3, span: 2 },
+      { id: 'RD-2404', sprint: 's24', col: 'review', title: 'Webhook 失败事件指数退避重试与死信队列面板', owner: '顾野', module: '开放平台', priority: 'P0', points: 8, startDay: 3, span: 4 },
+      { id: 'RD-2405', sprint: 's24', col: 'review', title: '权限矩阵按部门批量授权及审计日志导出', owner: '许言', module: '安全合规', priority: 'P1', points: 5, startDay: 4, span: 3 },
+      { id: 'RD-2406', sprint: 's24', col: 'progress', title: '多维分析图表新增同比折线叠加与标注浮层', owner: '沈舟', module: '数据可视化', priority: 'P0', points: 5, startDay: 5, span: 4 },
+      { id: 'RD-2407', sprint: 's24', col: 'progress', title: '审批流移动端单手操作抽屉与键盘回退支持', owner: '林澄', module: '移动端', priority: 'P1', points: 3, startDay: 6, span: 3 },
+      { id: 'RD-2408', sprint: 's24', col: 'backlog', title: '自定义看板布局拖拽吸附与模板快照保存', owner: '周行', module: '工作台', priority: 'P1', points: 5, startDay: 7, span: 3 },
+      { id: 'RD-2409', sprint: 's24', col: 'backlog', title: '弱网场景下长列表虚拟滚动骨架屏过渡优化', owner: '顾野', module: '性能优化', priority: 'P2', points: 3, startDay: 8, span: 3 },
+
+      { id: 'RD-2501', sprint: 's25', col: 'progress', title: '跨地域只读副本延迟监控与自动切流策略', owner: '顾野', module: '云架构', priority: 'P0', points: 8, startDay: 1, span: 4 },
+      { id: 'RD-2502', sprint: 's25', col: 'backlog', title: '自动化报表定时邮件推送与 PDF 版式引擎', owner: '许言', module: '数据服务', priority: 'P1', points: 8, startDay: 3, span: 4 },
+      { id: 'RD-2503', sprint: 's25', col: 'backlog', title: '研发排期视图支持跨团队里程碑依赖连线', owner: '沈舟', module: '协作套件', priority: 'P1', points: 5, startDay: 5, span: 4 },
+      { id: 'RD-2504', sprint: 's25', col: 'done', title: '组件库深浅主题色彩对比度 WCAG AA 全面巡检', owner: '林澄', module: '设计系统', priority: 'P2', points: 5, startDay: 1, span: 2 }
+    ];
+
+    let activeSprint = 's24';
+    let activeView = 'board';
+    let activePriority = 'all';
+    let searchQuery = '';
+
+    function getSprintTasks() {
+      return tasks.filter(t => t.sprint === activeSprint);
+    }
+
+    function getFilteredTasks() {
+      return getSprintTasks().filter(t => {
+        if (activePriority !== 'all' && t.priority !== activePriority) return false;
+        if (searchQuery) {
+          const q = searchQuery.toLowerCase();
+          if (!t.title.toLowerCase().includes(q) && !t.id.toLowerCase().includes(q) && !t.owner.toLowerCase().includes(q)) return false;
+        }
+        return true;
+      });
+    }
+
+    function renderSummary() {
+      const meta = SPRINT_META[activeSprint];
+      document.getElementById('releaseVersion').textContent = meta.version;
+      document.getElementById('sprintWindow').textContent = meta.window;
+      document.getElementById('freezeDate').textContent = meta.freeze;
+      document.getElementById('velocityVal').textContent = meta.velocity;
+
+      const list = getSprintTasks();
+      const totalPts = list.reduce((acc, t) => acc + t.points, 0);
+      const donePts = list.filter(t => t.col === 'done').reduce((acc, t) => acc + t.points, 0);
+      const pct = totalPts ? Math.round((donePts / totalPts) * 100) : 0;
+
+      document.getElementById('completionPct').textContent = `${pct}%`;
+      document.getElementById('progressBar').style.width = `${pct}%`;
+      document.getElementById('donePoints').textContent = String(donePts);
+      document.getElementById('totalPoints').textContent = String(totalPts);
+      document.getElementById('inProgressCount').textContent = String(list.filter(t => t.col === 'progress').length);
+      document.getElementById('reviewCount').textContent = String(list.filter(t => t.col === 'review').length);
+      document.getElementById('p0RemainCount').textContent = String(list.filter(t => t.priority === 'P0' && t.col !== 'done').length);
+    }
+
+    function renderBoard() {
+      const filtered = getFilteredTasks();
+      const board = document.getElementById('boardView');
+      const colIds = COLUMNS.map(c => c.id);
+
+      board.innerHTML = COLUMNS.map(col => {
+        const items = filtered.filter(t => t.col === col.id);
+        const colIndex = colIds.indexOf(col.id);
+        return `
+          <div class="board-col">
+            <div class="col-header">
+              <div class="col-title-wrap">
+                <span class="col-dot" style="background:${col.color};"></span>
+                <span>${col.title}</span>
+              </div>
+              <span class="col-count numeric-text">${items.length}</span>
+            </div>
+            ${items.length ? items.map(t => `
+              <article class="task-card">
+                <div class="task-top">
+                  <span class="numeric-text">${t.id} · ${t.module}</span>
+                  <span class="priority-text ${t.priority.toLowerCase()}">${t.priority}</span>
+                </div>
+                <h3 class="task-title">${t.title}</h3>
+                <div class="task-meta">
+                  <span class="task-owner">
+                    <span class="avatar">${t.owner.slice(0, 1)}</span>
+                    <span>${t.owner}</span>
+                  </span>
+                  <span class="numeric-text" style="font-weight:600;">${t.points} pt</span>
+                </div>
+                <div class="task-actions">
+                  ${colIndex > 0
+                    ? `<button type="button" class="step-btn" data-move-id="${t.id}" data-dir="-1">← 退回</button>`
+                    : `<span style="font-size:11.5px;color:var(--ink-muted);">起点队列</span>`}
+                  ${colIndex < colIds.length - 1
+                    ? `<button type="button" class="step-btn primary-step" data-move-id="${t.id}" data-dir="1">推进阶段 →</button>`
+                    : `<span style="font-size:11.5px;color:var(--emerald-600);font-weight:600;">已完成验收</span>`}
+                </div>
+              </article>
+            `).join('') : `<div style="padding:20px 10px;text-align:center;font-size:12.5px;color:var(--ink-muted);">暂无匹配卡片</div>`}
+          </div>
+        `;
+      }).join('');
+    }
+
+    function renderTimeline() {
+      const filtered = getFilteredTasks();
+      const grid = document.getElementById('timelineGrid');
+      const colorMap = { backlog: '#71717A', progress: '#2563EB', review: '#D97706', done: '#059669' };
+      const labelMap = { backlog: '待规划', progress: '开发中', review: '评审中', done: '已交付' };
+
+      const daysHead = Array.from({ length: 10 }, (_, i) => `<div class="numeric-text">Day ${i + 1}</div>`).join('');
+      const rows = filtered.map(t => {
+        const startCol = Math.min(10, Math.max(1, t.startDay)) + 1;
+        const endCol = Math.min(12, startCol + Math.max(1, t.span));
+        return `
+          <div class="tl-row">
+            <div>
+              <div class="tl-name">${t.title}</div>
+              <div class="tl-sub numeric-text">${t.id} · ${t.owner} · ${t.points} pt</div>
+            </div>
+            <div class="tl-bar" style="grid-column: ${startCol} / ${endCol}; background: ${colorMap[t.col]};">
+              ${labelMap[t.col]} · ${t.priority}
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      grid.innerHTML = `<div class="tl-head"><div>研发工作项</div>${daysHead}</div>${rows || '<div style="padding:24px;text-align:center;color:var(--ink-muted);">暂无可排期项</div>'}`;
+    }
+
+    function renderAll() {
+      renderSummary();
+      renderBoard();
+      renderTimeline();
+      document.getElementById('boardView').classList.toggle('hidden', activeView !== 'board');
+      document.getElementById('timelineView').classList.toggle('hidden', activeView !== 'timeline');
+    }
+
+    document.querySelectorAll('[data-sprint]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        activeSprint = btn.dataset.sprint;
+        document.querySelectorAll('[data-sprint]').forEach(b => b.classList.toggle('active', b === btn));
+        renderAll();
+      });
+    });
+
+    document.querySelectorAll('[data-view]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        activeView = btn.dataset.view;
+        document.querySelectorAll('[data-view]').forEach(b => b.classList.toggle('active', b === btn));
+        renderAll();
+      });
+    });
+
+    document.querySelectorAll('[data-priority]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        activePriority = btn.dataset.priority;
+        document.querySelectorAll('[data-priority]').forEach(b => b.classList.toggle('active', b === btn));
+        renderAll();
+      });
+    });
+
+    document.getElementById('taskSearch').addEventListener('input', (e) => {
+      searchQuery = e.target.value.trim();
+      renderAll();
+    });
+
+    document.getElementById('boardView').addEventListener('click', (e) => {
+      const btn = e.target.closest('[data-move-id]');
+      if (!btn) return;
+      const task = tasks.find(t => t.id === btn.dataset.moveId);
+      if (!task) return;
+      const colIds = COLUMNS.map(c => c.id);
+      const nextIdx = colIds.indexOf(task.col) + Number(btn.dataset.dir);
+      if (nextIdx >= 0 && nextIdx < colIds.length) {
+        task.col = colIds[nextIdx];
+        renderAll();
+      }
+    });
+
+    const dialog = document.getElementById('taskDialog');
+    document.getElementById('newTaskBtn').addEventListener('click', () => dialog.showModal());
+    document.getElementById('cancelTaskBtn').addEventListener('click', () => dialog.close());
+    document.getElementById('taskForm').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const title = document.getElementById('fTitle').value.trim();
+      const owner = document.getElementById('fOwner').value.trim() || '林澄';
+      const priority = document.getElementById('fPriority').value;
+      const points = Math.max(1, parseInt(document.getElementById('fPoints').value, 10) || 3);
+      if (!title) return;
+      const num = Math.floor(2600 + Math.random() * 300);
+      tasks.unshift({
+        id: `RD-${num}`,
+        sprint: activeSprint,
+        col: 'backlog',
+        title,
+        owner,
+        module: '产品迭代',
+        priority,
+        points,
+        startDay: 2,
+        span: 3
+      });
+      dialog.close();
+      e.target.reset();
+      document.getElementById('fOwner').value = '林澄';
+      document.getElementById('fPoints').value = '5';
+      renderAll();
+    });
+
+    renderAll();
+  </script>
+</body>
+</html>
